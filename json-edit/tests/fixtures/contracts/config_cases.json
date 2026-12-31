@@ -1,0 +1,45 @@
+{
+  "audience": [
+    {
+      "name": "legacy single object",
+      "input": { "age_min": 20, "age_max": 59, "sex": "all", "daily_visit_rate": 0.1 },
+      "valid": true,
+      "count": 1
+    },
+    {
+      "name": "OR array",
+      "input": [
+        { "age_min": 20, "age_max": 34, "sex": "female", "daily_visit_rate": 0.2 },
+        { "age_min": 50, "age_max": 64, "sex": "male", "daily_visit_rate": 0.1 }
+      ],
+      "valid": true,
+      "count": 2
+    },
+    {
+      "name": "conditions wrapper",
+      "input": { "conditions": [{ "age_min": 30, "age_max": 39, "sex": "male" }] },
+      "valid": true,
+      "count": 1
+    },
+    {
+      "name": "empty condition list is rejected",
+      "input": [],
+      "valid": false
+    },
+    {
+      "name": "inverted age range is rejected",
+      "input": { "age_min": 60, "age_max": 20 },
+      "valid": false
+    },
+    {
+      "name": "unknown sex is rejected",
+      "input": { "sex": "unknown" },
+      "valid": false
+    },
+    {
+      "name": "out of range visit rate is rejected",
+      "input": { "daily_visit_rate": 1.5 },
+      "valid": false
+    }
+  ]
+}

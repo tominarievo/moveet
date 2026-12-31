@@ -1,0 +1,53 @@
+{
+  "scale": 5,
+  "exclude_origin_meshes": [],
+  "trade_area": {
+    "type": "radius",
+    "center_lat": 36.67708333333333,
+    "center_lon": 137.290625,
+    "radius_km": 1.5
+  },
+  "audience": [
+    {
+      "age_min": 20,
+      "age_max": 34,
+      "sex": "female",
+      "daily_visit_rate": 0.2
+    },
+    {
+      "age_min": 50,
+      "age_max": 64,
+      "sex": "male",
+      "daily_visit_rate": 0.1
+    }
+  ],
+  "mode": {
+    "car_share": 0.8
+  },
+  "target_store": {
+    "id": "fixture_target",
+    "name": "Fixture Target",
+    "lat": 36.67708333333333,
+    "lon": 137.290625,
+    "attractiveness": 1.2
+  },
+  "competitors": [
+    {
+      "id": "fixture_comp_1",
+      "name": "Fixture Competitor 1",
+      "lat": 36.68125,
+      "lon": 137.296875,
+      "attractiveness": 1.0
+    },
+    {
+      "id": "fixture_comp_2",
+      "name": "Fixture Competitor 2",
+      "lat": 36.66875,
+      "lon": 137.284375,
+      "attractiveness": 0.8
+    }
+  ],
+  "huff": {
+    "decay_beta_per_km": 0.5
+  }
+}

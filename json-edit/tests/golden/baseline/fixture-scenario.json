@@ -1,0 +1,1031 @@
+{
+  "name": "Toyama 5km workplace->store->home + home round trips (1:5, Huff share)",
+  "description": "Synthetic trips from e-Stat 500m meshes choosing a target store against competitors using a Huff distance-decay share at each home mesh. Worker chains go workplace mesh -> store -> home mesh; other residents go home mesh -> store -> home mesh. Only trips choosing the target store are generated. Scaled 1:5; one car per trip; cars stop at home under IDLE_VEHICLES=hold. See toyama-work-store-home.meta.md, -trips.csv and -shares.csv for assumptions, competitors and per-mesh shares.",
+  "city": "Toyama",
+  "duration": 64800,
+  "trafficModel": "realistic",
+  "vehicleWeight": 5.0,
+  "events": [
+    {
+      "at": 33120,
+      "action": {
+        "type": "spawn_vehicles",
+        "count": 1,
+        "vehicleTypes": {
+          "car": 1
+        }
+      }
+    },
+    {
+      "at": 33120,
+      "action": {
+        "type": "relocate_vehicle",
+        "vehicleId": "scenario-0",
+        "position": [36.66875, 137.278125]
+      }
+    },
+    {
+      "at": 33120,
+      "action": {
+        "type": "dispatch",
+        "vehicleId": "scenario-0",
+        "waypoints": [
+          {
+            "lat": 36.6770833,
+            "lng": 137.290625,
+            "dwellTime": 60,
+            "label": "Store"
+          },
+          {
+            "lat": 36.68125,
+            "lng": 137.284375,
+            "dwellTime": 1,
+            "label": "Home mesh 553702124"
+          }
+        ]
+      }
+    },
+    {
+      "at": 34560,
+      "action": {
+        "type": "spawn_vehicles",
+        "count": 1,
+        "vehicleTypes": {
+          "car": 1
+        }
+      }
+    },
+    {
+      "at": 34560,
+      "action": {
+        "type": "relocate_vehicle",
+        "vehicleId": "scenario-1",
+        "position": [36.6854167, 137.278125]
+      }
+    },
+    {
+      "at": 34560,
+      "action": {
+        "type": "dispatch",
+        "vehicleId": "scenario-1",
+        "waypoints": [
+          {
+            "lat": 36.6770833,
+            "lng": 137.290625,
+            "dwellTime": 60,
+            "label": "Store"
+          },
+          {
+            "lat": 36.6770833,
+            "lng": 137.290625,
+            "dwellTime": 1,
+            "label": "Home mesh 553702131"
+          }
+        ]
+      }
+    },
+    {
+      "at": 36000,
+      "action": {
+        "type": "spawn_vehicles",
+        "count": 1,
+        "vehicleTypes": {
+          "car": 1
+        }
+      }
+    },
+    {
+      "at": 36000,
+      "action": {
+        "type": "relocate_vehicle",
+        "vehicleId": "scenario-2",
+        "position": [36.6854167, 137.303125]
+      }
+    },
+    {
+      "at": 36000,
+      "action": {
+        "type": "dispatch",
+        "vehicleId": "scenario-2",
+        "waypoints": [
+          {
+            "lat": 36.6770833,
+            "lng": 137.290625,
+            "dwellTime": 60,
+            "label": "Store"
+          },
+          {
+            "lat": 36.6854167,
+            "lng": 137.278125,
+            "dwellTime": 1,
+            "label": "Home mesh 553702221"
+          }
+        ]
+      }
+    },
+    {
+      "at": 37440,
+      "action": {
+        "type": "spawn_vehicles",
+        "count": 1,
+        "vehicleTypes": {
+          "car": 1
+        }
+      }
+    },
+    {
+      "at": 37440,
+      "action": {
+        "type": "relocate_vehicle",
+        "vehicleId": "scenario-3",
+        "position": [36.6770833, 137.278125]
+      }
+    },
+    {
+      "at": 37440,
+      "action": {
+        "type": "dispatch",
+        "vehicleId": "scenario-3",
+        "waypoints": [
+          {
+            "lat": 36.6770833,
+            "lng": 137.290625,
+            "dwellTime": 60,
+            "label": "Store"
+          },
+          {
+            "lat": 36.68125,
+            "lng": 137.290625,
+            "dwellTime": 1,
+            "label": "Home mesh 553702133"
+          }
+        ]
+      }
+    },
+    {
+      "at": 38880,
+      "action": {
+        "type": "spawn_vehicles",
+        "count": 1,
+        "vehicleTypes": {
+          "car": 1
+        }
+      }
+    },
+    {
+      "at": 38880,
+      "action": {
+        "type": "relocate_vehicle",
+        "vehicleId": "scenario-4",
+        "position": [36.66875, 137.284375]
+      }
+    },
+    {
+      "at": 38880,
+      "action": {
+        "type": "dispatch",
+        "vehicleId": "scenario-4",
+        "waypoints": [
+          {
+            "lat": 36.6770833,
+            "lng": 137.290625,
+            "dwellTime": 60,
+            "label": "Store"
+          },
+          {
+            "lat": 36.68125,
+            "lng": 137.278125,
+            "dwellTime": 1,
+            "label": "Home mesh 553702123"
+          }
+        ]
+      }
+    },
+    {
+      "at": 40320,
+      "action": {
+        "type": "spawn_vehicles",
+        "count": 1,
+        "vehicleTypes": {
+          "car": 1
+        }
+      }
+    },
+    {
+      "at": 40320,
+      "action": {
+        "type": "relocate_vehicle",
+        "vehicleId": "scenario-5",
+        "position": [36.6770833, 137.290625]
+      }
+    },
+    {
+      "at": 40320,
+      "action": {
+        "type": "dispatch",
+        "vehicleId": "scenario-5",
+        "waypoints": [
+          {
+            "lat": 36.6770833,
+            "lng": 137.290625,
+            "dwellTime": 60,
+            "label": "Store"
+          },
+          {
+            "lat": 36.6770833,
+            "lng": 137.296875,
+            "dwellTime": 1,
+            "label": "Home mesh 553702132"
+          }
+        ]
+      }
+    },
+    {
+      "at": 41760,
+      "action": {
+        "type": "spawn_vehicles",
+        "count": 1,
+        "vehicleTypes": {
+          "car": 1
+        }
+      }
+    },
+    {
+      "at": 41760,
+      "action": {
+        "type": "relocate_vehicle",
+        "vehicleId": "scenario-6",
+        "position": [36.68125, 137.303125]
+      }
+    },
+    {
+      "at": 41760,
+      "action": {
+        "type": "dispatch",
+        "vehicleId": "scenario-6",
+        "waypoints": [
+          {
+            "lat": 36.6770833,
+            "lng": 137.290625,
+            "dwellTime": 60,
+            "label": "Store"
+          },
+          {
+            "lat": 36.6729167,
+            "lng": 137.290625,
+            "dwellTime": 1,
+            "label": "Home mesh 553702033"
+          }
+        ]
+      }
+    },
+    {
+      "at": 43200,
+      "action": {
+        "type": "spawn_vehicles",
+        "count": 1,
+        "vehicleTypes": {
+          "car": 1
+        }
+      }
+    },
+    {
+      "at": 43200,
+      "action": {
+        "type": "relocate_vehicle",
+        "vehicleId": "scenario-7",
+        "position": [36.6854167, 137.296875]
+      }
+    },
+    {
+      "at": 43200,
+      "action": {
+        "type": "dispatch",
+        "vehicleId": "scenario-7",
+        "waypoints": [
+          {
+            "lat": 36.6770833,
+            "lng": 137.290625,
+            "dwellTime": 60,
+            "label": "Store"
+          },
+          {
+            "lat": 36.6729167,
+            "lng": 137.296875,
+            "dwellTime": 1,
+            "label": "Home mesh 553702034"
+          }
+        ]
+      }
+    },
+    {
+      "at": 44640,
+      "action": {
+        "type": "spawn_vehicles",
+        "count": 1,
+        "vehicleTypes": {
+          "car": 1
+        }
+      }
+    },
+    {
+      "at": 44640,
+      "action": {
+        "type": "relocate_vehicle",
+        "vehicleId": "scenario-8",
+        "position": [36.6854167, 137.290625]
+      }
+    },
+    {
+      "at": 44640,
+      "action": {
+        "type": "dispatch",
+        "vehicleId": "scenario-8",
+        "waypoints": [
+          {
+            "lat": 36.6770833,
+            "lng": 137.290625,
+            "dwellTime": 60,
+            "label": "Store"
+          },
+          {
+            "lat": 36.6770833,
+            "lng": 137.284375,
+            "dwellTime": 1,
+            "label": "Home mesh 553702122"
+          }
+        ]
+      }
+    },
+    {
+      "at": 46080,
+      "action": {
+        "type": "spawn_vehicles",
+        "count": 1,
+        "vehicleTypes": {
+          "car": 1
+        }
+      }
+    },
+    {
+      "at": 46080,
+      "action": {
+        "type": "relocate_vehicle",
+        "vehicleId": "scenario-9",
+        "position": [36.6770833, 137.278125]
+      }
+    },
+    {
+      "at": 46080,
+      "action": {
+        "type": "dispatch",
+        "vehicleId": "scenario-9",
+        "waypoints": [
+          {
+            "lat": 36.6770833,
+            "lng": 137.290625,
+            "dwellTime": 60,
+            "label": "Store"
+          },
+          {
+            "lat": 36.6770833,
+            "lng": 137.278125,
+            "dwellTime": 1,
+            "label": "Home mesh 553702121"
+          }
+        ]
+      }
+    },
+    {
+      "at": 47250,
+      "action": {
+        "type": "spawn_vehicles",
+        "count": 1,
+        "vehicleTypes": {
+          "car": 1
+        }
+      }
+    },
+    {
+      "at": 47250,
+      "action": {
+        "type": "relocate_vehicle",
+        "vehicleId": "scenario-10",
+        "position": [36.68125, 137.296875]
+      }
+    },
+    {
+      "at": 47250,
+      "action": {
+        "type": "dispatch",
+        "vehicleId": "scenario-10",
+        "waypoints": [
+          {
+            "lat": 36.6770833,
+            "lng": 137.290625,
+            "dwellTime": 60,
+            "label": "Store"
+          },
+          {
+            "lat": 36.68125,
+            "lng": 137.296875,
+            "dwellTime": 1,
+            "label": "Home mesh 553702134"
+          }
+        ]
+      }
+    },
+    {
+      "at": 48150,
+      "action": {
+        "type": "spawn_vehicles",
+        "count": 1,
+        "vehicleTypes": {
+          "car": 1
+        }
+      }
+    },
+    {
+      "at": 48150,
+      "action": {
+        "type": "relocate_vehicle",
+        "vehicleId": "scenario-11",
+        "position": [36.68125, 137.303125]
+      }
+    },
+    {
+      "at": 48150,
+      "action": {
+        "type": "dispatch",
+        "vehicleId": "scenario-11",
+        "waypoints": [
+          {
+            "lat": 36.6770833,
+            "lng": 137.290625,
+            "dwellTime": 60,
+            "label": "Store"
+          },
+          {
+            "lat": 36.68125,
+            "lng": 137.303125,
+            "dwellTime": 1,
+            "label": "Home mesh 553702143"
+          }
+        ]
+      }
+    },
+    {
+      "at": 49050,
+      "action": {
+        "type": "spawn_vehicles",
+        "count": 1,
+        "vehicleTypes": {
+          "car": 1
+        }
+      }
+    },
+    {
+      "at": 49050,
+      "action": {
+        "type": "relocate_vehicle",
+        "vehicleId": "scenario-12",
+        "position": [36.66875, 137.284375]
+      }
+    },
+    {
+      "at": 49050,
+      "action": {
+        "type": "dispatch",
+        "vehicleId": "scenario-12",
+        "waypoints": [
+          {
+            "lat": 36.6770833,
+            "lng": 137.290625,
+            "dwellTime": 60,
+            "label": "Store"
+          },
+          {
+            "lat": 36.66875,
+            "lng": 137.284375,
+            "dwellTime": 1,
+            "label": "Home mesh 553702022"
+          }
+        ]
+      }
+    },
+    {
+      "at": 49950,
+      "action": {
+        "type": "spawn_vehicles",
+        "count": 1,
+        "vehicleTypes": {
+          "car": 1
+        }
+      }
+    },
+    {
+      "at": 49950,
+      "action": {
+        "type": "relocate_vehicle",
+        "vehicleId": "scenario-13",
+        "position": [36.68125, 137.284375]
+      }
+    },
+    {
+      "at": 49950,
+      "action": {
+        "type": "dispatch",
+        "vehicleId": "scenario-13",
+        "waypoints": [
+          {
+            "lat": 36.6770833,
+            "lng": 137.290625,
+            "dwellTime": 60,
+            "label": "Store"
+          },
+          {
+            "lat": 36.68125,
+            "lng": 137.284375,
+            "dwellTime": 1,
+            "label": "Home mesh 553702124"
+          }
+        ]
+      }
+    },
+    {
+      "at": 50850,
+      "action": {
+        "type": "spawn_vehicles",
+        "count": 1,
+        "vehicleTypes": {
+          "car": 1
+        }
+      }
+    },
+    {
+      "at": 50850,
+      "action": {
+        "type": "relocate_vehicle",
+        "vehicleId": "scenario-14",
+        "position": [36.6729167, 137.296875]
+      }
+    },
+    {
+      "at": 50850,
+      "action": {
+        "type": "dispatch",
+        "vehicleId": "scenario-14",
+        "waypoints": [
+          {
+            "lat": 36.6770833,
+            "lng": 137.290625,
+            "dwellTime": 60,
+            "label": "Store"
+          },
+          {
+            "lat": 36.6729167,
+            "lng": 137.296875,
+            "dwellTime": 1,
+            "label": "Home mesh 553702034"
+          }
+        ]
+      }
+    },
+    {
+      "at": 51750,
+      "action": {
+        "type": "spawn_vehicles",
+        "count": 1,
+        "vehicleTypes": {
+          "car": 1
+        }
+      }
+    },
+    {
+      "at": 51750,
+      "action": {
+        "type": "relocate_vehicle",
+        "vehicleId": "scenario-15",
+        "position": [36.66875, 137.303125]
+      }
+    },
+    {
+      "at": 51750,
+      "action": {
+        "type": "dispatch",
+        "vehicleId": "scenario-15",
+        "waypoints": [
+          {
+            "lat": 36.6770833,
+            "lng": 137.290625,
+            "dwellTime": 60,
+            "label": "Store"
+          },
+          {
+            "lat": 36.66875,
+            "lng": 137.303125,
+            "dwellTime": 1,
+            "label": "Home mesh 553702041"
+          }
+        ]
+      }
+    },
+    {
+      "at": 52650,
+      "action": {
+        "type": "spawn_vehicles",
+        "count": 1,
+        "vehicleTypes": {
+          "car": 1
+        }
+      }
+    },
+    {
+      "at": 52650,
+      "action": {
+        "type": "relocate_vehicle",
+        "vehicleId": "scenario-16",
+        "position": [36.6729167, 137.284375]
+      }
+    },
+    {
+      "at": 52650,
+      "action": {
+        "type": "dispatch",
+        "vehicleId": "scenario-16",
+        "waypoints": [
+          {
+            "lat": 36.6770833,
+            "lng": 137.290625,
+            "dwellTime": 60,
+            "label": "Store"
+          },
+          {
+            "lat": 36.6729167,
+            "lng": 137.284375,
+            "dwellTime": 1,
+            "label": "Home mesh 553702024"
+          }
+        ]
+      }
+    },
+    {
+      "at": 53550,
+      "action": {
+        "type": "spawn_vehicles",
+        "count": 1,
+        "vehicleTypes": {
+          "car": 1
+        }
+      }
+    },
+    {
+      "at": 53550,
+      "action": {
+        "type": "relocate_vehicle",
+        "vehicleId": "scenario-17",
+        "position": [36.6770833, 137.278125]
+      }
+    },
+    {
+      "at": 53550,
+      "action": {
+        "type": "dispatch",
+        "vehicleId": "scenario-17",
+        "waypoints": [
+          {
+            "lat": 36.6770833,
+            "lng": 137.290625,
+            "dwellTime": 60,
+            "label": "Store"
+          },
+          {
+            "lat": 36.6770833,
+            "lng": 137.278125,
+            "dwellTime": 1,
+            "label": "Home mesh 553702121"
+          }
+        ]
+      }
+    },
+    {
+      "at": 54450,
+      "action": {
+        "type": "spawn_vehicles",
+        "count": 1,
+        "vehicleTypes": {
+          "car": 1
+        }
+      }
+    },
+    {
+      "at": 54450,
+      "action": {
+        "type": "relocate_vehicle",
+        "vehicleId": "scenario-18",
+        "position": [36.6770833, 137.303125]
+      }
+    },
+    {
+      "at": 54450,
+      "action": {
+        "type": "dispatch",
+        "vehicleId": "scenario-18",
+        "waypoints": [
+          {
+            "lat": 36.6770833,
+            "lng": 137.290625,
+            "dwellTime": 60,
+            "label": "Store"
+          },
+          {
+            "lat": 36.6770833,
+            "lng": 137.303125,
+            "dwellTime": 1,
+            "label": "Home mesh 553702141"
+          }
+        ]
+      }
+    },
+    {
+      "at": 55350,
+      "action": {
+        "type": "spawn_vehicles",
+        "count": 1,
+        "vehicleTypes": {
+          "car": 1
+        }
+      }
+    },
+    {
+      "at": 55350,
+      "action": {
+        "type": "relocate_vehicle",
+        "vehicleId": "scenario-19",
+        "position": [36.66875, 137.290625]
+      }
+    },
+    {
+      "at": 55350,
+      "action": {
+        "type": "dispatch",
+        "vehicleId": "scenario-19",
+        "waypoints": [
+          {
+            "lat": 36.6770833,
+            "lng": 137.290625,
+            "dwellTime": 60,
+            "label": "Store"
+          },
+          {
+            "lat": 36.66875,
+            "lng": 137.290625,
+            "dwellTime": 1,
+            "label": "Home mesh 553702031"
+          }
+        ]
+      }
+    },
+    {
+      "at": 56250,
+      "action": {
+        "type": "spawn_vehicles",
+        "count": 1,
+        "vehicleTypes": {
+          "car": 1
+        }
+      }
+    },
+    {
+      "at": 56250,
+      "action": {
+        "type": "relocate_vehicle",
+        "vehicleId": "scenario-20",
+        "position": [36.66875, 137.278125]
+      }
+    },
+    {
+      "at": 56250,
+      "action": {
+        "type": "dispatch",
+        "vehicleId": "scenario-20",
+        "waypoints": [
+          {
+            "lat": 36.6770833,
+            "lng": 137.290625,
+            "dwellTime": 60,
+            "label": "Store"
+          },
+          {
+            "lat": 36.66875,
+            "lng": 137.278125,
+            "dwellTime": 1,
+            "label": "Home mesh 553702021"
+          }
+        ]
+      }
+    },
+    {
+      "at": 57150,
+      "action": {
+        "type": "spawn_vehicles",
+        "count": 1,
+        "vehicleTypes": {
+          "car": 1
+        }
+      }
+    },
+    {
+      "at": 57150,
+      "action": {
+        "type": "relocate_vehicle",
+        "vehicleId": "scenario-21",
+        "position": [36.6729167, 137.303125]
+      }
+    },
+    {
+      "at": 57150,
+      "action": {
+        "type": "dispatch",
+        "vehicleId": "scenario-21",
+        "waypoints": [
+          {
+            "lat": 36.6770833,
+            "lng": 137.290625,
+            "dwellTime": 60,
+            "label": "Store"
+          },
+          {
+            "lat": 36.6729167,
+            "lng": 137.303125,
+            "dwellTime": 1,
+            "label": "Home mesh 553702043"
+          }
+        ]
+      }
+    },
+    {
+      "at": 58050,
+      "action": {
+        "type": "spawn_vehicles",
+        "count": 1,
+        "vehicleTypes": {
+          "car": 1
+        }
+      }
+    },
+    {
+      "at": 58050,
+      "action": {
+        "type": "relocate_vehicle",
+        "vehicleId": "scenario-22",
+        "position": [36.6729167, 137.278125]
+      }
+    },
+    {
+      "at": 58050,
+      "action": {
+        "type": "dispatch",
+        "vehicleId": "scenario-22",
+        "waypoints": [
+          {
+            "lat": 36.6770833,
+            "lng": 137.290625,
+            "dwellTime": 60,
+            "label": "Store"
+          },
+          {
+            "lat": 36.6729167,
+            "lng": 137.278125,
+            "dwellTime": 1,
+            "label": "Home mesh 553702023"
+          }
+        ]
+      }
+    },
+    {
+      "at": 58950,
+      "action": {
+        "type": "spawn_vehicles",
+        "count": 1,
+        "vehicleTypes": {
+          "car": 1
+        }
+      }
+    },
+    {
+      "at": 58950,
+      "action": {
+        "type": "relocate_vehicle",
+        "vehicleId": "scenario-23",
+        "position": [36.6729167, 137.290625]
+      }
+    },
+    {
+      "at": 58950,
+      "action": {
+        "type": "dispatch",
+        "vehicleId": "scenario-23",
+        "waypoints": [
+          {
+            "lat": 36.6770833,
+            "lng": 137.290625,
+            "dwellTime": 60,
+            "label": "Store"
+          },
+          {
+            "lat": 36.6729167,
+            "lng": 137.290625,
+            "dwellTime": 1,
+            "label": "Home mesh 553702033"
+          }
+        ]
+      }
+    },
+    {
+      "at": 59850,
+      "action": {
+        "type": "spawn_vehicles",
+        "count": 1,
+        "vehicleTypes": {
+          "car": 1
+        }
+      }
+    },
+    {
+      "at": 59850,
+      "action": {
+        "type": "relocate_vehicle",
+        "vehicleId": "scenario-24",
+        "position": [36.6770833, 137.296875]
+      }
+    },
+    {
+      "at": 59850,
+      "action": {
+        "type": "dispatch",
+        "vehicleId": "scenario-24",
+        "waypoints": [
+          {
+            "lat": 36.6770833,
+            "lng": 137.290625,
+            "dwellTime": 60,
+            "label": "Store"
+          },
+          {
+            "lat": 36.6770833,
+            "lng": 137.296875,
+            "dwellTime": 1,
+            "label": "Home mesh 553702132"
+          }
+        ]
+      }
+    },
+    {
+      "at": 60750,
+      "action": {
+        "type": "spawn_vehicles",
+        "count": 1,
+        "vehicleTypes": {
+          "car": 1
+        }
+      }
+    },
+    {
+      "at": 60750,
+      "action": {
+        "type": "relocate_vehicle",
+        "vehicleId": "scenario-25",
+        "position": [36.68125, 137.278125]
+      }
+    },
+    {
+      "at": 60750,
+      "action": {
+        "type": "dispatch",
+        "vehicleId": "scenario-25",
+        "waypoints": [
+          {
+            "lat": 36.6770833,
+            "lng": 137.290625,
+            "dwellTime": 60,
+            "label": "Store"
+          },
+          {
+            "lat": 36.68125,
+            "lng": 137.278125,
+            "dwellTime": 1,
+            "label": "Home mesh 553702123"
+          }
+        ]
+      }
+    }
+  ],
+  "assertions": [
+    {
+      "type": "fleet_avg_speed",
+      "atLeastKph": 10,
+      "label": "vehicles keep moving (fleet average >= 10 km/h)"
+    }
+  ]
+}

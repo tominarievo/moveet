@@ -2,6 +2,7 @@ import { defineConfig, type Plugin } from "vite";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 import path from "path";
+import { jsonEditApiPlugin } from "./server/json-edit-api";
 
 /**
  * Identity of this build. Baked into the bundle (`import.meta.env.VITE_BUILD_ID`)
@@ -90,7 +91,13 @@ function lazyMapPlugin(): Plugin {
 
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [react(), tailwindcss(), buildStampPlugin(), lazyMapPlugin()],
+  plugins: [
+    react(),
+    tailwindcss(),
+    buildStampPlugin(),
+    jsonEditApiPlugin({ repoRoot: path.resolve(__dirname, "../..") }),
+    lazyMapPlugin(),
+  ],
   define: {
     "import.meta.env.VITE_BUILD_ID": JSON.stringify(buildId),
   },
