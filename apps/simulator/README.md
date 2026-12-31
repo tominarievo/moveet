@@ -835,6 +835,23 @@ options and need nothing from this repo at run time.
 | `--adapter <url>` | Push the fleet's telemetry to an adapter (`POST <url>/sync`) after every step |
 | `--pace <n>` | Simulated seconds per real second; `0` is as fast as possible. Default: `1` with `--adapter`, else `0` |
 
+The scenarios in `data/scenarios/` with `"city": "toyama"` need a map that is not in this repo. Build
+it once from the dashboard (Session, then Maps) or with `POST /maps`, then run them on it:
+
+```bash
+curl -X POST http://localhost:5010/maps -H "Content-Type: application/json" -d \
+  '{"label": "Toyama 5km", "bbox": [137.23509, 36.642146, 137.347237, 36.732078], "geofabrik": "asia/japan/chubu"}'
+IDLE_VEHICLES=hold npm run scenario -- toyama-buses --network data/maps/toyama-5km/network.geojson
+```
+
+| Scenario | What it is |
+|---|---|
+| `toyama-store-od` | 1,444 trips to one store by 500 cars, from census population and employee counts |
+| `toyama-buses` | 52 bus trips, one in five of a weekday's, from the GTFS timetables |
+| `toyama-store-od-buses` | Both together |
+
+Sources, licences and assumptions are in the `.meta.md` file next to each.
+
 Exit codes: `0` every assertion held, `1` an assertion failed, a scenario action threw, a route search
 broke down or telemetry pushes failed, `2` the scenario could not be run (bad arguments, unreadable or invalid file,
 missing or wrong network, adapter unreachable).

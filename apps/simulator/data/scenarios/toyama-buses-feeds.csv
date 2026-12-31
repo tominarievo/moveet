@@ -1,0 +1,32 @@
+feed_id,organization_name,feed_name,status_on_sample_date
+asahimachibus,富山県朝日町,あさひまちバス,excluded: no stops in toyama-5km bbox
+chitetsubus,富山地方鉄道,富山地方鉄道バス,"used: 225 eligible trips, 45 sampled"
+chitetsushinaidensha,富山地方鉄道,富山地方鉄道市内電車,excluded: tram (not bus)
+fuchucommunitybus,富山市,婦中コミュニティバス,excluded: no stops in toyama-5km bbox
+horikawaminamicommunitybus,富山市,堀川南地域コミュニティバス,"used: 8 eligible trips, 2 sampled"
+imizushi,射水市,きときとバス,excluded: no stops in toyama-5km bbox
+ishida-aimoto,黒部市,石田・愛本,excluded: no service on sample date (discontinued)
+jojocommunitybus,富山市,上条コミバス（2025/10/1  デマンド運行に移行）,excluded: no service on sample date (discontinued)
+junkai,魚津市,魚津市民バス,excluded: no stops in toyama-5km bbox
+kaetsunouhimi,加越能バス,加越能バス（氷見市街地周遊バス）,excluded: no stops in toyama-5km bbox
+kaetsunouippan,加越能バス,加越能バス（一般路線）,excluded: no stops in toyama-5km bbox
+kaetsunousekaiisan,加越能バス,加越能バス（世界遺産バス）,excluded: no stops in toyama-5km bbox
+kamiichi,上市町,上市町営バス,"used: 16 eligible trips, 4 sampled"
+koueibus,高岡市,高岡市公営バス,excluded: no stops in toyama-5km bbox
+kurehaikiikibus,富山市,呉羽いきいきバス,excluded: no stops in toyama-5km bbox
+maidohayabus,富山市,まいどはやバス,excluded: no stops in toyama-5km bbox
+manyosen,万葉線,万葉線,excluded: no bus routes
+meikinsen,西日本ジェイアールバス,名金線（金沢～福光）（2022年6月30日廃止）,excluded: no service on sample date (discontinued)
+mizuhashifureaicommunitybus,富山市,水橋ふれあいコミュニティバス（2025/10/1 デマンド運行に移行）,excluded: no service on sample date (discontinued)
+nanbus,南砺市,南砺市営バス,excluded: no stops in toyama-5km bbox
+noranmaicar,入善町,のらんマイ・カー,excluded: no stops in toyama-5km bbox
+norumycar,滑川市,コミュニティバス「のるmycar」,excluded: no stops in toyama-5km bbox
+omotenashi,魚津市,おもてなし魚津直行便,excluded: no service on sample date
+oyabecitybus,小矢部市,小矢部市営バス,excluded: no stops in toyama-5km bbox
+oyamacommunitybus,富山市,大山コミュニティバス,excluded: no stops in toyama-5km bbox
+shinkansenikuji-ishida-aimoto-minibus,黒部市,新幹線生地、石田三日市、愛本、電動ミニバス,excluded: no stops in toyama-5km bbox
+shinkansenikujisen,黒部市,新幹線生地線,excluded: no service on sample date (discontinued)
+tateyama,立山町,立山町営バス,"used: 2 eligible trips, 1 sampled"
+tonamishieibasu,砺波市,砺波市営バス,excluded: no stops in toyama-5km bbox
+yamadacommunitybus,富山市,山田コミュニティバス,excluded: no stops in toyama-5km bbox
+yatsuocommunitybus,富山市,八尾コミュニティバス,excluded: no stops in toyama-5km bbox
