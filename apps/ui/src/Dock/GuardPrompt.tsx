@@ -2,6 +2,7 @@ import { useEffect, useRef } from "react";
 import { WarningTriangle } from "@/components/Icons";
 import type { PendingModeChange } from "@/hooks/useModeGuard";
 import { RailButton } from "./DockBarKit";
+import { useT } from "@/i18n";
 
 export interface GuardPromptProps {
   pending: PendingModeChange;
@@ -17,6 +18,7 @@ const OPEN_OVERLAY = '[role="dialog"], [role="menu"]';
  * appears exactly where the thing being discarded was reported.
  */
 export default function GuardPrompt({ pending, onConfirm, onDismiss }: GuardPromptProps) {
+  const tx = useT();
   const dismissRef = useRef(onDismiss);
   dismissRef.current = onDismiss;
 
@@ -38,20 +40,24 @@ export default function GuardPrompt({ pending, onConfirm, onDismiss }: GuardProm
   return (
     <div
       role="alertdialog"
-      aria-label={pending.label ? `Confirm ${pending.label.toLowerCase()}` : "Confirm discard"}
+      aria-label={
+        pending.label
+          ? tx("Confirm {label}", { label: pending.label.toLowerCase() })
+          : tx("Confirm discard")
+      }
       className="flex min-h-10 min-w-0 flex-wrap items-center gap-2 pl-3 pr-1.5"
     >
       <span className="flex shrink-0 items-center gap-1.5 text-status-warn [&_svg]:size-4">
         <WarningTriangle />
       </span>
       <span className="line-clamp-2 min-w-0 max-w-[320px] shrink text-label leading-snug text-foreground">
-        Discard {pending.loses}?
+        {tx("Discard {what}?", { what: pending.loses })}
       </span>
       <RailButton variant="quiet" onClick={onDismiss} autoFocus>
-        Keep
+        {tx("Keep")}
       </RailButton>
       <RailButton variant="danger" onClick={onConfirm}>
-        {pending.label ?? "Discard"}
+        {pending.label ?? tx("Discard")}
       </RailButton>
     </div>
   );

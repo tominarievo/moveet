@@ -13,6 +13,7 @@ import { Label } from "@/components/ui/label";
 import { mono } from "@/Dock/DockPanelKit";
 import { cn } from "@/lib/utils";
 import type { ApiResponse, ScenarioFile } from "@/types";
+import { useT } from "@/i18n";
 
 export interface SaveScenarioDialogProps {
   title: string;
@@ -40,6 +41,7 @@ export default function SaveScenarioDialog({
   onSaved,
   onClose,
 }: SaveScenarioDialogProps) {
+  const tx = useT();
   const id = useId();
   const [fileName, setFileName] = useState(suggestedName);
   const [taken, setTaken] = useState<string | null>(null);
@@ -63,7 +65,7 @@ export default function SaveScenarioDialog({
       return;
     }
     setTaken(res.status === 409 ? name : null);
-    setError(res.error ?? "Could not save the scenario");
+    setError(res.error ?? tx("Could not save the scenario"));
   };
 
   return (
@@ -77,7 +79,7 @@ export default function SaveScenarioDialog({
           {children}
           <div className="flex flex-col gap-1.5">
             <Label htmlFor={`${id}-file`} className="text-meta text-muted-foreground">
-              File name
+              {tx("File name")}
             </Label>
             <div className="flex items-center gap-1.5">
               <Input
@@ -94,12 +96,12 @@ export default function SaveScenarioDialog({
           {error && (
             <p id={`${id}-error`} role="alert" className="text-meta text-status-error">
               {error}
-              {replacing && ". Save again to replace it, or choose another name."}
+              {replacing && tx(". Save again to replace it, or choose another name.")}
             </p>
           )}
           <DialogFooter className="border-t border-border pt-3">
             <Button variant="outline" size="sm" type="button" onClick={onClose}>
-              Cancel
+              {tx("Cancel")}
             </Button>
             <Button
               size="sm"
@@ -107,7 +109,7 @@ export default function SaveScenarioDialog({
               variant={replacing ? "destructive" : "default"}
               disabled={!fileName.trim() || saving}
             >
-              {saving ? "Saving…" : replacing ? "Replace" : "Save"}
+              {saving ? tx("Saving…") : replacing ? tx("Replace") : tx("Save")}
             </Button>
           </DialogFooter>
         </form>

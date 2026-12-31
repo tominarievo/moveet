@@ -6,6 +6,7 @@ import type { ReplayStatus } from "@/types";
 import { Pause, Play, Stop } from "@/components/Icons";
 import { Slider } from "@/components/ui/slider";
 import { IconButton, RailLabel } from "./DockBarKit";
+import { useT } from "@/i18n";
 
 const SPEEDS = [1, 2, 4] as const;
 
@@ -65,6 +66,7 @@ export default function ReplayRail({
   onSeekReplay,
   onSetReplaySpeed,
 }: ReplayRailProps) {
+  const tx = useT();
   const { displayTime, duration } = useInterpolatedProgress(replayStatus);
   const [scrubbing, setScrubbing] = useState<number | null>(null);
 
@@ -81,14 +83,14 @@ export default function ReplayRail({
     [onSeekReplay]
   );
 
-  const fileName = replayStatus.file?.split("/").pop() ?? "recording";
+  const fileName = replayStatus.file?.split("/").pop() ?? tx("recording");
   const position = scrubbing ?? displayTime;
   const speed = replayStatus.speed ?? 1;
 
   return (
     <div className="flex min-h-10 min-w-0 flex-wrap items-center gap-2 pl-3 pr-1.5">
       <span className="flex shrink-0 items-center gap-1.5 text-foreground">
-        <RailLabel>Replay</RailLabel>
+        <RailLabel>{tx("Replay")}</RailLabel>
       </span>
 
       <span
@@ -98,11 +100,11 @@ export default function ReplayRail({
         {fileName}
       </span>
 
-      <Tip label={replayStatus.paused ? "Resume replay" : "Pause replay"} keys="Space">
+      <Tip label={replayStatus.paused ? tx("Resume replay") : tx("Pause replay")} keys="Space">
         <IconButton
           onClick={handlePlayPause}
           className="w-7"
-          aria-label={replayStatus.paused ? "Resume replay" : "Pause replay"}
+          aria-label={replayStatus.paused ? tx("Resume replay") : tx("Pause replay")}
         >
           {replayStatus.paused ? <Play /> : <Pause />}
         </IconButton>
@@ -115,7 +117,7 @@ export default function ReplayRail({
         value={[Math.min(position, duration)]}
         onValueChange={([v]) => setScrubbing(v)}
         onValueCommit={handleCommit}
-        aria-label="Replay position"
+        aria-label={tx("Replay position")}
         // The rail sizes to its content now, so the track carries its own width
         // instead of stretching into a slot.
         className="w-[150px] shrink @min-[64rem]/shell:w-[210px]"
@@ -128,7 +130,7 @@ export default function ReplayRail({
       <div
         className="segmented cells-inset shrink-0 overflow-hidden rounded-control border border-input"
         role="group"
-        aria-label="Replay speed"
+        aria-label={tx("Replay speed")}
       >
         {SPEEDS.map((s) => (
           <button
@@ -150,11 +152,11 @@ export default function ReplayRail({
         ))}
       </div>
 
-      <Tip label="Stop the replay and return to the live simulation">
+      <Tip label={tx("Stop the replay and return to the live simulation")}>
         <IconButton
           onClick={() => void onStopReplay()}
           className="w-7 text-status-error hover:text-status-error"
-          aria-label="Stop replay"
+          aria-label={tx("Stop replay")}
         >
           <Stop />
         </IconButton>

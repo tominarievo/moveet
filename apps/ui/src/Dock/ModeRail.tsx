@@ -2,6 +2,7 @@ import { cn } from "@/lib/utils";
 import { toneTextClass } from "./DockPanelKit";
 import { RailButton, RailLabel, RailSpinner } from "./DockBarKit";
 import type { ModeDescriptor } from "./modeDescriptors";
+import { useT } from "@/i18n";
 
 export interface ModeRailProps {
   descriptor: ModeDescriptor;
@@ -26,6 +27,7 @@ export interface ModeRailProps {
  * clicks: it has little to read out, so the readout names what to click.
  */
 export default function ModeRail({ descriptor }: ModeRailProps) {
+  const tx = useT();
   const { label, icon, tone, status, control, actions, primary, exit, exitLabel, busy, locksPan } =
     descriptor;
   const toneText = toneTextClass(tone);
@@ -38,7 +40,7 @@ export default function ModeRail({ descriptor }: ModeRailProps) {
     >
       <span className={cn("flex shrink-0 items-center gap-1.5", toneText)}>
         <span className="flex items-center [&_svg]:size-4">{busy ? <RailSpinner /> : icon}</span>
-        <RailLabel className="text-foreground">{label}</RailLabel>
+        <RailLabel className="text-foreground">{tx(label)}</RailLabel>
       </span>
 
       {status && (
@@ -66,7 +68,7 @@ export default function ModeRail({ descriptor }: ModeRailProps) {
           )}
         >
           <LockGlyph />
-          Pan off
+          {tx("Pan off")}
         </span>
       )}
 
@@ -78,7 +80,7 @@ export default function ModeRail({ descriptor }: ModeRailProps) {
           disabled={!action.enabled || busy}
           onClick={action.run}
         >
-          {action.label}
+          {tx(action.label)}
         </RailButton>
       ))}
 
@@ -92,12 +94,12 @@ export default function ModeRail({ descriptor }: ModeRailProps) {
           disabled={!primary.enabled || busy}
           onClick={primary.run}
         >
-          {primary.label}
+          {tx(primary.label)}
         </RailButton>
       )}
 
       <RailButton variant="quiet" keycap="Esc" onClick={exit} disabled={busy}>
-        {exitLabel}
+        {tx(exitLabel)}
       </RailButton>
     </div>
   );

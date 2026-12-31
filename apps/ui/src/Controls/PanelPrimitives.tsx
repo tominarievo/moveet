@@ -9,6 +9,7 @@ import { PlusIcon } from "@/components/Icons";
 import { Button } from "@/components/ui/button";
 import { plainError } from "@/lib/plainError";
 import { cn } from "@/lib/utils";
+import { t } from "@/i18n";
 
 /**
  * When a panel is hosted inside chrome that already renders its own title
@@ -220,7 +221,7 @@ interface PanelLoadingStateProps extends HTMLAttributes<HTMLDivElement> {
 export function PanelLoadingState({ children, className, ...props }: PanelLoadingStateProps) {
   return (
     <div {...props} role="status" aria-live="polite" className={cn("flex flex-col", className)}>
-      <span className="sr-only">{children ?? "Loading…"}</span>
+      <span className="sr-only">{children ?? t("Loading…")}</span>
       {["w-2/5", "w-1/2", "w-1/3"].map((width) => (
         <span
           key={width}
@@ -257,7 +258,7 @@ export function PanelErrorState({ children, onRetry, className, ...props }: Pane
       </span>
       {onRetry && (
         <Button variant="outline" size="xs" className="text-foreground" onClick={onRetry}>
-          Retry
+          {t("Retry")}
         </Button>
       )}
     </div>

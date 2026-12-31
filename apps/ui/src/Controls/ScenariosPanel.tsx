@@ -27,6 +27,7 @@ import { count } from "@/lib/plural";
 import { formatClock, formatExactDuration } from "@/utils/duration";
 import { LList, ROW_ACTION, Tag, mono } from "@/Dock/DockPanelKit";
 import { toast } from "@/lib/toast";
+import { t, useT } from "@/i18n";
 import ScenarioEditor from "./scenarios/editor/ScenarioEditor";
 import type { PickControl } from "./scenarios/editor/SchemaForm";
 import {
@@ -58,7 +59,7 @@ function formatDate(iso: string): string {
 const eventLabel = (n: number) => count(n, "event");
 
 function assertionLabel(n = 0): string {
-  return n === 0 ? "no assertions" : count(n, "assertion");
+  return n === 0 ? t("no assertions") : count(n, "assertion");
 }
 
 const controlIconClass = "size-3.5";
@@ -70,6 +71,7 @@ export interface ScenariosPanelProps {
 }
 
 export default function ScenariosPanel({ pick, vehicles }: ScenariosPanelProps) {
+  const tx = useT();
   const { status, log, ended, start, pause, resume, stop, load, run } = useScenarioRun();
   const repeatable = useRepeatableRun();
   const form = useStartForm();
@@ -111,7 +113,7 @@ export default function ScenariosPanel({ pick, vehicles }: ScenariosPanelProps) 
   // One draft at a time: opening another must not drop unsaved work.
   const edit = async (fileName: string | null) => {
     if (isDirty(draft)) {
-      toast.info(`Save or discard the draft of "${draft!.doc.name}" first`);
+      toast.info(t('Save or discard the draft of "{name}" first', { name: draft!.doc.name }));
       return;
     }
     if (fileName === null) {
@@ -119,8 +121,9 @@ export default function ScenariosPanel({ pick, vehicles }: ScenariosPanelProps) 
       return;
     }
     const res = await client.getScenarioFile(fileName);
-    if (!res.data) toast.error(res.error ?? `Could not read ${fileName}`);
-    else if (!isEditable(res.data)) toast.error(`${fileName} is not laid out like a scenario`);
+    if (!res.data) toast.error(res.error ?? t("Could not read {file}", { file: fileName }));
+    else if (!isEditable(res.data))
+      toast.error(t("{file} is not laid out like a scenario", { file: fileName }));
     else openDraft(res.data, fileName);
   };
 
@@ -165,20 +168,27 @@ export default function ScenariosPanel({ pick, vehicles }: ScenariosPanelProps) 
   return (
     <>
       <PanelHeader
-        title="Scenarios"
+        title={tx("Scenarios")}
         subtitle={
           scenarios.length === 0
-            ? "Orchestrate scripted simulation events."
-            : `${scenarios.length} scenario${scenarios.length === 1 ? "" : "s"} available`
+            ? tx("Orchestrate scripted simulation events.")
+            : tx(
+                scenarios.length === 1
+                  ? "{count} scenario available"
+                  : "{count} scenarios available",
+                { count: scenarios.length }
+              )
         }
         badge={<PanelBadge>{scenarios.length}</PanelBadge>}
       />
 
       <PanelBody className="gap-4">
         <PanelToolbar
-          summary={scenarios.length === 0 ? "No scenarios" : count(scenarios.length, "scenario")}
+          summary={
+            scenarios.length === 0 ? tx("No scenarios") : count(scenarios.length, "scenario")
+          }
         >
-          <CreateButton onClick={() => void edit(null)}>New scenario</CreateButton>
+          <CreateButton onClick={() => void edit(null)}>{tx("New scenario")}</CreateButton>
         </PanelToolbar>
         {draft && <DraftStrip draft={draft} />}
 
@@ -204,7 +214,7 @@ export default function ScenariosPanel({ pick, vehicles }: ScenariosPanelProps) 
                     status.state === "idle" && "text-muted-foreground"
                   )}
                 >
-                  {status.state}
+                  {tx(status.state)}
                 </span>
               </div>
             </div>
@@ -220,9 +230,12 @@ export default function ScenariosPanel({ pick, vehicles }: ScenariosPanelProps) 
             {repeats && isRepeating && (
               <div className="flex flex-col gap-2">
                 <PanelProgress
-                  label="Repeatable run progress"
+                  label={tx("Repeatable run progress")}
                   percent={repeatable.status.progress * 100}
-                  left={`${repeatable.status.scenario}, seed ${repeatable.status.seed}`}
+                  left={tx("{scenario}, seed {seed}", {
+                    scenario: repeatable.status.scenario ?? "",
+                    seed: repeatable.status.seed ?? 0,
+                  })}
                   right={`${Math.round(repeatable.status.progress * 100)}%`}
                 />
                 <Button
@@ -231,7 +244,7 @@ export default function ScenariosPanel({ pick, vehicles }: ScenariosPanelProps) 
                   className="self-start"
                   onClick={() => void repeatable.cancel()}
                 >
-                  Cancel run
+                  {tx("Cancel run")}
                 </Button>
               </div>
             )}
@@ -242,22 +255,32 @@ export default function ScenariosPanel({ pick, vehicles }: ScenariosPanelProps) 
                   size="sm"
                   variant="default"
                   onClick={() => void start()}
-                  aria-label="Start scenario"
+                  aria-label={tx("Start scenario")}
                 >
                   <Play className={controlIconClass} />
-                  Start
+                  {tx("Start")}
                 </Button>
               )}
               {isRunning && (
-                <Button variant="outline" size="sm" onClick={pause} aria-label="Pause scenario">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={pause}
+                  aria-label={tx("Pause scenario")}
+                >
                   <Pause className={controlIconClass} />
-                  Pause
+                  {tx("Pause")}
                 </Button>
               )}
               {isPaused && (
-                <Button size="sm" variant="default" onClick={resume} aria-label="Resume scenario">
+                <Button
+                  size="sm"
+                  variant="default"
+                  onClick={resume}
+                  aria-label={tx("Resume scenario")}
+                >
                   <Play className={controlIconClass} />
-                  Resume
+                  {tx("Resume")}
                 </Button>
               )}
               {isActive && (
@@ -266,10 +289,10 @@ export default function ScenariosPanel({ pick, vehicles }: ScenariosPanelProps) 
                   size="sm"
                   className="text-status-error hover:text-status-error"
                   onClick={stop}
-                  aria-label="Stop scenario"
+                  aria-label={tx("Stop scenario")}
                 >
                   <Stop className={controlIconClass} />
-                  Stop
+                  {tx("Stop")}
                 </Button>
               )}
             </div>
@@ -279,17 +302,20 @@ export default function ScenariosPanel({ pick, vehicles }: ScenariosPanelProps) 
                 className="rounded-md bg-status-warn/10 px-3 py-2 text-meta text-foreground"
                 role="status"
               >
-                The simulation is stopped, so the scenario waits until you start it.
+                {tx("The simulation is stopped, so the scenario waits until you start it.")}
               </p>
             )}
 
             {/* ── Progress bar ── */}
             {isActive && (
               <PanelProgress
-                label="Scenario progress"
+                label={tx("Scenario progress")}
                 percent={progress}
                 left={`${formatClock(status.elapsed)} / ${formatClock(duration)}`}
-                right={`${status.eventsExecuted} / ${status.scenario!.eventCount} events`}
+                right={tx("{done} / {total} events", {
+                  done: status.eventsExecuted,
+                  total: status.scenario!.eventCount,
+                })}
               />
             )}
 
@@ -299,19 +325,22 @@ export default function ScenariosPanel({ pick, vehicles }: ScenariosPanelProps) 
               <>
                 <RunResult run={{ runId: repeatable.record.id, ...repeatable.record }} />
                 <p className="text-meta text-muted-foreground">
-                  {describeSetup(repeatable.record).join(", ")}. Kept under Runs, to compare with
-                  another.
+                  {tx("{setup}. Kept under Runs, to compare with another.", {
+                    setup: describeSetup(repeatable.record).join(", "),
+                  })}
                 </p>
               </>
             )}
             {repeats && ownRepeat && repeatable.status.state === "failed" && (
-              <PanelErrorState>The run could not finish: {repeatable.status.error}</PanelErrorState>
+              <PanelErrorState>
+                {tx("The run could not finish: {error}", { error: repeatable.status.error ?? "" })}
+              </PanelErrorState>
             )}
 
             {/* ── Upcoming events ── */}
             {isActive && status.upcomingEvents.length > 0 && (
               <>
-                <PanelSectionLabel>Upcoming</PanelSectionLabel>
+                <PanelSectionLabel>{tx("Upcoming")}</PanelSectionLabel>
                 <div className="flex flex-col gap-1">
                   {status.upcomingEvents.slice(0, 5).map((ev, i) => (
                     <div
@@ -331,7 +360,7 @@ export default function ScenariosPanel({ pick, vehicles }: ScenariosPanelProps) 
             {/* ── Event log ── */}
             {!repeats && log.length > 0 && (
               <>
-                <PanelSectionLabel>Event log</PanelSectionLabel>
+                <PanelSectionLabel>{tx("Event log")}</PanelSectionLabel>
                 <div
                   className="flex max-h-[200px] flex-col gap-1 overflow-y-auto"
                   data-testid="event-log"
@@ -354,12 +383,16 @@ export default function ScenariosPanel({ pick, vehicles }: ScenariosPanelProps) 
         )}
 
         {/* ── Available scenarios list ── */}
-        {hasScenario && scenarios.length > 0 && <PanelSectionLabel>Available</PanelSectionLabel>}
+        {hasScenario && scenarios.length > 0 && (
+          <PanelSectionLabel>{tx("Available")}</PanelSectionLabel>
+        )}
         {listError && <PanelErrorState onRetry={fetchScenarios}>{listError}</PanelErrorState>}
-        {files === null && !listError && <PanelLoadingState>Reading scenarios…</PanelLoadingState>}
+        {files === null && !listError && (
+          <PanelLoadingState>{tx("Reading scenarios…")}</PanelLoadingState>
+        )}
         {files?.length === 0 && !listError && (
-          <PanelEmptyState icon={<ScenarioIcon />} title="No scenarios found">
-            Make one with New scenario, or save a recording as one.
+          <PanelEmptyState icon={<ScenarioIcon />} title={tx("No scenarios found")}>
+            {tx("Make one with New scenario, or save a recording as one.")}
           </PanelEmptyState>
         )}
         {scenarios.length > 0 && (
@@ -380,7 +413,7 @@ export default function ScenariosPanel({ pick, vehicles }: ScenariosPanelProps) 
                     )}
                     onClick={() => loadScenario(file.fileName)}
                     disabled={isLoading || isActive || file.error !== undefined}
-                    aria-label={`Load scenario ${file.fileName}`}
+                    aria-label={tx("Load scenario {file}", { file: file.fileName })}
                   >
                     <div className="min-w-0 flex-1">
                       <div
@@ -423,16 +456,16 @@ export default function ScenariosPanel({ pick, vehicles }: ScenariosPanelProps) 
                         )}
                       </div>
                     </div>
-                    {isLoading && <Tag tone="accent">Loading</Tag>}
-                    {file.error && <Tag tone="error">Invalid</Tag>}
+                    {isLoading && <Tag tone="accent">{tx("Loading")}</Tag>}
+                    {file.error && <Tag tone="error">{tx("Invalid")}</Tag>}
                   </button>
                   <Button
                     size="sm"
                     variant="ghost"
-                    aria-label={`Edit scenario ${file.fileName}`}
+                    aria-label={tx("Edit scenario {file}", { file: file.fileName })}
                     onClick={() => void edit(file.fileName)}
                   >
-                    Edit
+                    {tx("Edit")}
                   </Button>
                 </div>
               );
@@ -457,17 +490,18 @@ function isEditable(doc: ScenarioDocument): boolean {
 
 /** The way back to a draft that was put aside. */
 function DraftStrip({ draft }: { draft: Draft }) {
+  const tx = useT();
   const [confirming, setConfirming] = useState(false);
   const dirty = isDirty(draft);
   return (
     <section
-      aria-label="Scenario draft"
+      aria-label={tx("Scenario draft")}
       className="flex items-center justify-between gap-2 rounded-control border border-border-soft px-3 py-2"
     >
       <div className="min-w-0">
         <div className="truncate text-label font-medium text-foreground">{draft.doc.name}</div>
         <div className="text-meta text-muted-foreground">
-          {dirty ? "Draft with unsaved changes" : "Open in the editor"}
+          {dirty ? tx("Draft with unsaved changes") : tx("Open in the editor")}
         </div>
       </div>
       <div className="flex shrink-0 gap-1.5">
@@ -477,10 +511,10 @@ function DraftStrip({ draft }: { draft: Draft }) {
           onClick={() => (dirty && !confirming ? setConfirming(true) : discardDraft())}
           onBlur={() => setConfirming(false)}
         >
-          {confirming ? "Discard changes" : dirty ? "Discard" : "Close"}
+          {confirming ? tx("Discard changes") : dirty ? tx("Discard") : tx("Close")}
         </Button>
         <Button variant="outline" size="sm" onClick={showDraft}>
-          Edit draft
+          {tx("Edit draft")}
         </Button>
       </div>
     </section>

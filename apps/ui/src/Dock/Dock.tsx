@@ -17,6 +17,7 @@ import { useStackedRow } from "./useStackedRow";
 import { PanelHeaderRow } from "./DockPanelKit";
 import type { DockBadges } from "./dockSections";
 import type { ModeDescriptor } from "./modeDescriptors";
+import { useT } from "@/i18n";
 
 // The clock ticks every second and is drawn in the deck only.
 const SectionRail = memo(SectionRailView);
@@ -129,6 +130,7 @@ export default function Dock({
   badges,
   className,
 }: DockProps) {
+  const tx = useT();
   const { tempoOpen, toggleTempo, closeTempo } = navigation;
   const { launcherOpen, setLauncherOpen } = navigation;
   const { clock, setSpeedMultiplier } = useClock();
@@ -219,8 +221,14 @@ export default function Dock({
         <AnchoredPanel
           open={tempoOpen}
           id="dock-tempo-panel"
-          aria-label="Tempo"
-          header={<PanelHeaderRow title="Tempo" onClose={closeTempo} closeLabel="Close Tempo" />}
+          aria-label={tx("Tempo")}
+          header={
+            <PanelHeaderRow
+              title={tx("Tempo")}
+              onClose={closeTempo}
+              closeLabel={tx("Close Tempo")}
+            />
+          }
           anchorRef={tempoBtnRef}
           originRef={mainRef}
           width="w-[340px]"

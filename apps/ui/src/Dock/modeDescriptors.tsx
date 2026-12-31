@@ -15,6 +15,7 @@ import type { MapPickPurpose } from "@/hooks/useMapPick";
 import { MIN_GEOFENCE_VERTICES } from "@/lib/geofenceHints";
 import type { StatusTone } from "./DockPanelKit";
 import ZoneIntensityControl from "./ZoneIntensityControl";
+import { t } from "@/i18n";
 
 /** A mode's Enter action, rendered as the mode rail's primary button. */
 export interface ModeAction {
@@ -129,7 +130,7 @@ export interface ModeContext {
 function describeDispatch(ctx: ModeContext["dispatch"]): ModeDescriptor {
   const base = {
     kind: "dispatch",
-    label: "Dispatch",
+    label: t("Dispatch"),
     icon: <Directions />,
     tone: "accent",
     exit: ctx.onExit,
@@ -150,13 +151,13 @@ function describeDispatch(ctx: ModeContext["dispatch"]): ModeDescriptor {
               ctx.stopCount
             } stop${ctx.stopCount === 1 ? "" : "s"}${waiting > 0 ? ` · ${waiting} without a stop` : ""}`
           : `${ctx.selectedCount} selected · click the map for a stop`,
-        actions: [{ label: "Clear", run: ctx.onClear, enabled: true }],
+        actions: [{ label: t("Clear"), run: ctx.onClear, enabled: true }],
         primary: {
-          label: "Dispatch",
+          label: t("Dispatch"),
           run: ctx.onDispatch,
           enabled: routed,
         },
-        exitLabel: "Exit",
+        exitLabel: t("Exit"),
         busy: false,
         dirty: routed
           ? `${ctx.assignmentCount} pending assignment${ctx.assignmentCount === 1 ? "" : "s"}`
@@ -168,7 +169,7 @@ function describeDispatch(ctx: ModeContext["dispatch"]): ModeDescriptor {
       return {
         ...base,
         status: null,
-        exitLabel: "Exit",
+        exitLabel: t("Exit"),
         busy: true,
         dirty: "dispatch in flight",
       };
@@ -182,9 +183,9 @@ function describeDispatch(ctx: ModeContext["dispatch"]): ModeDescriptor {
         tone: ctx.failureCount > 0 ? "warn" : "ok",
         primary:
           ctx.failureCount > 0
-            ? { label: "Retry failed", run: ctx.onRetryFailed, enabled: true }
-            : { label: "Done", run: ctx.onExit, enabled: true },
-        exitLabel: "Done",
+            ? { label: t("Retry failed"), run: ctx.onRetryFailed, enabled: true }
+            : { label: t("Done"), run: ctx.onExit, enabled: true },
+        exitLabel: t("Done"),
         busy: false,
         dirty: null,
       };
@@ -200,17 +201,17 @@ function describeDispatch(ctx: ModeContext["dispatch"]): ModeDescriptor {
         // undo of it. One key either way — the dock never grows a third.
         actions:
           ctx.selectedCount > 0
-            ? [{ label: "Clear", run: ctx.onClear, enabled: true }]
+            ? [{ label: t("Clear"), run: ctx.onClear, enabled: true }]
             : ctx.visibleCount > 0
               ? [
                   {
-                    label: `Select ${ctx.visibleCount}`,
+                    label: t("Select {count}", { count: ctx.visibleCount }),
                     run: ctx.onSelectVisible,
                     enabled: true,
                   },
                 ]
               : [],
-        exitLabel: "Exit",
+        exitLabel: t("Exit"),
         busy: false,
         dirty:
           ctx.selectedCount > 0
@@ -231,10 +232,10 @@ function describeGeofence(ctx: ModeContext["geofence"]): ModeDescriptor {
     // Drawing is the one activity where a mis-click is normal, so undo is on the
     // bar. It disables itself at zero points rather than disappearing, so the
     // key set keeps its shape for the whole draw.
-    actions: [{ label: "Undo point", run: ctx.onUndo, enabled: ctx.vertexCount > 0 }],
-    primary: { label: "Finish geofence", run: ctx.onConfirm, enabled: canConfirm },
+    actions: [{ label: t("Undo point"), run: ctx.onUndo, enabled: ctx.vertexCount > 0 }],
+    primary: { label: t("Finish geofence"), run: ctx.onConfirm, enabled: canConfirm },
     exit: ctx.onCancel,
-    exitLabel: "Cancel",
+    exitLabel: t("Cancel"),
     busy: false,
     dirty: ctx.vertexCount > 0 ? `the ${ctx.vertexCount}-point geofence` : null,
     locksPan: false,
@@ -245,14 +246,14 @@ function describeJob(ctx: ModeContext["job"]): ModeDescriptor {
   const atDropoff = ctx.stage === "dropoff";
   return {
     kind: "place-job",
-    label: "New job",
+    label: t("New job"),
     icon: <JobIcon />,
     tone: "accent",
-    status: atDropoff ? "Dropoff" : "Pickup",
+    status: atDropoff ? t("Dropoff") : t("Pickup"),
     // Only at the dropoff step is there something to step back from.
-    actions: atDropoff ? [{ label: "Re-place pickup", run: ctx.onBack, enabled: true }] : [],
+    actions: atDropoff ? [{ label: t("Re-place pickup"), run: ctx.onBack, enabled: true }] : [],
     exit: ctx.onCancel,
-    exitLabel: "Cancel",
+    exitLabel: t("Cancel"),
     busy: false,
     dirty: atDropoff ? "half-placed job" : null,
     locksPan: false,
@@ -262,14 +263,14 @@ function describeJob(ctx: ModeContext["job"]): ModeDescriptor {
 function describeHeatzoneDraw(ctx: ModeContext["heatzone"]): ModeDescriptor {
   return {
     kind: "draw-heatzone",
-    label: "Draw heat zone",
+    label: t("Draw heat zone"),
     icon: <DrawIcon />,
     tone: "warn",
     // The one mode that is drawn and not clicked, so it has to say so.
-    status: "Drag to draw",
-    primary: { label: "Done", run: ctx.onStopDraw, enabled: true },
+    status: t("Drag to draw"),
+    primary: { label: t("Done"), run: ctx.onStopDraw, enabled: true },
     exit: ctx.onStopDraw,
-    exitLabel: "Done",
+    exitLabel: t("Done"),
     busy: false,
     dirty: null,
     locksPan: true,
@@ -279,7 +280,7 @@ function describeHeatzoneDraw(ctx: ModeContext["heatzone"]): ModeDescriptor {
 function describeHeatzoneEdit(ctx: ModeContext["heatzone"], zoneId: string): ModeDescriptor {
   return {
     kind: "edit-heatzone",
-    label: "Edit heat zone",
+    label: t("Edit heat zone"),
     icon: <HeatZone />,
     tone: "warn",
     status: null,
@@ -290,10 +291,10 @@ function describeHeatzoneEdit(ctx: ModeContext["heatzone"], zoneId: string): Mod
         <ZoneIntensityControl key={zoneId} value={ctx.intensity} onChange={ctx.onIntensityChange} />
       ),
     // Editing a zone is also where you decide it should not exist.
-    actions: ctx.onDelete ? [{ label: "Delete", run: ctx.onDelete, enabled: true }] : [],
-    primary: { label: "Done", run: ctx.onDeselect, enabled: true },
+    actions: ctx.onDelete ? [{ label: t("Delete"), run: ctx.onDelete, enabled: true }] : [],
+    primary: { label: t("Done"), run: ctx.onDeselect, enabled: true },
     exit: ctx.onDeselect,
-    exitLabel: "Done",
+    exitLabel: t("Done"),
     busy: false,
     dirty: null,
     locksPan: true,
@@ -316,17 +317,17 @@ function describePick(ctx: ModeContext["pick"]): ModeDescriptor {
     kind: "pick-point",
     label:
       purpose?.kind === "incident"
-        ? `Place ${purpose.incidentType}`
+        ? t("Place {type}", { type: purpose.incidentType })
         : purpose
-          ? PICK_LABEL[purpose.kind]
-          : "Pick a point",
+          ? t(PICK_LABEL[purpose.kind])
+          : t("Pick a point"),
     icon: relocating ? <InspectIcon /> : <FlagIcon />,
     // A refused click is worth a different colour: the operator has to
     // choose again, and the readout says why.
     tone: ctx.error ? "warn" : "accent",
-    status: ctx.error ?? (relocating ? purpose.vehicleName : "Click the map"),
+    status: ctx.error ?? (relocating ? purpose.vehicleName : t("Click the map")),
     exit: ctx.onCancel,
-    exitLabel: "Cancel",
+    exitLabel: t("Cancel"),
     busy: ctx.busy,
     dirty: null,
     locksPan: false,

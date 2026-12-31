@@ -10,6 +10,7 @@ import { mono } from "@/Dock/DockPanelKit";
 import { SPEED_PRESETS } from "@/Dock/tempoScale";
 import type { ScenarioStartChoices } from "@/types";
 import { inputClass } from "./editor/SchemaForm";
+import { useT } from "@/i18n";
 import {
   DEFAULT_SEED,
   problemsOf,
@@ -47,6 +48,7 @@ export default function StartForm({
   ownFleet,
   onStart,
 }: StartFormProps) {
+  const tx = useT();
   const id = useId();
   const form = useStartForm();
   const live = form.mode === "live";
@@ -59,7 +61,7 @@ export default function StartForm({
 
   return (
     <form
-      aria-label="Start options"
+      aria-label={tx("Start options")}
       className="flex flex-col gap-2"
       onSubmit={(event) => {
         event.preventDefault();
@@ -67,7 +69,7 @@ export default function StartForm({
       }}
     >
       <fieldset className="flex gap-1">
-        <legend className="sr-only">Kind of run</legend>
+        <legend className="sr-only">{tx("Kind of run")}</legend>
         {MODES.map(({ value, label }) => (
           <label
             key={value}
@@ -88,20 +90,20 @@ export default function StartForm({
               className="sr-only"
               aria-describedby={`${id}-hint`}
             />
-            {label}
+            {tx(label)}
           </label>
         ))}
       </fieldset>
       <p id={`${id}-hint`} className="text-meta text-muted-foreground">
-        {MODES.find(({ value }) => value === form.mode)!.hint}
+        {tx(MODES.find(({ value }) => value === form.mode)!.hint)}
       </p>
 
       <Row
         id={`${id}-strategy`}
-        label="Dispatch jobs by"
+        label={tx("Dispatch jobs by")}
         hint={
           !live && asksOutside
-            ? "The result repeats only if your dispatcher gives the same answers."
+            ? tx("The result repeats only if your dispatcher gives the same answers.")
             : undefined
         }
       >
@@ -111,7 +113,11 @@ export default function StartForm({
           value={strategy}
           onChange={(e) => setStartForm({ strategy: e.target.value as Form["strategy"] })}
         >
-          <option value="">As the scenario says ({STRATEGY[choices.defaultStrategy]})</option>
+          <option value="">
+            {tx("As the scenario says ({strategy})", {
+              strategy: STRATEGY[choices.defaultStrategy],
+            })}
+          </option>
           {choices.strategies.map((name) => (
             <option key={name} value={name}>
               {STRATEGY[name]}
@@ -122,15 +128,15 @@ export default function StartForm({
 
       <Row
         id={`${id}-vehicles`}
-        label="Vehicles at start"
+        label={tx("Vehicles at start")}
         error={problems.vehicles}
         hint={
           fixedFleet
-            ? "The fleet comes from the adapter, so its size is set there."
+            ? tx("The fleet comes from the adapter, so its size is set there.")
             : live && form.liveVehicles.trim()
-              ? "Starts over with a new fleet: vehicles, jobs and incidents on the map go."
+              ? tx("Starts over with a new fleet: vehicles, jobs and incidents on the map go.")
               : ownFleet
-                ? "The scenario adds its own vehicles to these."
+                ? tx("The scenario adds its own vehicles to these.")
                 : undefined
         }
       >
@@ -141,7 +147,11 @@ export default function StartForm({
           min={0}
           max={choices.maxVehicles}
           className={cn(inputClass, mono)}
-          placeholder={live ? `Keep the ${choices.vehicles} there are` : String(suggestedVehicles)}
+          placeholder={
+            live
+              ? tx("Keep the {count} there are", { count: choices.vehicles })
+              : String(suggestedVehicles)
+          }
           disabled={fixedFleet}
           aria-invalid={problems.vehicles !== undefined}
           aria-describedby={`${id}-vehicles-note`}
@@ -153,23 +163,23 @@ export default function StartForm({
       </Row>
 
       {live ? (
-        <Row id={`${id}-tempo`} label="Tempo">
+        <Row id={`${id}-tempo`} label={tx("Tempo")}>
           <NativeSelect
             id={`${id}-tempo`}
             className="w-full"
             value={form.tempo}
             onChange={(e) => setStartForm({ tempo: e.target.value })}
           >
-            <option value="">Leave as it is</option>
+            <option value="">{tx("Leave as it is")}</option>
             {SPEED_PRESETS.map((preset) => (
               <option key={preset} value={preset}>
-                {preset}× until the run ends
+                {tx("{preset}× until the run ends", { preset })}
               </option>
             ))}
           </NativeSelect>
         </Row>
       ) : (
-        <Row id={`${id}-seed`} label="Seed" error={problems.seed}>
+        <Row id={`${id}-seed`} label={tx("Seed")} error={problems.seed}>
           <Input
             id={`${id}-seed`}
             type="number"
@@ -191,10 +201,10 @@ export default function StartForm({
         variant="default"
         disabled={invalid}
         className="mt-1 self-start"
-        aria-label={live ? "Start scenario" : "Start repeatable run"}
+        aria-label={live ? tx("Start scenario") : tx("Start repeatable run")}
       >
         <Play className="size-3.5" />
-        Start
+        {tx("Start")}
       </Button>
     </form>
   );

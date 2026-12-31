@@ -1,6 +1,7 @@
 import { forwardRef } from "react";
 import { Tip } from "@/components/ui/tip";
 import { cn } from "@/lib/utils";
+import { useT } from "@/i18n";
 import type { DockBadge, DockSection } from "./dockSections";
 
 /** Where focus goes back to when the section it opened is closed. */
@@ -27,11 +28,13 @@ const SectionPill = forwardRef<HTMLButtonElement, SectionPillProps>(function Sec
   { section, active, badge, onClick },
   ref
 ) {
+  const tx = useT();
+  const sectionLabel = tx(section.label);
   const label = active
-    ? `Collapse ${section.label}`
+    ? tx("Collapse {section}", { section: sectionLabel })
     : badge
-      ? `${section.label}: ${badge.label}`
-      : section.label;
+      ? tx("{section}: {badge}", { section: sectionLabel, badge: badge.label })
+      : sectionLabel;
   return (
     <Tip label={label} keys={active ? "Esc" : undefined}>
       <button
@@ -51,7 +54,7 @@ const SectionPill = forwardRef<HTMLButtonElement, SectionPillProps>(function Sec
         )}
       >
         {section.icon}
-        <span className="text-meta font-medium leading-none">{section.label}</span>
+        <span className="text-meta font-medium leading-none">{sectionLabel}</span>
         {badge && badge.count > 0 && (
           <span
             className={cn(

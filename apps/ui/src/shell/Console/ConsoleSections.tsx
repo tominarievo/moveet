@@ -34,6 +34,7 @@ import { preloadable } from "@/utils/preloadable";
 import { whenIdle } from "@/utils/whenIdle";
 import type { Fleet as FleetType, JobDTO, POI, Road } from "@/types";
 import ErrorBoundary, { SectionErrorFallback } from "@/components/ErrorBoundary";
+import { useT } from "@/i18n";
 import Console from "./Console";
 
 // Loaded after the map, before anybody asks for them: see the effect below.
@@ -50,14 +51,17 @@ export async function preloadPanels(): Promise<void> {
 }
 
 /** Only seen when a panel is opened before it has loaded, on a slow network. */
-const PANEL_LOADING = (
-  <p
-    role="status"
-    className="animate-fade-in-fast p-4 text-sm text-muted-foreground [animation-delay:300ms]"
-  >
-    Loading…
-  </p>
-);
+function PanelLoading() {
+  const tx = useT();
+  return (
+    <p
+      role="status"
+      className="animate-fade-in-fast p-4 text-sm text-muted-foreground [animation-delay:300ms]"
+    >
+      {tx("Loading…")}
+    </p>
+  );
+}
 
 /**
  * What the console is showing: one of the four sections, on the tab the
@@ -184,6 +188,7 @@ export default function ConsoleSections({
     []
   );
 
+  const tx = useT();
   const { expanded, tab, close } = navigation;
   const rowFocus = useInspectFocus(navigation);
   const section = expanded ? dockSection(expanded) : null;
@@ -281,12 +286,16 @@ export default function ConsoleSections({
   const title =
     section?.id === "inspect"
       ? inspectorTitle(inspector.vehicle, inspector.poi, inspector.road)
-      : (section?.label ?? "");
+      : tx(section?.label ?? "");
   const bodyKey = `${expanded ?? "none"}:${tab ?? "none"}`;
   // The view that would be named if it broke: "Incidents", or for a section
   // with one view, the section's own title.
   const viewLabel =
-    (section && section.tabs.length > 1 && section.tabs.find((t) => t.id === tab)?.label) || title;
+    (section &&
+      section.tabs.length > 1 &&
+      section.tabs.find((tabItem) => tabItem.id === tab) &&
+      tx(section.tabs.find((tabItem) => tabItem.id === tab)!.label)) ||
+    title;
 
   // Closing it hands focus back to the key that opens it, instead of dropping
   // the operator at the top of the page. Read while rendering: by the time the
@@ -334,7 +343,7 @@ export default function ConsoleSections({
       >
         {/* A component, not a call: the panels' own errors must be thrown under
             the boundary, and so must one from choosing the panel. */}
-        <Suspense fallback={PANEL_LOADING}>
+        <Suspense fallback={<PanelLoading />}>
           <PanelBody render={body} />
         </Suspense>
       </ErrorBoundary>

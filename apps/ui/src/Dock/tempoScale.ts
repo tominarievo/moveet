@@ -4,6 +4,8 @@
  * the old `Controls/ClockPanel.tsx` so the inline dock scrubber and the Tempo
  * details panel share one source of truth.
  */
+import { t } from "@/i18n";
+
 export const MAX_MULTIPLIER = 3600;
 const LOG_MAX = Math.log10(MAX_MULTIPLIER);
 
@@ -19,12 +21,14 @@ export function sliderToMultiplier(slider: number): number {
 
 /** Human phrasing of a multiplier — the "not really speed, just events" framing. */
 export function speedDescription(multiplier: number): string {
-  if (multiplier === 1) return "real-time";
-  if (multiplier === 60) return "1 sim-min per second";
-  if (multiplier === 3600) return "1 sim-hour per second";
-  if (multiplier % 3600 === 0) return `${multiplier / 3600} sim-hours per second`;
-  if (multiplier % 60 === 0) return `${multiplier / 60} sim-mins per second`;
-  return `${multiplier}× speed`;
+  if (multiplier === 1) return t("real-time");
+  if (multiplier === 60) return t("1 sim-min per second");
+  if (multiplier === 3600) return t("1 sim-hour per second");
+  if (multiplier % 3600 === 0) {
+    return t("{n} sim-hours per second", { n: multiplier / 3600 });
+  }
+  if (multiplier % 60 === 0) return t("{n} sim-mins per second", { n: multiplier / 60 });
+  return t("{multiplier}× speed", { multiplier });
 }
 
 /** A multiplier that was measured, not chosen: `87`, `4.2`. */

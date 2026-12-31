@@ -9,6 +9,7 @@ import {
   sliderToMultiplier,
   speedDescription,
 } from "./tempoScale";
+import { useT } from "@/i18n";
 
 export interface TempoPanelProps {
   /** Lifted clock state (owned once in `Dock.tsx`). */
@@ -22,15 +23,15 @@ export interface TempoPanelProps {
  * What to call the hour. `timeOfDay` is a traffic profile, and its "midday" is
  * every hour that is neither rush nor night, so 19:02 read "Midday".
  */
-function dayPart(timeOfDay: TimeOfDay, hour: number): string {
-  if (timeOfDay === "morning_rush") return "Morning rush";
-  if (timeOfDay === "evening_rush") return "Evening rush";
-  if (timeOfDay === "night") return "Night";
-  if (hour < 7) return "Early morning";
-  if (hour < 11) return "Morning";
-  if (hour < 14) return "Midday";
-  if (hour < 17) return "Afternoon";
-  return "Evening";
+function dayPart(tx: ReturnType<typeof useT>, timeOfDay: TimeOfDay, hour: number): string {
+  if (timeOfDay === "morning_rush") return tx("Morning rush");
+  if (timeOfDay === "evening_rush") return tx("Evening rush");
+  if (timeOfDay === "night") return tx("Night");
+  if (hour < 7) return tx("Early morning");
+  if (hour < 11) return tx("Morning");
+  if (hour < 14) return tx("Midday");
+  if (hour < 17) return tx("Afternoon");
+  return tx("Evening");
 }
 
 /** Time-of-day eyebrow tint: rush hours warn, night accent, midday neutral. */
@@ -53,6 +54,7 @@ const TIME_OF_DAY_TONE: Record<TimeOfDay, string> = {
  * Clock state is lifted in `Dock.tsx` — this panel never calls `useClock`.
  */
 export default function TempoPanel({ clock, reached = null, onSetMultiplier }: TempoPanelProps) {
+  const tx = useT();
   const sliderValue = multiplierToSlider(clock.speedMultiplier);
   const now = new Date(clock.currentTime);
   const timeStr = now.toLocaleTimeString([], {
@@ -80,7 +82,7 @@ export default function TempoPanel({ clock, reached = null, onSetMultiplier }: T
         </div>
         <div className="text-right">
           <Eyebrow className={TIME_OF_DAY_TONE[clock.timeOfDay]}>
-            {dayPart(clock.timeOfDay, now.getHours())}
+            {dayPart(tx, clock.timeOfDay, now.getHours())}
           </Eyebrow>
           <div className={cn(mono, "mt-1 text-[1.5rem] font-medium leading-none text-foreground")}>
             {timeStr}
@@ -90,7 +92,9 @@ export default function TempoPanel({ clock, reached = null, onSetMultiplier }: T
 
       {reached !== null && (
         <p className="text-meta text-status-warn">
-          Cannot keep up: running at {formatMeasuredMultiplier(reached)}×
+          {tx("Cannot keep up: running at {measured}×", {
+            measured: formatMeasuredMultiplier(reached),
+          })}
         </p>
       )}
 
@@ -99,7 +103,7 @@ export default function TempoPanel({ clock, reached = null, onSetMultiplier }: T
         max={100}
         value={[sliderValue]}
         onValueChange={([v]) => onSetMultiplier(sliderToMultiplier(v))}
-        aria-label="Simulation tempo"
+        aria-label={tx("Simulation tempo")}
       />
 
       <div className="segmented cells-inset overflow-hidden rounded-control border border-input">

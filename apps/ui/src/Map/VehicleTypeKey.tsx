@@ -3,6 +3,7 @@ import { Tip } from "@/components/ui/tip";
 import { cn } from "@/lib/utils";
 import type { VehicleType } from "@/types";
 import { VEHICLE_TYPES } from "./Vehicle/vehicleTypes";
+import { useT } from "@/i18n";
 import { RAIL_KEY, RAIL_KEY_BARE, RAIL_KEY_NAMED, RailName, railKeyState } from "./railKey";
 import {
   AmbulanceIcon,
@@ -53,6 +54,7 @@ export default function VehicleTypeKey({
   onToggle,
   named = false,
 }: VehicleTypeKeyProps) {
+  const tx = useT();
   const [open, setOpen] = useState(false);
   const wrapperRef = useRef<HTMLDivElement>(null);
   const hiddenCount = hiddenVehicleTypes.size;
@@ -91,13 +93,17 @@ export default function VehicleTypeKey({
   return (
     <div ref={wrapperRef} className="relative flex flex-col items-center" onBlur={onBlur}>
       <Tip
-        label={filtering ? `Vehicle types: ${hiddenCount} hidden` : "Vehicle types: all shown"}
+        label={
+          filtering
+            ? tx("Vehicle types: {count} hidden", { count: hiddenCount })
+            : tx("Vehicle types: all shown")
+        }
         side="right"
       >
         <button
           type="button"
           aria-expanded={open}
-          aria-label="Vehicle types"
+          aria-label={tx("Vehicle types")}
           onClick={() => setOpen((wasOpen) => !wasOpen)}
           className={cn(
             RAIL_KEY,
@@ -108,7 +114,7 @@ export default function VehicleTypeKey({
           <FilterIcon />
           {named && (
             <>
-              <RailName>Vehicle types</RailName>
+              <RailName>{tx("Vehicle types")}</RailName>
               <SpreadIcon className="-mr-[3px] ml-auto size-3! map-low:hidden" />
             </>
           )}
@@ -122,7 +128,9 @@ export default function VehicleTypeKey({
               )}
             >
               {hiddenCount}
-              <span className="sr-only">{hiddenCount} vehicle types hidden</span>
+              <span className="sr-only">
+                {tx("{count} vehicle types hidden", { count: hiddenCount })}
+              </span>
             </span>
           )}
         </button>
@@ -134,17 +142,24 @@ export default function VehicleTypeKey({
         <div className="absolute left-full top-0 z-10 pl-2 phone:left-auto phone:right-0 phone:top-full phone:pl-0 phone:pt-1">
           <div
             role="group"
-            aria-label="Vehicle type filters"
+            aria-label={tx("Vehicle type filters")}
             className="flex w-max max-w-[min(30rem,80vw)] animate-fade-in-fast flex-wrap gap-(--hairline) overflow-hidden rounded-surface border border-border bg-popover bg-[linear-gradient(var(--color-border-soft)_0_0)] shadow-floating"
           >
             {VEHICLE_TYPES.map(({ type, label, color }) => {
               const hidden = hiddenVehicleTypes.has(type);
               return (
-                <Tip key={type} label={hidden ? `Show ${label}` : `Hide ${label}`}>
+                <Tip
+                  key={type}
+                  label={
+                    hidden
+                      ? tx("Show {label}", { label: tx(label) })
+                      : tx("Hide {label}", { label: tx(label) })
+                  }
+                >
                   <button
                     type="button"
                     aria-pressed={!hidden}
-                    aria-label={label}
+                    aria-label={tx(label)}
                     onClick={() => onToggle(type)}
                     className={cn(
                       "flex h-8 shrink-0 grow cursor-pointer items-center gap-1.5 px-2.5 text-meta",
@@ -159,7 +174,7 @@ export default function VehicleTypeKey({
                     <span aria-hidden="true" style={hidden ? undefined : { color }}>
                       {ICONS[type]}
                     </span>
-                    {label}
+                    {tx(label)}
                   </button>
                 </Tip>
               );

@@ -6,6 +6,7 @@ import type { StartOptions } from "@/types";
 import { Pause, Play, Record, Reset } from "@/components/Icons";
 import { pauseSimulation, startSimulation } from "@/lib/transport";
 import { IconButton } from "./DockBarKit";
+import { useT } from "@/i18n";
 
 export interface TransportClusterProps {
   /**
@@ -55,6 +56,7 @@ export default function TransportCluster({
   showRecord = true,
   showRun = true,
 }: TransportClusterProps) {
+  const tx = useT();
   const handlePlayPause = useCallback(
     () => void (running ? pauseSimulation() : startSimulation(options)),
     [running, options]
@@ -76,18 +78,23 @@ export default function TransportCluster({
     <div className="segmented phone:grow phone:[&>*]:grow">
       {showRun && (
         <>
-          <Tip label={running ? "Pause simulation" : "Start simulation"} keys="Space">
+          <Tip label={running ? tx("Pause simulation") : tx("Start simulation")} keys="Space">
             <IconButton
               onClick={handlePlayPause}
               disabled={disabled}
               className={running ? "text-foreground" : "text-status-ok hover:text-status-ok"}
-              aria-label={running ? "Pause simulation" : "Start simulation"}
+              aria-label={running ? tx("Pause simulation") : tx("Start simulation")}
             >
               {running ? <Pause /> : <Play />}
             </IconButton>
           </Tip>
-          <Tip label="Reset to the start" keys="Shift R">
-            <IconButton id="dock-reset" onClick={onReset} disabled={disabled} aria-label="Reset">
+          <Tip label={tx("Reset to the start")} keys="Shift R">
+            <IconButton
+              id="dock-reset"
+              onClick={onReset}
+              disabled={disabled}
+              aria-label={tx("Reset")}
+            >
               <Reset />
             </IconButton>
           </Tip>
@@ -103,13 +110,17 @@ export default function TransportCluster({
           key on the bar. */}
       {(showRecord || isRecording) && (
         <Tip
-          label={isRecording ? `Recording ${formatClock(elapsed)}. Stop` : "Start recording"}
+          label={
+            isRecording
+              ? tx("Recording {time}. Stop", { time: formatClock(elapsed) })
+              : tx("Start recording")
+          }
           keys="R"
         >
           <IconButton
             onClick={() => void (isRecording ? onStopRecording() : onStartRecording())}
             disabled={disabled}
-            aria-label={isRecording ? "Stop recording" : "Start recording"}
+            aria-label={isRecording ? tx("Stop recording") : tx("Start recording")}
             className={cn(isRecording && "text-status-error")}
           >
             {isRecording ? (

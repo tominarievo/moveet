@@ -4,6 +4,7 @@ import { cn } from "@/lib/utils";
 import type { ClockState } from "@/types";
 import { formatTimeOfDay } from "@/lib/simulatedTime";
 import { formatMeasuredMultiplier, multiplierToSlider } from "./tempoScale";
+import { useT } from "@/i18n";
 
 export interface TempoInlineProps {
   /** Lifted clock state (owned once in `Dock.tsx` — never call `useClock` twice). */
@@ -41,6 +42,7 @@ export default function TempoInline({
   buttonRef,
   disabled = false,
 }: TempoInlineProps) {
+  const tx = useT();
   const localRef = useRef<HTMLButtonElement>(null);
   const ref = buttonRef ?? localRef;
   const isRealTime = clock.speedMultiplier === 1;
@@ -49,12 +51,15 @@ export default function TempoInline({
 
   const measured = reached === null ? null : `${formatMeasuredMultiplier(reached)}×`;
   const label = measured
-    ? `Running at ${measured}: the simulator cannot keep up with ${clock.speedMultiplier}×`
-    : "Tempo and time of day";
+    ? tx("Running at {measured}: the simulator cannot keep up with {target}×", {
+        measured,
+        target: clock.speedMultiplier,
+      })
+    : tx("Tempo and time of day");
 
   return (
     <Tip
-      label={disabled ? "Tempo applies to the live simulation, not a replay" : label}
+      label={disabled ? tx("Tempo applies to the live simulation, not a replay") : label}
       keys={disabled ? undefined : "[ ]"}
     >
       <button
@@ -64,7 +69,14 @@ export default function TempoInline({
         disabled={disabled}
         aria-expanded={detailsOpen}
         aria-controls="dock-tempo-panel"
-        aria-label={`Tempo ${clock.speedMultiplier}×${measured ? `, running at ${measured}` : ""}`}
+        aria-label={
+          measured
+            ? tx("Tempo {multiplier}×, running at {measured}", {
+                multiplier: clock.speedMultiplier,
+                measured,
+              })
+            : tx("Tempo {multiplier}×", { multiplier: clock.speedMultiplier })
+        }
         className={cn(
           "segmented group relative h-10 shrink-0 justify-center phone:grow text-meta tabular-nums",
           "cell transition-colors duration-fast ease-standard",
@@ -88,7 +100,7 @@ export default function TempoInline({
           </span>
           {measured && (
             <span className="whitespace-nowrap text-micro text-muted-foreground max-sm:hidden">
-              of {clock.speedMultiplier}×
+              {tx("of {target}×", { target: clock.speedMultiplier })}
             </span>
           )}
           {/* four-segment gauge: how far up the tempo scale the run is */}
