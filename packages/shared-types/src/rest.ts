@@ -116,6 +116,8 @@ export interface ScenarioDocument {
   duration: number;
   /** Default: the simulator's own setting. */
   trafficModel?: TrafficModel;
+  /** How many real vehicles one simulated vehicle stands for in traffic. */
+  vehicleWeight?: number;
   version?: 1;
   variables?: Record<string, string | number>;
   events: ScenarioDocumentEvent[];
@@ -179,6 +181,8 @@ export interface ScenarioRunResult {
   assertions: ScenarioAssertionResult[];
   eventErrors: ScenarioRunError[];
   routing: ScenarioRunRouting;
+  /** Measured figures so far, when the simulator reports them. */
+  metrics?: ScenarioRunMetrics;
 }
 
 /** Route searches that broke down during a run. A run with any cannot pass. */

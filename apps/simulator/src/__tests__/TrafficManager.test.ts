@@ -230,6 +230,32 @@ describe("TrafficManager - Multiple vehicles entering and leaving", () => {
   });
 });
 
+describe("TrafficManager - vehicle weight", () => {
+  it("treats each simulated vehicle as vehicleWeight real vehicles", () => {
+    const clock = new SimulationClock({ startHour: 12 });
+    const single = new TrafficManager(clock);
+    single.enter("edge-1");
+    const weighted = new TrafficManager(clock);
+    weighted.setVehicleWeight(5);
+    weighted.enter("edge-1");
+    // Five real vehicles on one edge equal one weighted simulated vehicle.
+    for (let i = 0; i < 4; i++) single.enter("edge-1");
+    expect(weighted.getCongestionFactor("edge-1", 0.1)).toBeCloseTo(
+      single.getCongestionFactor("edge-1", 0.1),
+      8
+    );
+    expect(weighted.getVehicleWeight()).toBe(5);
+  });
+
+  it("rejects a non-positive weight and keeps its last value", () => {
+    const tm = new TrafficManager();
+    tm.setVehicleWeight(10);
+    expect(tm.getVehicleWeight()).toBe(10);
+    expect(() => tm.setVehicleWeight(0)).toThrow("positive");
+    expect(tm.getVehicleWeight()).toBe(10);
+  });
+});
+
 describe("TrafficManager - time-varying demand", () => {
   it("rush hour multiplies effective occupancy on trunk/primary roads", () => {
     // At 8am (morning_rush), demand=2.0 on primary roads

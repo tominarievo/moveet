@@ -26,6 +26,7 @@ describe("live scenario grading", () => {
     onMap = [];
     vehicles = {
       isRunning: () => true,
+      getOptions: () => ({ updateInterval: 100 }),
       getVehicles: () => onMap,
       spawnVehicle: (id: string) => onMap.push({ id } as VehicleDTO),
       getTrueVehicles: () => [{ id: "a", position: [0, 0] } as unknown as VehicleDTO],

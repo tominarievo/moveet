@@ -2,6 +2,10 @@ import {
   roadLanes,
   roadWidthMeters,
   VEHICLE_LENGTH_M,
+  type CongestionIntervalDTO,
+  type CongestionTimelineDTO,
+  type RoadCongestionDTO,
+  type RoadLengthByLevelDTO,
   type SignalUpdate,
   type StandingReason,
 } from "@moveet/shared-types";
@@ -66,6 +70,20 @@ export interface TrafficFlowStats {
   longestQueues: Array<{ signalId: string; edgeId: string; maxQueue: number }>;
   /** Vehicles pulled over to break a circular blockage. */
   gridlocksResolved: number;
+  /** The vehicle weight the model ran with. */
+  vehicleWeight: number;
+  /** Per-road congestion figures, worst first; only on tallies that track roads. */
+  roads?: RoadCongestionDTO[];
+  /** Observed physical road length by level, km; only on tallies that track roads. */
+  roadLengthByLevelKm?: RoadLengthByLevelDTO;
+  /** Observed physical length at heavy or jammed level, km. */
+  congestedLengthKm?: number;
+  /** Observed physical length below free flow (slow/heavy/jammed), km. */
+  delayedLengthKm?: number;
+  /** Fewest distinct simulated vehicles a segment needs to be given a level. */
+  minSegmentVehicles?: number;
+  /** Congested length per interval; only on tallies that track roads. */
+  congestionTimeline?: CongestionTimelineDTO;
 }
 
 // ─── Constants (SI units) ─────────────────────────────────────────────
@@ -86,6 +104,38 @@ const EMERGENCY_BRAKE = 9;
 
 /** A standing vehicle further from a signal than this is held up by something else. */
 const QUEUE_REACH_M = 300;
+
+/** Speed-ratio limits of the road congestion levels, as in RoadState. */
+const SLOW_RATIO = 0.67;
+const HEAVY_RATIO = 0.5;
+const JAMMED_RATIO = 0.3;
+
+/** Congested road length is also measured per interval of this length. */
+export const CONGESTION_INTERVAL_S = 900;
+/**
+ * A segment fewer simulated vehicles than this drove on is given no level: one
+ * that pulls out or turns off there would pass for a jam.
+ */
+export const MIN_SEGMENT_VEHICLES = 5;
+
+type CongestionLevel = RoadCongestionDTO["level"];
+
+function congestionLevelOf(ratio: number): CongestionLevel {
+  return ratio >= SLOW_RATIO
+    ? "free"
+    : ratio >= HEAVY_RATIO
+      ? "slow"
+      : ratio >= JAMMED_RATIO
+        ? "heavy"
+        : "jammed";
+}
+
+/**
+ * Seconds of green a queue needs per real vehicle. Weighted runs spend this
+ * out of a lane's green credit per simulated crossing, so signal capacity
+ * stays the same however many real vehicles one simulated vehicle stands for.
+ */
+const SIGNAL_DISCHARGE_S = 2;
 
 /** Below this a vehicle counts as standing (5 km/h); above twice this it moves again. */
 const STANDING = 1.4;
@@ -198,6 +248,124 @@ interface FlowEdge {
   joining: FlowVehicle | null;
   /** Until then only vehicles that were part of a gridlock here may drive in. */
   closedUntil: number;
+  /** Index of the road this edge belongs to (by name, or way id when unnamed). */
+  roadId: number;
+  /** Unordered physical road segment, shared by both driving directions. */
+  segmentKey: string;
+}
+
+interface RoadInfo {
+  name: string | null;
+  streetId: string | null;
+  highway: string;
+}
+
+/** Per-road counters a tally keeps while it is active. */
+interface RoadTally {
+  vehicleSeconds: number;
+  ratioSum: number;
+  freeFlowWeighted: number;
+  distanceKm: number;
+  slowSeconds: number;
+  heavySeconds: number;
+  jammedSeconds: number;
+  vehicles: Set<string>;
+}
+
+/** What a level is worked out from. */
+interface SegmentCount {
+  vehicleSeconds: number;
+  ratioSum: number;
+  /** Ids of the simulated vehicles seen. */
+  vehicles: Set<string>;
+}
+
+/** Per-physical-segment counters a tally keeps for road-length summaries. */
+interface EdgeTally {
+  roadId: number;
+  lengthKm: number;
+  /** Over the whole tally, and since the current interval began. */
+  total: SegmentCount;
+  interval: SegmentCount;
+}
+
+const emptyCount = (): SegmentCount => ({ vehicleSeconds: 0, ratioSum: 0, vehicles: new Set() });
+
+function addToCount(count: SegmentCount, id: string, seconds: number, ratio: number): void {
+  count.vehicleSeconds += seconds;
+  count.ratioSum += seconds * ratio;
+  count.vehicles.add(id);
+}
+
+/** Level of a segment; "unrated" when too few vehicles drove on it, null when none did. */
+function segmentLevelOf(count: SegmentCount): CongestionLevel | "unrated" | null {
+  if (!(count.vehicleSeconds > 0)) return null;
+  if (count.vehicles.size < MIN_SEGMENT_VEHICLES) return "unrated";
+  return congestionLevelOf(count.ratioSum / count.vehicleSeconds);
+}
+
+/** Congested lengths since `tally`'s current interval began. */
+function currentInterval(tally: TrafficTally): CongestionIntervalDTO {
+  const interval: CongestionIntervalDTO = {
+    startSeconds: tally.intervals.length * CONGESTION_INTERVAL_S,
+    endSeconds: tally.seconds,
+    observedLengthKm: 0,
+    ratedLengthKm: 0,
+    congestedLengthKm: 0,
+    delayedLengthKm: 0,
+  };
+  for (const segment of tally.edgeStats?.values() ?? []) {
+    const level = segmentLevelOf(segment.interval);
+    if (!level) continue;
+    interval.observedLengthKm += segment.lengthKm;
+    if (level === "unrated") continue;
+    interval.ratedLengthKm += segment.lengthKm;
+    if (level === "free") continue;
+    interval.delayedLengthKm += segment.lengthKm;
+    if (level !== "slow") interval.congestedLengthKm += segment.lengthKm;
+  }
+  return interval;
+}
+
+/** Closes the current interval of `tally` once it is full. */
+function closeInterval(tally: TrafficTally): void {
+  const end = (tally.intervals.length + 1) * CONGESTION_INTERVAL_S;
+  // Steps of a fraction of a second do not add up exactly.
+  if (tally.seconds < end - 1e-6) return;
+  tally.intervals.push({ ...currentInterval(tally), endSeconds: end });
+  for (const segment of tally.edgeStats?.values() ?? []) {
+    if (segment.interval.vehicleSeconds > 0) segment.interval = emptyCount();
+  }
+}
+
+function timelineOf(tally: TrafficTally): CongestionTimelineDTO {
+  const intervals = [...tally.intervals];
+  if (tally.seconds > intervals.length * CONGESTION_INTERVAL_S + 1e-6) {
+    intervals.push(currentInterval(tally));
+  }
+  const round = (value: number) => Math.round(value * 1000) / 1000;
+  const rounded = intervals.map((interval) => ({
+    startSeconds: interval.startSeconds,
+    endSeconds: round(interval.endSeconds),
+    observedLengthKm: round(interval.observedLengthKm),
+    ratedLengthKm: round(interval.ratedLengthKm),
+    congestedLengthKm: round(interval.congestedLengthKm),
+    delayedLengthKm: round(interval.delayedLengthKm),
+  }));
+  let peak: CongestionIntervalDTO | null = null;
+  let kmSeconds = 0;
+  let seconds = 0;
+  for (const [i, { startSeconds, endSeconds, congestedLengthKm }] of intervals.entries()) {
+    kmSeconds += congestedLengthKm * (endSeconds - startSeconds);
+    seconds += endSeconds - startSeconds;
+    if (rounded[i].congestedLengthKm > (peak?.congestedLengthKm ?? 0)) peak = rounded[i];
+  }
+  return {
+    intervalSeconds: CONGESTION_INTERVAL_S,
+    intervals: rounded,
+    peak,
+    meanCongestedLengthKm: seconds > 0 ? round(kmSeconds / seconds) : 0,
+  };
 }
 
 interface FlowRule {
@@ -259,6 +427,8 @@ interface FlowVehicle {
   served: FlowEdge | null;
   holdSince: number | null;
   laneChangeAt: number;
+  /** Signal approach whose green-credit token lets it cross the stop line. */
+  signalToken: SignalApproach | null;
 }
 
 /** Counters over a span of simulated time; see {@link TrafficFlow.startTally}. */
@@ -270,6 +440,12 @@ export class TrafficTally {
   queuedSeconds = 0;
   seconds = 0;
   readonly maxQueues = new Map<SignalApproach, number>();
+  /** Per-road counters, or null until the tally is started to track roads. */
+  roads: Array<RoadTally | undefined> | null = null;
+  /** Per-physical-segment counters for road length by level, or null. */
+  edgeStats: Map<string, EdgeTally> | null = null;
+  /** The full intervals so far of a tally that tracks roads. */
+  readonly intervals: CongestionIntervalDTO[] = [];
 }
 
 /** What {@link TrafficFlow.look} saw ahead; reused, so a step allocates nothing. */
@@ -341,8 +517,14 @@ export class TrafficFlow implements SimulationSystem {
     lanes: [],
   };
 
-  /** Vehicles standing in signal queues now. */
+  /** Vehicles standing in signal queues now, weighted by {@link vehicleWeight}. */
   private queued = 0;
+  private vehicleWeight = 1;
+  /** Road groups by name (or unnamed way id) and their metadata. */
+  private readonly roadIds = new Map<string, number>();
+  private readonly roadInfos: RoadInfo[] = [];
+  /** Per signal approach and lane, green credit in simulated vehicles. */
+  private readonly signalCredits = new Map<SignalApproach, number[]>();
   private overall = new TrafficTally();
   /** {@link overall}, and one tally per measurement under way. */
   private readonly tallies = new Set<TrafficTally>([this.overall]);
@@ -356,6 +538,55 @@ export class TrafficFlow implements SimulationSystem {
 
   get enabled(): boolean {
     return this.active;
+  }
+
+  /** How many real vehicles one simulated vehicle stands for in traffic. */
+  getVehicleWeight(): number {
+    return this.vehicleWeight;
+  }
+
+  /**
+   * Sets how many real vehicles a simulated vehicle stands for. Vehicles stay
+   * put on the network but rejoin a lane with the new footprint on the next step.
+   */
+  setVehicleWeight(weight: number): void {
+    if (!(weight > 0)) throw new Error("vehicle weight must be positive");
+    if (weight === this.vehicleWeight) return;
+    for (const fv of this.vehicles.values()) this.takeOffRoad(fv);
+    this.vehicleWeight = weight;
+    this.signalCredits.clear();
+    for (const fv of this.vehicles.values()) {
+      fv.length = VEHICLE_LENGTH_M[fv.vehicle.type] * weight;
+      fv.driver = driverOf(fv.vehicle.type, weight);
+    }
+  }
+
+  private get queueGap(): number {
+    return QUEUE_GAP_M * this.vehicleWeight;
+  }
+
+  private get hardGap(): number {
+    return HARD_GAP_M * this.vehicleWeight;
+  }
+
+  private get longest(): number {
+    return LONGEST_M * this.vehicleWeight;
+  }
+
+  private get laneGain(): number {
+    return LANE_GAIN_M * this.vehicleWeight;
+  }
+
+  private get laneChangeAhead(): number {
+    return LANE_CHANGE_M * this.vehicleWeight;
+  }
+
+  private get mergeLookback(): number {
+    return MERGE_LOOKBACK_M * this.vehicleWeight;
+  }
+
+  private get queueReach(): number {
+    return QUEUE_REACH_M * this.vehicleWeight;
   }
 
   /** Turns the model on or off. Vehicles carry on from where they are. */
@@ -382,6 +613,7 @@ export class TrafficFlow implements SimulationSystem {
     this.vehicles.clear();
     this.edges = [];
     this.edgesById.clear();
+    this.signalCredits.clear();
     this.queued = 0;
   }
 
@@ -429,13 +661,106 @@ export class TrafficFlow implements SimulationSystem {
     for (const fv of this.vehicles.values()) {
       if (fv.inLane && fv.step !== this.step) this.takeOffRoad(fv);
     }
+    const dt = dtMs / 1000;
+    if (this.vehicleWeight !== 1) this.updateSignalCredits(dt, now);
     for (const tally of this.tallies) {
-      tally.seconds += dtMs / 1000;
-      tally.queuedSeconds += (this.queued * dtMs) / 1000;
+      tally.seconds += dt;
+      tally.queuedSeconds += this.queued * dt;
+      if (tally.roads) {
+        this.sampleRoads(tally, dt, now);
+        closeInterval(tally);
+      }
     }
     if (now >= this.nextGridlockCheck) {
       this.nextGridlockCheck = now + GRIDLOCK_CHECK_MS;
       this.breakGridlocks(now);
+    }
+  }
+
+  /**
+   * Banks green time for queued lanes in weighted runs. One simulated vehicle
+   * costs SIGNAL_DISCHARGE_S * vehicleWeight green seconds, so a signal clears
+   * the same number of real vehicles per cycle at any scale.
+   */
+  private updateSignalCredits(dt: number, now: number): void {
+    if (!this.signalCredits.size && this.vehicleWeight === 1) return;
+    const active = new Map<SignalApproach, number>();
+    for (const fv of this.vehicles.values()) {
+      if (!fv.inLane || fv.step !== this.step || !fv.queue) continue;
+      if (fv.on.approach !== fv.queue) continue;
+      active.set(fv.queue, (active.get(fv.queue) ?? 0) | (1 << fv.lane));
+    }
+    const rate = dt / (SIGNAL_DISCHARGE_S * this.vehicleWeight);
+    for (const [approach, mask] of active) {
+      let credits = this.signalCredits.get(approach);
+      if (!credits) {
+        credits = new Array(lanesAlong(approach.edge)).fill(0);
+        this.signalCredits.set(approach, credits);
+      }
+      const green = signalColor(approach.controller, approach.phase, now) === "G";
+      for (let lane = 0; lane < credits.length; lane++) {
+        if ((mask & (1 << lane)) === 0) {
+          // No queue in this lane: its green time cannot be banked.
+          credits[lane] = 0;
+        } else if (green) {
+          credits[lane] = Math.min(1, credits[lane] + rate);
+        }
+      }
+    }
+    for (const [approach, credits] of this.signalCredits) {
+      if (!active.has(approach)) credits.fill(0);
+    }
+  }
+
+  /** Accumulates per-road congestion for a tally that tracks roads. */
+  private sampleRoads(tally: TrafficTally, dt: number, now: number): void {
+    const roads = tally.roads as Array<RoadTally | undefined>;
+    const edgeStats = tally.edgeStats as Map<string, EdgeTally>;
+    const weight = this.vehicleWeight;
+    const seconds = weight * dt;
+    for (const fv of this.vehicles.values()) {
+      if (!fv.inLane || fv.step !== this.step || !this.showingTraffic(fv, now)) continue;
+      const freeKmh = Math.min(
+        fv.on.edge.freeFlowSpeed ?? fv.on.edge.maxSpeed,
+        getProfile(fv.vehicle.type).maxSpeed
+      );
+      if (!(freeKmh > 0)) continue;
+      let stat = roads[fv.on.roadId];
+      if (!stat) {
+        stat = {
+          vehicleSeconds: 0,
+          ratioSum: 0,
+          freeFlowWeighted: 0,
+          distanceKm: 0,
+          slowSeconds: 0,
+          heavySeconds: 0,
+          jammedSeconds: 0,
+          vehicles: new Set(),
+        };
+        roads[fv.on.roadId] = stat;
+      }
+      const speedKmh = fv.speed * 3.6;
+      const ratio = Math.max(0, Math.min(1, speedKmh / freeKmh));
+      stat.vehicleSeconds += seconds;
+      stat.ratioSum += seconds * ratio;
+      stat.freeFlowWeighted += seconds * freeKmh;
+      stat.distanceKm += (speedKmh * dt * weight) / 3600;
+      if (ratio < SLOW_RATIO) stat.slowSeconds += seconds;
+      if (ratio < HEAVY_RATIO) stat.heavySeconds += seconds;
+      if (ratio < JAMMED_RATIO) stat.jammedSeconds += seconds;
+      stat.vehicles.add(fv.vehicle.id);
+      let segment = edgeStats.get(fv.on.segmentKey);
+      if (!segment) {
+        segment = {
+          roadId: fv.on.roadId,
+          lengthKm: fv.on.length / 1000,
+          total: emptyCount(),
+          interval: emptyCount(),
+        };
+        edgeStats.set(fv.on.segmentKey, segment);
+      }
+      addToCount(segment.total, fv.vehicle.id, seconds, ratio);
+      addToCount(segment.interval, fv.vehicle.id, seconds, ratio);
     }
   }
 
@@ -490,7 +815,7 @@ export class TrafficFlow implements SimulationSystem {
     }
     let next = Math.max(0, speed + Math.max(accel, -EMERGENCY_BRAKE) * dt);
     if (view.limit < next) next = Math.max(view.limit, Math.min(next, speed - HARD_BRAKE * dt));
-    let reach = leader ? view.gap - HARD_GAP_M : Infinity;
+    let reach = leader ? view.gap - this.hardGap : Infinity;
     if (view.stop !== Infinity) {
       let allowed = brakeTo(view.stop, 0, driver.decel, dt);
       if (allowed < speed - driver.decel * dt) allowed = brakeTo(view.stop, 0, HARD_BRAKE, dt);
@@ -531,6 +856,7 @@ export class TrafficFlow implements SimulationSystem {
       }
       this.removeFromLane(fv);
       if (passedStopLine) this.leaveQueue(fv);
+      fv.signalToken = null;
       fv.served = null;
       fv.holdSince = null;
       const on = view.edges[at];
@@ -565,7 +891,7 @@ export class TrafficFlow implements SimulationSystem {
     if (!fv?.inLane) return Infinity;
     let { on, lane } = fv;
     let start = 0;
-    for (let k = 0; start - fv.x < LANE_CHANGE_M; k++) {
+    for (let k = 0; start - fv.x < this.laneChangeAhead; k++) {
       let room = Infinity;
       for (let i = 0; i < on.lanes.length; i++) {
         if (atKerbSide ? i >= lane : i <= lane) continue;
@@ -621,7 +947,11 @@ export class TrafficFlow implements SimulationSystem {
   showsTraffic(vehicle: Vehicle): boolean {
     const fv = this.vehicles.get(vehicle.id);
     if (!fv?.inLane) return false;
-    const now = this.options.now();
+    return this.showingTraffic(fv, this.options.now());
+  }
+
+  private showingTraffic(fv: FlowVehicle, now: number): boolean {
+    if (!fv.inLane) return false;
     if (fv.delayedBy) return now - fv.delayedSince > fv.delayedBy.controller.cycle * 1000;
     return fv.holdSince === null || now - fv.holdSince > PATIENCE_S * 1000;
   }
@@ -660,8 +990,8 @@ export class TrafficFlow implements SimulationSystem {
         fastest * dt + (fastest * fastest) / (2 * driver.decel),
         3 * driver.headway * fastest
       ) +
-      LONGEST_M +
-      QUEUE_GAP_M;
+      this.longest +
+      this.queueGap;
     let on = fv.on;
     let laneIndex = fv.lane;
     let distance = on.length - fv.x;
@@ -700,7 +1030,7 @@ export class TrafficFlow implements SimulationSystem {
         }
         if (view.stop !== Infinity) {
           // Only a vehicle still sticking out over the stop line matters now.
-          horizon = Math.min(horizon, distance + LONGEST_M + QUEUE_GAP_M);
+          horizon = Math.min(horizon, distance + this.longest + this.queueGap);
         } else {
           const angle = bearingDifference(on.bearing, next.bearing);
           const allowed = Math.min(turnSpeed(angle), next.speed * next.incidentFactor);
@@ -740,7 +1070,7 @@ export class TrafficFlow implements SimulationSystem {
    */
   private letIn(fv: FlowVehicle, joining: FlowVehicle, start: number): number {
     const space = start + joining.x - joining.length;
-    return space >= QUEUE_GAP_M + fv.speed ** 2 / (2 * fv.driver.decel) ? space : Infinity;
+    return space >= this.queueGap + fv.speed ** 2 / (2 * fv.driver.decel) ? space : Infinity;
   }
 
   /** The `k`-th edge after the one the vehicle is on, or null at its destination. */
@@ -770,7 +1100,22 @@ export class TrafficFlow implements SimulationSystem {
     now: number
   ): boolean {
     const color = signalColor(approach.controller, approach.phase, now);
-    if (color === "G") return false;
+    if (color === "R" && fv.signalToken === approach) fv.signalToken = null;
+    if (color === "G") {
+      if (this.vehicleWeight === 1 || fv.signalToken === approach) return false;
+      // Only a vehicle that was queued at the signal needs discharge credit.
+      if (fv.queue !== approach) return false;
+      const stopDistance = 0.5 + fv.speed * dt + (fv.speed * fv.speed) / (2 * fv.driver.decel);
+      if (line > stopDistance) return false;
+      const credits = this.signalCredits.get(approach);
+      const credit = credits?.[fv.lane] ?? 0;
+      if (credit >= 1) {
+        if (credits) credits[fv.lane] = credit - 1;
+        fv.signalToken = approach;
+        return false;
+      }
+      return true;
+    }
     const { speed } = fv;
     if (color === "Y") return line >= speed * dt + (speed * speed) / (2 * AMBER_DECEL);
     // Too close to stop when it turned red: it entered on amber. A vehicle
@@ -815,11 +1160,11 @@ export class TrafficFlow implements SimulationSystem {
 
   /** The vehicle on the road ahead that leaves too little room to join behind it. */
   private crowding(fv: FlowVehicle): FlowVehicle | null {
-    const needed = fv.length + 2 * QUEUE_GAP_M + VEHICLE_LENGTH_M.car;
+    const needed = fv.length + 2 * this.queueGap + VEHICLE_LENGTH_M.car * this.vehicleWeight;
     let distance = 0;
     let on = fv.on;
     let lane = fv.lane;
-    for (let k = 0; distance < needed + LONGEST_M; k++) {
+    for (let k = 0; distance < needed + this.longest; k++) {
       const next = this.edgeAhead(fv, k);
       if (!next) return null;
       lane = laneOnto(next, on, lane);
@@ -836,12 +1181,13 @@ export class TrafficFlow implements SimulationSystem {
   }
 
   private isPriorityTrafficNear(rule: FlowRule): boolean {
+    const gapSeconds = PRIORITY_GAP_S * this.vehicleWeight;
     for (const { on, beyond } of rule.priority) {
       if (on.moving === 0) continue;
       for (const { first } of on.lanes) {
         for (let other = first; other; other = other.behind) {
           if (other.speed < MOVING) continue;
-          if (beyond + on.length - other.x < other.speed * PRIORITY_GAP_S) return true;
+          if (beyond + on.length - other.x < other.speed * gapSeconds) return true;
         }
       }
     }
@@ -852,14 +1198,17 @@ export class TrafficFlow implements SimulationSystem {
 
   private changeLane(fv: FlowVehicle, dt: number, now: number): boolean {
     const { view } = this;
-    if (now < fv.laneChangeAt || view.gap > QUEUE_GAP_M + 2 * HEADWAY_S * (fv.speed + 2)) {
+    if (
+      now < fv.laneChangeAt ||
+      view.gap > this.queueGap + 2 * fv.driver.headway * (fv.speed + 2)
+    ) {
       return false;
     }
     fv.laneChangeAt = now + LANE_CHANGE_MS;
     for (const lane of [fv.lane - 1, fv.lane + 1]) {
       if (lane < 0 || lane >= fv.on.lanes.length) continue;
       const room = this.roomInLane(fv, lane, dt, false);
-      if (room > Math.max(0, view.gap) + LANE_GAIN_M) {
+      if (room > Math.max(0, view.gap) + this.laneGain) {
         this.removeFromLane(fv);
         this.insertInLane(fv, fv.on, lane, fv.x);
         return true;
@@ -877,7 +1226,7 @@ export class TrafficFlow implements SimulationSystem {
       ahead = ahead.ahead;
     }
     const tail = fv.x - fv.length;
-    if (behind && !fitsAhead(behind, tail - behind.x, dt, impatient)) return -1;
+    if (behind && !fitsAhead(behind, tail - behind.x, dt, impatient, this.hardGap)) return -1;
     if (!behind && !this.isClearBehind(fv.on, tail, dt, impatient, 0)) return -1;
     let room: number;
     if (ahead) {
@@ -889,10 +1238,10 @@ export class TrafficFlow implements SimulationSystem {
       if (last) {
         room += last.x - last.length;
       } else {
-        room += Math.max(LONGEST_M, next?.length ?? 0);
+        room += Math.max(this.longest, next?.length ?? 0);
       }
     }
-    return room < HARD_GAP_M ? -1 : room;
+    return room < this.hardGap ? -1 : room;
   }
 
   /** Whether nobody about to enter `on` is too close to a rear bumper at `tail` metres. */
@@ -903,13 +1252,15 @@ export class TrafficFlow implements SimulationSystem {
     impatient: boolean,
     depth: number
   ): boolean {
-    if (tail > MERGE_LOOKBACK_M || depth === MERGE_LOOKBACK_EDGES) return true;
+    if (tail > this.mergeLookback || depth === MERGE_LOOKBACK_EDGES) return true;
     for (const feeder of on.feeders) {
       let empty = true;
       for (const { first } of feeder.lanes) {
         if (!first) continue;
         empty = false;
-        if (!fitsAhead(first, tail + feeder.length - first.x, dt, impatient)) return false;
+        if (!fitsAhead(first, tail + feeder.length - first.x, dt, impatient, this.hardGap)) {
+          return false;
+        }
       }
       if (empty && !this.isClearBehind(feeder, tail + feeder.length, dt, impatient, depth + 1)) {
         return false;
@@ -1008,6 +1359,7 @@ export class TrafficFlow implements SimulationSystem {
     fv.disturbed = true;
     fv.served = null;
     fv.holdSince = null;
+    fv.signalToken = null;
   }
 
   // ─── Vehicles and edges ─────────────────────────────────────────────
@@ -1016,7 +1368,7 @@ export class TrafficFlow implements SimulationSystem {
     const on = this.edgeFor(vehicle.currentEdge);
     const fv: FlowVehicle = {
       vehicle,
-      driver: driverOf(vehicle.type),
+      driver: driverOf(vehicle.type, this.vehicleWeight),
       length: VEHICLE_LENGTH_M[vehicle.type],
       on,
       lane: 0,
@@ -1048,6 +1400,7 @@ export class TrafficFlow implements SimulationSystem {
       served: null,
       holdSince: null,
       laneChangeAt: 0,
+      signalToken: null,
     };
     this.vehicles.set(vehicle.id, fv);
     return fv;
@@ -1093,6 +1446,8 @@ export class TrafficFlow implements SimulationSystem {
       feeders: [],
       joining: null,
       closedUntil: 0,
+      roadId: this.roadIdOf(edge),
+      segmentKey: segmentKeyOf(edge),
     };
     if (index >= 0) this.edges[index] = created;
     this.edgesById.set(edge.id, created);
@@ -1148,22 +1503,23 @@ export class TrafficFlow implements SimulationSystem {
         fv.heldBy = this.view.stopReason;
         if (stopSignal) this.enterQueue(fv, stopSignal, stop);
         // Green would not help: there is no room behind the stop line.
-        if (leader && gap - stop < QUEUE_GAP_M) fv.blockedBy = leader;
+        if (leader && gap - stop < this.queueGap) fv.blockedBy = leader;
         else fv.blockedBy = blocker;
       } else if (leader) {
         fv.blockedBy = leader;
         fv.heldBy = "queue";
         const toLine = leader.toLine + leader.length + gap;
-        if (leader.queue && toLine < QUEUE_REACH_M) {
+        if (leader.queue && toLine < this.queueReach) {
           fv.heldBy = "signal";
           this.enterQueue(fv, leader.queue, toLine);
         }
       }
       if (!fv.standing) {
         fv.standing = true;
+        const weight = this.vehicleWeight;
         for (const tally of this.tallies) {
-          tally.stops++;
-          if (fv.queue) tally.signalStops++;
+          tally.stops += weight;
+          if (fv.queue) tally.signalStops += weight;
         }
       }
     } else if (next > 2 * STANDING) {
@@ -1179,7 +1535,7 @@ export class TrafficFlow implements SimulationSystem {
       fv.delayedSince = now;
     }
     if (fv.queue || fv.recovering) {
-      const lost = dt * Math.max(0, 1 - next / desired);
+      const lost = dt * Math.max(0, 1 - next / desired) * this.vehicleWeight;
       for (const tally of this.tallies) tally.signalDelay += lost;
       if (next >= 0.9 * desired) {
         fv.recovering = false;
@@ -1205,8 +1561,9 @@ export class TrafficFlow implements SimulationSystem {
     this.leaveQueue(fv);
     fv.queue = approach;
     fv.recovering = true;
-    approach.queue++;
-    this.queued++;
+    const weight = this.vehicleWeight;
+    approach.queue += weight;
+    this.queued += weight;
     for (const tally of this.tallies) {
       if (approach.queue > (tally.maxQueues.get(approach) ?? 0)) {
         tally.maxQueues.set(approach, approach.queue);
@@ -1216,8 +1573,9 @@ export class TrafficFlow implements SimulationSystem {
 
   private leaveQueue(fv: FlowVehicle): void {
     if (!fv.queue) return;
-    fv.queue.queue--;
-    this.queued--;
+    const weight = this.vehicleWeight;
+    fv.queue.queue = Math.max(0, fv.queue.queue - weight);
+    this.queued = Math.max(0, this.queued - weight);
     fv.queue = null;
   }
 
@@ -1354,8 +1712,13 @@ export class TrafficFlow implements SimulationSystem {
     return changed;
   }
 
-  /** Starts counting into a tally of its own, or goes on with a paused one. */
+  /**
+   * Starts counting into a tally of its own, or goes on with a paused one.
+   * Unlike the running overall count, a tally also keeps per-road figures.
+   */
   startTally(tally = new TrafficTally()): TrafficTally {
+    tally.roads ??= [];
+    tally.edgeStats ??= new Map();
     this.tallies.add(tally);
     return tally;
   }
@@ -1369,19 +1732,139 @@ export class TrafficFlow implements SimulationSystem {
     const queues = [...tally.maxQueues].sort(
       ([a, longestA], [b, longestB]) => longestB - longestA || (a.edge.id < b.edge.id ? -1 : 1)
     );
-    const round = (value: number) => Math.round(value * 10) / 10;
+    const round1 = (value: number) => Math.round(value * 10) / 10;
     return {
-      stops: tally.stops,
-      signalStops: tally.signalStops,
-      signalDelaySeconds: round(tally.signalDelay),
-      maxQueue: queues[0]?.[1] ?? 0,
-      meanQueued: tally.seconds > 0 ? round(tally.queuedSeconds / tally.seconds) : 0,
+      stops: round1(tally.stops),
+      signalStops: round1(tally.signalStops),
+      signalDelaySeconds: round1(tally.signalDelay),
+      maxQueue: round1(queues[0]?.[1] ?? 0),
+      meanQueued: tally.seconds > 0 ? round1(tally.queuedSeconds / tally.seconds) : 0,
       longestQueues: queues.slice(0, LONGEST_QUEUES).map(([approach, maxQueue]) => ({
         signalId: approach.controller.id,
         edgeId: approach.edge.id,
-        maxQueue,
+        maxQueue: round1(maxQueue),
       })),
       gridlocksResolved: tally.gridlocks,
+      vehicleWeight: this.vehicleWeight,
+      ...(tally.roads
+        ? (() => {
+            const summary = this.roadStatsOf(tally);
+            return {
+              roads: summary.roads,
+              roadLengthByLevelKm: summary.roadLengthByLevelKm,
+              congestedLengthKm: summary.congestedLengthKm,
+              delayedLengthKm: summary.delayedLengthKm,
+              minSegmentVehicles: MIN_SEGMENT_VEHICLES,
+              congestionTimeline: timelineOf(tally),
+            };
+          })()
+        : {}),
+    };
+  }
+
+  /** Road id of an edge: named roads share one, unnamed ways keep their own. */
+  private roadIdOf(edge: Edge): number {
+    const key = edge.name ? `name:${edge.name}` : `way:${edge.streetId || edge.id}`;
+    let id = this.roadIds.get(key);
+    if (id === undefined) {
+      id = this.roadInfos.length;
+      this.roadIds.set(key, id);
+      this.roadInfos.push({
+        name: edge.name || null,
+        streetId: edge.name ? null : edge.streetId || null,
+        highway: edge.highway,
+      });
+    }
+    return id;
+  }
+
+  /** Turns a tally's per-road and per-segment counters into DTO rows and lengths. */
+  private roadStatsOf(tally: TrafficTally): {
+    roads: RoadCongestionDTO[];
+    roadLengthByLevelKm: RoadLengthByLevelDTO;
+    congestedLengthKm: number;
+    delayedLengthKm: number;
+  } {
+    const stats = tally.roads;
+    const round1 = (value: number) => Math.round(value * 10) / 10;
+    const round2 = (value: number) => Math.round(value * 100) / 100;
+    const round3 = (value: number) => Math.round(value * 1000) / 1000;
+    const lengths = { free: 0, slow: 0, heavy: 0, jammed: 0, unrated: 0 };
+    const roadLengths = new Map<number, number>();
+    const roadCongestedLengths = new Map<number, number>();
+    for (const segment of tally.edgeStats?.values() ?? []) {
+      const level = segmentLevelOf(segment.total);
+      if (!level) continue;
+      lengths[level] += segment.lengthKm;
+      roadLengths.set(segment.roadId, (roadLengths.get(segment.roadId) ?? 0) + segment.lengthKm);
+      if (level === "heavy" || level === "jammed") {
+        roadCongestedLengths.set(
+          segment.roadId,
+          (roadCongestedLengths.get(segment.roadId) ?? 0) + segment.lengthKm
+        );
+      }
+    }
+    const roads: RoadCongestionDTO[] = [];
+    for (let i = 0; i < (stats?.length ?? 0); i++) {
+      const stat = stats?.[i];
+      if (!stat || stat.vehicleSeconds <= 0) continue;
+      const info = this.roadInfos[i];
+      const ratio = stat.ratioSum / stat.vehicleSeconds;
+      const representedVehicles = stat.vehicles.size * this.vehicleWeight;
+      const delayRaw = Math.max(0, stat.vehicleSeconds - stat.ratioSum);
+      const freeFlowRaw = stat.freeFlowWeighted / stat.vehicleSeconds;
+      const level = congestionLevelOf(ratio);
+      const meanDelayRaw = representedVehicles > 0 ? delayRaw / representedVehicles : 0;
+      roads.push({
+        name: info.name,
+        streetId: info.streetId,
+        highway: info.highway,
+        vehicles: round1(representedVehicles),
+        vehicleSeconds: round1(stat.vehicleSeconds),
+        distanceKm: round2(stat.distanceKm),
+        lengthKm: round2(roadLengths.get(i) ?? 0),
+        congestedLengthKm: round2(roadCongestedLengths.get(i) ?? 0),
+        meanSpeedKph: round1(stat.distanceKm / (stat.vehicleSeconds / 3600)),
+        freeFlowKph: round1(freeFlowRaw),
+        speedRatio: round3(ratio),
+        level,
+        delaySeconds: round1(delayRaw),
+        meanDelaySeconds: round1(meanDelayRaw),
+        meanTravelSeconds: round1(
+          representedVehicles > 0 ? stat.vehicleSeconds / representedVehicles : 0
+        ),
+        meanFreeFlowSeconds: round1(
+          representedVehicles > 0 ? stat.ratioSum / representedVehicles : 0
+        ),
+        travelTimeRatio: round3(stat.ratioSum > 0 ? stat.vehicleSeconds / stat.ratioSum : 1),
+        delaySecondsPerKm: round1(stat.distanceKm > 0 ? delayRaw / stat.distanceKm : 0),
+        meanDelayKm: round2((meanDelayRaw * freeFlowRaw) / 3600),
+        slowSeconds: round1(stat.slowSeconds),
+        heavySeconds: round1(stat.heavySeconds),
+        jammedSeconds: round1(stat.jammedSeconds),
+      });
+    }
+    const key = (road: RoadCongestionDTO) => road.name ?? road.streetId ?? road.highway;
+    roads.sort((a, b) => {
+      const byDelay = b.delaySeconds - a.delaySeconds;
+      if (byDelay !== 0) return byDelay;
+      const ak = key(a);
+      const bk = key(b);
+      return ak < bk ? -1 : ak > bk ? 1 : 0;
+    });
+    const total = lengths.free + lengths.slow + lengths.heavy + lengths.jammed + lengths.unrated;
+    return {
+      roads,
+      roadLengthByLevelKm: {
+        total: round2(total),
+        free: round2(lengths.free),
+        slow: round2(lengths.slow),
+        heavy: round2(lengths.heavy),
+        jammed: round2(lengths.jammed),
+        unrated: round2(lengths.unrated),
+      },
+      congestedLengthKm: round2(lengths.heavy + lengths.jammed),
+      delayedLengthKm: round2(lengths.slow + lengths.heavy + lengths.jammed),
     };
   }
 
@@ -1405,9 +1888,15 @@ export class TrafficFlow implements SimulationSystem {
 }
 
 /** Whether `behind` can cope with somebody appearing `space` metres ahead of it. */
-function fitsAhead(behind: FlowVehicle, space: number, dt: number, impatient: boolean): boolean {
+function fitsAhead(
+  behind: FlowVehicle,
+  space: number,
+  dt: number,
+  impatient: boolean,
+  hardGap: number
+): boolean {
   const braking = impatient ? 0 : behind.speed ** 2 / (2 * behind.driver.decel);
-  return space >= HARD_GAP_M + behind.speed * dt + braking;
+  return space >= hardGap + behind.speed * dt + braking;
 }
 
 /** Whether a road closure begins between two edges; whoever is inside may drive out. */
@@ -1417,6 +1906,13 @@ function closesAhead(on: FlowEdge, next: FlowEdge): boolean {
 
 function isSameEdge(a: Edge, b: Edge): boolean {
   return a === b || a.id === b.id;
+}
+
+/** Unordered physical segment for road-length accounting, shared by both directions. */
+function segmentKeyOf(edge: Edge): string {
+  const [a, b] =
+    edge.start.id <= edge.end.id ? [edge.start.id, edge.end.id] : [edge.end.id, edge.start.id];
+  return `${a}|${b}|${edge.streetId}`;
 }
 
 /** Whether a vehicle can stop at `line` metres without braking hard, or already stands there. */
@@ -1455,20 +1951,21 @@ function laneOnto(next: FlowEdge, on: FlowEdge, lane: number): number {
   return best;
 }
 
-const drivers = new Map<VehicleType, DriverParams>();
+const drivers = new Map<string, DriverParams>();
 
 /** Car-following parameters of a vehicle type; profile rates are km/h per second. */
-export function driverOf(type: VehicleType): DriverParams {
-  let driver = drivers.get(type);
+export function driverOf(type: VehicleType, vehicleWeight = 1): DriverParams {
+  const key = vehicleWeight === 1 ? type : `${type}:${vehicleWeight}`;
+  let driver = drivers.get(key);
   if (!driver) {
     const profile = getProfile(type);
     driver = {
       accel: profile.acceleration / 3.6,
       decel: profile.deceleration / 3.6,
-      minGap: QUEUE_GAP_M,
-      headway: HEADWAY_S,
+      minGap: QUEUE_GAP_M * vehicleWeight,
+      headway: HEADWAY_S * vehicleWeight,
     };
-    drivers.set(type, driver);
+    drivers.set(key, driver);
   }
   return driver;
 }

@@ -5,6 +5,7 @@ import type { JobManager } from "../modules/JobManager";
 import { averageKmh } from "../modules/Odometer";
 import type { RoutingStats } from "../modules/RouteManager";
 import type { PathfindingWorkerFactory } from "../modules/PathfindingPool";
+import type { TrafficTally } from "../modules/traffic/TrafficFlow";
 import { evaluateAssertions } from "../modules/scenario/assertions";
 import type { AssertionResult, ScenarioMetrics } from "../modules/scenario/assertions";
 import { fleetUse, summariseJobs } from "../modules/scenario/jobMetrics";
@@ -234,6 +235,8 @@ export class ScenarioRunner {
 
       scenarios.loadScenario(scenario);
       scenarios.startManual();
+      // Measure this run's traffic (including per-road figures) on its own tally.
+      const trafficTally = vehicles.trafficFlow.startTally();
 
       log.info(
         `Running scenario "${scenario.name}": ${steps} steps @ ${stepMs}ms ` +
@@ -251,10 +254,17 @@ export class ScenarioRunner {
       }
 
       const simSeconds = (steps * stepMs) / 1000;
-      const metrics = this.collectMetrics(vehicles, jobs, simSeconds, {
-        now: simulation.clock.timeline(),
-        use: dispatch.metrics.totals(),
-      });
+      const metrics = this.collectMetrics(
+        vehicles,
+        jobs,
+        simSeconds,
+        {
+          now: simulation.clock.timeline(),
+          use: dispatch.metrics.totals(),
+        },
+        trafficTally
+      );
+      vehicles.trafficFlow.stopTally(trafficTally);
       const routing = this.collectRouting(vehicles);
       const assertions = evaluateAssertions(scenario.assertions ?? [], metrics);
       const passed =
@@ -357,7 +367,8 @@ export class ScenarioRunner {
     jobManager: JobManager,
     simSeconds: number,
     /** The simulated time it is, and how the fleet was used until then. */
-    end: { now: number; use?: FleetUse } = { now: 0 }
+    end: { now: number; use?: FleetUse } = { now: 0 },
+    trafficTally?: TrafficTally
   ): ScenarioMetrics {
     const stats = vehicleManager.analytics.getAllStats();
     const roster = vehicleManager.getTrueVehicles();
@@ -381,7 +392,7 @@ export class ScenarioRunner {
         totalDistanceKm: distanceSum,
         maxIdleSecondsById: Object.fromEntries(this.maxIdleSeconds),
       },
-      traffic: vehicleManager.getTrafficStats(),
+      traffic: vehicleManager.getTrafficStats(trafficTally),
       ...(end.use ? { fleetUse: fleetUse(end.use) } : {}),
     };
   }

@@ -46,6 +46,7 @@ export const startSchema = z
     updateInterval: z.number().positive().optional(),
     adapterSyncInterval: z.number().positive().optional(),
     trafficModel: trafficModelEnum.optional(),
+    vehicleWeight: z.number().positive().optional(),
     vehicleTypes: vehicleCountsSchema.optional(),
   })
   .strict()
@@ -63,6 +64,7 @@ export const optionsSchema = z.object({
   updateInterval: z.number().positive(),
   adapterSyncInterval: z.number().positive().optional(),
   trafficModel: trafficModelEnum.optional(),
+  vehicleWeight: z.number().positive().optional(),
 });
 
 // ─── Direction / waypoints ──────────────────────────────────────────

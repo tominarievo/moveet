@@ -21,7 +21,7 @@ import {
   readDispatchArg,
 } from "./dispatchArgs";
 import type { DispatchArgs, RunStrategy } from "./dispatchArgs";
-import { gradeReport, toJUnit, toMarkdown, toText } from "./reporters";
+import { gradeReport, toJUnit, toMarkdown, toRoadCsv, toText } from "./reporters";
 
 /**
  * Files shipped with the CLI: next to the bundle in the packaged CLI
@@ -75,6 +75,7 @@ Grading and reports:
   --report <path>     Write the full JSON report to a file
   --junit <path>      Write a JUnit XML report
   --markdown <path>   Write a Markdown summary
+  --road-csv <path>   Write per-road congestion figures as CSV
   --json              Print the JSON report to stdout instead of a summary
 
 Recording (replay it from the UI):
@@ -103,6 +104,7 @@ interface CliOptions extends DispatchArgs {
   report?: string;
   junit?: string;
   markdown?: string;
+  roadCsv?: string;
   record?: string;
   recordOnFailure?: string;
   adapter?: string;
@@ -184,6 +186,9 @@ export function parseArgs(argv: string[]): CliOptions {
         break;
       case "--markdown":
         opts.markdown = text(arg);
+        break;
+      case "--road-csv":
+        opts.roadCsv = text(arg);
         break;
       case "--record":
         opts.record = text(arg);
@@ -355,6 +360,7 @@ export async function main(
     if (options.report) writeReport(options.report, `${JSON.stringify(report, null, 2)}\n`);
     if (options.junit) writeReport(options.junit, toJUnit(report));
     if (options.markdown) writeReport(options.markdown, toMarkdown(report));
+    if (options.roadCsv) writeReport(options.roadCsv, toRoadCsv(report));
   } catch (error) {
     out(toText(report));
     out(`Could not write a report: ${error instanceof Error ? error.message : String(error)}`);

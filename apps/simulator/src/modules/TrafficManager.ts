@@ -17,11 +17,22 @@ export class TrafficManager {
   private edgeOccupancy: Map<string, number> = new Map();
   private static readonly CAPACITY_PER_KM = 20;
   private profile: TrafficProfile = { ...DEFAULT_TRAFFIC_PROFILE };
+  private vehicleWeight = 1;
   private readonly background = new Map<HighwayType, number>();
   private backgroundHour = -1;
   private backgroundChanges = 0;
 
   constructor(private clock?: SimulationClock) {}
+
+  /** How many real vehicles one simulated vehicle counts as. */
+  setVehicleWeight(weight: number): void {
+    if (!(weight > 0)) throw new Error("vehicle weight must be positive");
+    this.vehicleWeight = weight;
+  }
+
+  getVehicleWeight(): number {
+    return this.vehicleWeight;
+  }
 
   enter(edgeId: string): void {
     this.edgeOccupancy.set(edgeId, (this.edgeOccupancy.get(edgeId) ?? 0) + 1);
@@ -41,7 +52,7 @@ export class TrafficManager {
     edgeDistanceKm: number,
     highway: HighwayType = "primary"
   ): number {
-    const count = this.edgeOccupancy.get(edgeId) ?? 0;
+    const count = (this.edgeOccupancy.get(edgeId) ?? 0) * this.vehicleWeight;
     const capacity = Math.max(1, edgeDistanceKm * TrafficManager.CAPACITY_PER_KM);
     const hour = this.clock?.getHour() ?? new Date().getHours();
     const demand = getDemandMultiplier(this.profile, hour, highway);

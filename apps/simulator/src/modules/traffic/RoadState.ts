@@ -30,6 +30,8 @@ export interface RoadStateOptions {
   background: (highway: HighwayType) => number;
   /** Speed factor of the heat zones at a position. */
   heatZoneFactor: (position: Position) => number;
+  /** How many real vehicles one simulated vehicle stands for (default 1). */
+  vehicleWeight?: () => number;
 }
 
 /** How long what was seen on a road counts: more than a signal cycle, s. */
@@ -207,6 +209,7 @@ export class RoadState implements SimulationSystem {
     if (!this.active || !this.isCurrent()) return;
     const { ofEdge } = this.stretches as RoadStretches;
     const { network, isTelling, queueOf } = this.options;
+    const weight = this.options.vehicleWeight?.() ?? 1;
     const dt = dtMs / 1000;
     this.secondsSinceUpdate += dt;
     /** Vehicles standing in long queues, by stretch. */
@@ -216,15 +219,15 @@ export class RoadState implements SimulationSystem {
       const stretch = ofEdge[network.edgeIndexOf(currentEdge)] ?? -1;
       if (stretch < 0) continue;
       if (queueOf(vehicle) >= (this.levels[stretch] >= SLOW ? LASTING_QUEUE : LONG_QUEUE)) {
-        inQueues.set(stretch, (inQueues.get(stretch) ?? 0) + 1);
+        inQueues.set(stretch, (inQueues.get(stretch) ?? 0) + weight);
       }
       if (!isTelling(vehicle)) continue;
       // One vehicle that stays keeps counting as one.
       if (this.lastStretch.get(id) !== stretch) {
         this.lastStretch.set(id, stretch);
-        this.seen[stretch] += 1;
+        this.seen[stretch] += weight;
       } else {
-        this.seen[stretch] += dt / MEMORY_S;
+        this.seen[stretch] += (weight * dt) / MEMORY_S;
       }
       const free = Math.min(
         currentEdge.freeFlowSpeed ?? currentEdge.maxSpeed,

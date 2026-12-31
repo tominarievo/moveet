@@ -77,6 +77,37 @@ describe("ScenarioManager", () => {
     vi.useRealTimers();
   });
 
+  // ─── Traffic model and vehicle weight ────────────────────────────
+
+  describe("traffic model and vehicle weight", () => {
+    const setOptions = () => vi.mocked(mocks.vehicleManager.setOptions);
+    const inForce = (options: Record<string, unknown>) =>
+      vi
+        .mocked(mocks.vehicleManager.getOptions)
+        .mockReturnValue({ updateInterval: 100, ...options } as never);
+
+    it.each(["start", "startManual"] as const)("%s applies those of the scenario", (begin) => {
+      manager.loadScenario(makeScenario({ trafficModel: "realistic", vehicleWeight: 10 }));
+      expect(setOptions()).not.toHaveBeenCalled();
+      manager[begin]();
+      expect(setOptions().mock.calls).toEqual([[{ trafficModel: "realistic", vehicleWeight: 10 }]]);
+    });
+
+    it("puts the weight back to 1 for a scenario without one, and keeps the model", () => {
+      inForce({ vehicleWeight: 10 });
+      manager.loadScenario(makeScenario());
+      manager.start();
+      expect(setOptions().mock.calls).toEqual([[{ vehicleWeight: 1 }]]);
+    });
+
+    it("leaves the options alone when the scenario changes neither", () => {
+      inForce({ vehicleWeight: 1 });
+      manager.loadScenario(makeScenario());
+      manager.start();
+      expect(setOptions()).not.toHaveBeenCalled();
+    });
+  });
+
   // ─── Loading ─────────────────────────────────────────────────────
 
   describe("loading", () => {

@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { gradeReport, toJUnit, toMarkdown, toText } from "../headless/reporters";
+import { gradeReport, toJUnit, toMarkdown, toRoadCsv, toText } from "../headless/reporters";
 import type { ScenarioRunReport } from "../headless/ScenarioRunner";
 
 function runReport(overrides: Partial<ScenarioRunReport> = {}): ScenarioRunReport {
@@ -203,6 +203,126 @@ describe("traffic figures", () => {
     expect(toMarkdown(traffic("realistic"))).toContain(`| Traffic | ${line} |`);
     expect(toText(traffic("simple"))).not.toContain("Traffic:");
     expect(toMarkdown(traffic("simple"))).not.toContain("| Traffic |");
+  });
+
+  it("list the most congested roads, in text, Markdown and CSV", () => {
+    const report = traffic("realistic");
+    report.metrics.traffic = {
+      ...report.metrics.traffic!,
+      vehicleWeight: 10,
+      roads: [
+        {
+          name: "Main, Road",
+          streetId: null,
+          highway: "primary",
+          vehicles: 120,
+          vehicleSeconds: 3600,
+          distanceKm: 30,
+          lengthKm: 1.25,
+          congestedLengthKm: 0.5,
+          meanSpeedKph: 30,
+          freeFlowKph: 50,
+          speedRatio: 0.6,
+          level: "slow",
+          delaySeconds: 1800,
+          meanDelaySeconds: 15,
+          meanTravelSeconds: 30,
+          meanFreeFlowSeconds: 18,
+          travelTimeRatio: 1.667,
+          delaySecondsPerKm: 60,
+          meanDelayKm: 0.21,
+          slowSeconds: 900,
+          heavySeconds: 0,
+          jammedSeconds: 0,
+        },
+      ],
+    };
+    const text = toText(report);
+    expect(text).toContain("vehicle weight ×10");
+    expect(text).toContain("Most congested roads (by delay)");
+    expect(text).toContain("Main, Road [slow] 30.0/50.0 km/h (60%)");
+    expect(text).toContain("avg 15s/veh");
+    expect(text).toContain("travel 2.00 min/km (free 1.20)");
+    expect(text).toContain("delay distance 0.2 km/veh");
+    expect(text).toContain("road length 1.25 km (0.50 km heavy+jammed)");
+    expect(toMarkdown(report)).toContain("| Main, Road | primary | slow |");
+    expect(toMarkdown(report)).toContain("| 15 | 2.00 | 1.20 | 0.2 | 1.25 | 0.50 |");
+    const csv = toRoadCsv(report);
+    expect(csv).toContain("rank,name,street_id");
+    expect(csv).toContain("mean_delay_seconds,mean_travel_seconds");
+    expect(csv).toContain('1,"Main, Road",,primary,slow,120,3600');
+    expect(csv).toContain(",30,1.25,0.5,30,50,");
+  });
+
+  it("summarise the length of congested roads", () => {
+    const report = traffic("realistic");
+    report.metrics.traffic = {
+      ...report.metrics.traffic!,
+      roadLengthByLevelKm: {
+        total: 5,
+        free: 2,
+        slow: 1,
+        heavy: 1.5,
+        jammed: 0.5,
+      },
+      congestedLengthKm: 2,
+      delayedLengthKm: 3,
+    };
+    const text = toText(report);
+    expect(text).toContain("congested road length 2.00 km (heavy+jammed)");
+    expect(text).toContain("slow or worse 3.00 km");
+    expect(text).toContain("[free 2.00, slow 1.00, heavy 1.50, jammed 0.50 km]");
+    expect(toMarkdown(report)).toContain("congested road length 2.00 km");
+  });
+
+  it("tell when the congested length peaked, and what was not rated", () => {
+    const report = traffic("realistic");
+    const quiet = {
+      startSeconds: 0,
+      endSeconds: 900,
+      observedLengthKm: 3,
+      ratedLengthKm: 1,
+      congestedLengthKm: 0,
+      delayedLengthKm: 0,
+    };
+    const peak = {
+      startSeconds: 36_900,
+      endSeconds: 37_800,
+      observedLengthKm: 6,
+      ratedLengthKm: 4,
+      congestedLengthKm: 1.25,
+      delayedLengthKm: 2,
+    };
+    report.metrics.traffic = {
+      ...report.metrics.traffic!,
+      roadLengthByLevelKm: { total: 6, free: 2, slow: 1, heavy: 1, jammed: 0, unrated: 2 },
+      congestedLengthKm: 1,
+      delayedLengthKm: 2,
+      minSegmentVehicles: 5,
+      congestionTimeline: {
+        intervalSeconds: 900,
+        intervals: [quiet, peak],
+        peak,
+        meanCongestedLengthKm: 0.625,
+      },
+    };
+    const text = toText(report);
+    expect(text).toContain("; 2.00 km with under 5 vehicles not rated]");
+    expect(text).toContain(
+      "peak 1.25 km at 10:15-10:30 (h:mm into the run), time average 0.625 km"
+    );
+    const markdown = toMarkdown(report);
+    expect(markdown).toContain("| 10:15-10:30 | 1.25 | 2.00 | 4.00 | 6.00 |");
+    expect(markdown).not.toContain("| 0:00-0:15 |");
+
+    report.metrics.traffic.congestionTimeline = {
+      intervalSeconds: 900,
+      intervals: [quiet],
+      peak: null,
+      meanCongestedLengthKm: 0,
+    };
+    expect(toText(report)).toContain("no congestion in any 15 min interval");
+    expect(toMarkdown(report)).not.toContain("Congested road length over time");
   });
 });
 

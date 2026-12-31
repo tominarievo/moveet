@@ -77,6 +77,8 @@ describe("parseArgs", () => {
       "net.geojson",
       "--report",
       "report.json",
+      "--road-csv",
+      "roads.csv",
       "--json",
     ]);
 
@@ -88,6 +90,7 @@ describe("parseArgs", () => {
       maxSeconds: 60,
       network: "net.geojson",
       report: "report.json",
+      roadCsv: "roads.csv",
       json: true,
     });
   });
