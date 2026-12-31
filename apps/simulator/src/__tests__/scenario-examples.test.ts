@@ -5,6 +5,14 @@ import { scenarioPositions } from "../headless/scenarioArea";
 import { geoJsonStats } from "../modules/maps/MapLibrary";
 import { scenarioSchema } from "../modules/scenario/types";
 
+/** Area of the map the scenarios of a city are run on, where all of them share one. */
+const CITY_BBOX: Record<string, [number, number, number, number] | null> = {
+  // Some need all of Nairobi, others fit the bundled demo map.
+  nairobi: null,
+  // The map `toyama-5km`, built as the README says.
+  toyama: [137.23509, 36.642146, 137.347237, 36.732078],
+};
+
 // ─── Load all scenario JSON files from data/scenarios/ ──────────────────
 
 const SCENARIOS_DIR = join(__dirname, "../../data/scenarios");
@@ -48,6 +56,24 @@ const expectedScenarios: Record<
     minEvents: 30,
     city: "nairobi",
   },
+  "toyama-buses.json": {
+    name: "Toyama 5km GTFS buses — 1/5 weekday sample (2027-01-13)",
+    duration: 64800,
+    minEvents: 156,
+    city: "toyama",
+  },
+  "toyama-store-od.json": {
+    name: "Toyama 5km store OD — workers 16-20, residents 20-24 (1:100)",
+    duration: 64800,
+    minEvents: 1445,
+    city: "toyama",
+  },
+  "toyama-store-od-buses.json": {
+    name: "Toyama 5km store OD + 1/5 GTFS buses (2027-01-13)",
+    duration: 64800,
+    minEvents: 1601,
+    city: "toyama",
+  },
 };
 
 // ─── Tests ──────────────────────────────────────────────────────────────
@@ -86,8 +112,15 @@ describe("built-in example scenarios", () => {
       expect(data.events.length).toBeGreaterThan(0);
     });
 
-    it("should have city set to nairobi", () => {
-      expect(data.city).toBe("nairobi");
+    it("should name a known city, and stay on its map", () => {
+      expect(Object.keys(CITY_BBOX)).toContain(data.city);
+      const bbox = CITY_BBOX[data.city];
+      if (!bbox) return;
+      const [west, south, east, north] = bbox;
+      const outside = scenarioPositions(scenarioSchema.parse(data)).filter(
+        ({ lat, lng }) => lat < south || lat > north || lng < west || lng > east
+      );
+      expect(outside).toEqual([]);
     });
 
     it("should have a description", () => {
@@ -113,6 +146,10 @@ describe("built-in example scenarios", () => {
 
       it(`should have name "${expected.name}"`, () => {
         expect(data.name).toBe(expected.name);
+      });
+
+      it(`should have city ${expected.city}`, () => {
+        expect(data.city).toBe(expected.city);
       });
 
       it(`should have duration ${expected.duration}s`, () => {
@@ -150,6 +187,18 @@ describe("dispatch-regression.json", () => {
 // ─── Cross-scenario checks ──────────────────────────────────────────────
 
 describe("scenario cross-checks", () => {
+  it("toyama-store-od-buses.json should combine the two scenarios it is made from", () => {
+    const count = (file: string, type: string) =>
+      scenarios
+        .find((s) => s.file === file)!
+        .data.events.filter((e: { action: { type: string } }) => e.action.type === type).length;
+    for (const type of ["create_job", "spawn_vehicles", "relocate_vehicle", "dispatch"]) {
+      expect(count("toyama-store-od-buses.json", type), type).toBe(
+        count("toyama-store-od.json", type) + count("toyama-buses.json", type)
+      );
+    }
+  });
+
   it("rush-hour.json should contain spawn_vehicles events totaling 100 vehicles", () => {
     const rushHour = scenarios.find((s) => s.file === "rush-hour.json");
     expect(rushHour).toBeDefined();

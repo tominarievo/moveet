@@ -1,0 +1,4720 @@
+{
+  "name": "Toyama 5km GTFS buses — 1/5 weekday sample (2027-01-13)",
+  "description": "One in five weekday bus trips from Toyama GTFS feeds that enter the toyama-5km map bbox, sampled on 2027-01-13 (regular Wednesday; the year-end period uses holiday timetables). Feeds: Toyama Chihou Railway bus (chitetsubus), Kamiichi town bus (kamiichi), Horikawa-minami community bus (horikawaminamicommunitybus), Tateyama town bus (tateyama). Trips are clipped to the longest consecutive run of stops inside the map bbox. Each sampled trip spawns one bus at its first in-map stop at the GTFS departure time and dispatches it along the remaining in-map stops. Bus profile avoids residential roads; GTFS has no scheduled dwell, so each stop uses dwellTime=1s. Run with IDLE_VEHICLES=hold so buses stay at their last stop instead of roaming. Scenario clock starts 07:00; at=0 is 07:00 and duration=64800 runs to 01:00 the next day. See toyama-buses.meta.md and toyama-buses-trips.csv for sources, sampling and every sampled trip.",
+  "city": "toyama",
+  "version": 1,
+  "duration": 64800,
+  "events": [
+    {
+      "at": 0,
+      "action": {
+        "type": "spawn_vehicles",
+        "count": 1,
+        "vehicleTypes": {
+          "bus": 1
+        }
+      }
+    },
+    {
+      "at": 0,
+      "action": {
+        "type": "relocate_vehicle",
+        "vehicleId": "scenario-0",
+        "position": [36.6589009, 137.2762925]
+      }
+    },
+    {
+      "at": 0,
+      "action": {
+        "type": "dispatch",
+        "vehicleId": "scenario-0",
+        "waypoints": [
+          {
+            "lat": 36.6602694,
+            "lng": 137.2723675,
+            "dwellTime": 1,
+            "label": "流杉東"
+          },
+          {
+            "lat": 36.6618365,
+            "lng": 137.2672085,
+            "dwellTime": 1,
+            "label": "流杉"
+          },
+          {
+            "lat": 36.6638473,
+            "lng": 137.2636372,
+            "dwellTime": 1,
+            "label": "西の新"
+          },
+          {
+            "lat": 36.6663259,
+            "lng": 137.2583545,
+            "dwellTime": 1,
+            "label": "横内"
+          },
+          {
+            "lat": 36.6688071,
+            "lng": 137.2541994,
+            "dwellTime": 1,
+            "label": "山室荒屋"
+          },
+          {
+            "lat": 36.6710814,
+            "lng": 137.2513798,
+            "dwellTime": 1,
+            "label": "山室中部小学校前"
+          },
+          {
+            "lat": 36.6736319,
+            "lng": 137.2490922,
+            "dwellTime": 1,
+            "label": "中川原"
+          },
+          {
+            "lat": 36.6764123,
+            "lng": 137.2439396,
+            "dwellTime": 1,
+            "label": "中川原新町"
+          },
+          {
+            "lat": 36.6769742,
+            "lng": 137.2400822,
+            "dwellTime": 1,
+            "label": "高原西口"
+          },
+          {
+            "lat": 36.67829,
+            "lng": 137.2368429,
+            "dwellTime": 1,
+            "label": "中市"
+          },
+          {
+            "lat": 36.684103,
+            "lng": 137.2363389,
+            "dwellTime": 1,
+            "label": "不二越正門前"
+          },
+          {
+            "lat": 36.6878026,
+            "lng": 137.2357823,
+            "dwellTime": 1,
+            "label": "石金"
+          }
+        ]
+      }
+    },
+    {
+      "at": 120,
+      "action": {
+        "type": "spawn_vehicles",
+        "count": 1,
+        "vehicleTypes": {
+          "bus": 1
+        }
+      }
+    },
+    {
+      "at": 120,
+      "action": {
+        "type": "relocate_vehicle",
+        "vehicleId": "scenario-1",
+        "position": [36.663334, 137.235356]
+      }
+    },
+    {
+      "at": 120,
+      "action": {
+        "type": "dispatch",
+        "vehicleId": "scenario-1",
+        "waypoints": [
+          {
+            "lat": 36.661457,
+            "lng": 137.23727,
+            "dwellTime": 1,
+            "label": "大阪屋ショップ　本郷南店前"
+          },
+          {
+            "lat": 36.659507,
+            "lng": 137.238026,
+            "dwellTime": 1,
+            "label": "本郷町三区"
+          },
+          {
+            "lat": 36.657291,
+            "lng": 137.23693,
+            "dwellTime": 1,
+            "label": "清住町口"
+          }
+        ]
+      }
+    },
+    {
+      "at": 300,
+      "action": {
+        "type": "spawn_vehicles",
+        "count": 1,
+        "vehicleTypes": {
+          "bus": 1
+        }
+      }
+    },
+    {
+      "at": 300,
+      "action": {
+        "type": "relocate_vehicle",
+        "vehicleId": "scenario-2",
+        "position": [36.711805, 137.347199]
+      }
+    },
+    {
+      "at": 300,
+      "action": {
+        "type": "dispatch",
+        "vehicleId": "scenario-2",
+        "waypoints": [
+          {
+            "lat": 36.716188,
+            "lng": 137.346536,
+            "dwellTime": 1,
+            "label": "江上"
+          }
+        ]
+      }
+    },
+    {
+      "at": 720,
+      "action": {
+        "type": "spawn_vehicles",
+        "count": 1,
+        "vehicleTypes": {
+          "bus": 1
+        }
+      }
+    },
+    {
+      "at": 720,
+      "action": {
+        "type": "relocate_vehicle",
+        "vehicleId": "scenario-3",
+        "position": [36.682316, 137.346638]
+      }
+    },
+    {
+      "at": 720,
+      "action": {
+        "type": "dispatch",
+        "vehicleId": "scenario-3",
+        "waypoints": [
+          {
+            "lat": 36.678521,
+            "lng": 137.346547,
+            "dwellTime": 1,
+            "label": "女川新口"
+          },
+          {
+            "lat": 36.677971,
+            "lng": 137.342014,
+            "dwellTime": 1,
+            "label": "横江口"
+          },
+          {
+            "lat": 36.678035,
+            "lng": 137.337583,
+            "dwellTime": 1,
+            "label": "竹林"
+          },
+          {
+            "lat": 36.678048,
+            "lng": 137.334176,
+            "dwellTime": 1,
+            "label": "下新"
+          },
+          {
+            "lat": 36.678908,
+            "lng": 137.328495,
+            "dwellTime": 1,
+            "label": "ささら屋前"
+          },
+          {
+            "lat": 36.685856,
+            "lng": 137.332004,
+            "dwellTime": 1,
+            "label": "アルビス・セリア前"
+          },
+          {
+            "lat": 36.68583,
+            "lng": 137.327562,
+            "dwellTime": 1,
+            "label": "若宮南口"
+          },
+          {
+            "lat": 36.685779,
+            "lng": 137.32415,
+            "dwellTime": 1,
+            "label": "さつき台"
+          },
+          {
+            "lat": 36.685977,
+            "lng": 137.319322,
+            "dwellTime": 1,
+            "label": "稚子塚西"
+          },
+          {
+            "lat": 36.686274,
+            "lng": 137.315969,
+            "dwellTime": 1,
+            "label": "北部小学校南口"
+          },
+          {
+            "lat": 36.686566,
+            "lng": 137.309575,
+            "dwellTime": 1,
+            "label": "二ツ塚西口"
+          },
+          {
+            "lat": 36.685069,
+            "lng": 137.306786,
+            "dwellTime": 1,
+            "label": "横沢"
+          },
+          {
+            "lat": 36.684359,
+            "lng": 137.300665,
+            "dwellTime": 1,
+            "label": "五郎丸"
+          },
+          {
+            "lat": 36.698344,
+            "lng": 137.298406,
+            "dwellTime": 1,
+            "label": "塚越"
+          },
+          {
+            "lat": 36.699944,
+            "lng": 137.2953,
+            "dwellTime": 1,
+            "label": "浅生"
+          },
+          {
+            "lat": 36.69667,
+            "lng": 137.294244,
+            "dwellTime": 1,
+            "label": "佐藤鉄工前"
+          },
+          {
+            "lat": 36.693092,
+            "lng": 137.2936,
+            "dwellTime": 1,
+            "label": "鉾ノ木"
+          },
+          {
+            "lat": 36.689126,
+            "lng": 137.292248,
+            "dwellTime": 1,
+            "label": "曽我"
+          },
+          {
+            "lat": 36.684002,
+            "lng": 137.292082,
+            "dwellTime": 1,
+            "label": "総曲輪"
+          },
+          {
+            "lat": 36.681378,
+            "lng": 137.291572,
+            "dwellTime": 1,
+            "label": "利田小学校西口"
+          },
+          {
+            "lat": 36.678655,
+            "lng": 137.292361,
+            "dwellTime": 1,
+            "label": "金屋"
+          },
+          {
+            "lat": 36.678719,
+            "lng": 137.299109,
+            "dwellTime": 1,
+            "label": "立泉寺西口"
+          },
+          {
+            "lat": 36.677575,
+            "lng": 137.302086,
+            "dwellTime": 1,
+            "label": "立泉寺東口"
+          },
+          {
+            "lat": 36.673548,
+            "lng": 137.301641,
+            "dwellTime": 1,
+            "label": "大窪"
+          },
+          {
+            "lat": 36.666285,
+            "lng": 137.312102,
+            "dwellTime": 1,
+            "label": "旧うめざわ内科前"
+          },
+          {
+            "lat": 36.663664,
+            "lng": 137.312375,
+            "dwellTime": 1,
+            "label": "役場西口"
+          },
+          {
+            "lat": 36.65609,
+            "lng": 137.313126,
+            "dwellTime": 1,
+            "label": "教育センター前"
+          },
+          {
+            "lat": 36.665536,
+            "lng": 137.31899,
+            "dwellTime": 1,
+            "label": "五百石"
+          },
+          {
+            "lat": 36.665407,
+            "lng": 137.314623,
+            "dwellTime": 1,
+            "label": "五百石駅"
+          }
+        ]
+      }
+    },
+    {
+      "at": 900,
+      "action": {
+        "type": "spawn_vehicles",
+        "count": 1,
+        "vehicleTypes": {
+          "bus": 1
+        }
+      }
+    },
+    {
+      "at": 900,
+      "action": {
+        "type": "relocate_vehicle",
+        "vehicleId": "scenario-4",
+        "position": [36.6653266, 137.3146297]
+      }
+    },
+    {
+      "at": 900,
+      "action": {
+        "type": "dispatch",
+        "vehicleId": "scenario-4",
+        "waypoints": [
+          {
+            "lat": 36.6640004,
+            "lng": 137.3135494,
+            "dwellTime": 1,
+            "label": "立山町役場前"
+          },
+          {
+            "lat": 36.6640856,
+            "lng": 137.309811,
+            "dwellTime": 1,
+            "label": "雄山高校前"
+          },
+          {
+            "lat": 36.6641706,
+            "lng": 137.3058567,
+            "dwellTime": 1,
+            "label": "草野"
+          },
+          {
+            "lat": 36.6644749,
+            "lng": 137.3031028,
+            "dwellTime": 1,
+            "label": "同心口"
+          },
+          {
+            "lat": 36.6654549,
+            "lng": 137.2994685,
+            "dwellTime": 1,
+            "label": "大石原"
+          },
+          {
+            "lat": 36.6678594,
+            "lng": 137.2944648,
+            "dwellTime": 1,
+            "label": "蔵本口"
+          },
+          {
+            "lat": 36.6706294,
+            "lng": 137.2894877,
+            "dwellTime": 1,
+            "label": "日置"
+          },
+          {
+            "lat": 36.671808,
+            "lng": 137.2746236,
+            "dwellTime": 1,
+            "label": "大島口"
+          },
+          {
+            "lat": 36.6728585,
+            "lng": 137.2681026,
+            "dwellTime": 1,
+            "label": "古寺新町"
+          },
+          {
+            "lat": 36.6734546,
+            "lng": 137.2647747,
+            "dwellTime": 1,
+            "label": "第二機械センター前"
+          },
+          {
+            "lat": 36.6746967,
+            "lng": 137.2572264,
+            "dwellTime": 1,
+            "label": "新町村"
+          },
+          {
+            "lat": 36.6752793,
+            "lng": 137.2530752,
+            "dwellTime": 1,
+            "label": "松ヶ丘"
+          },
+          {
+            "lat": 36.6757504,
+            "lng": 137.2488213,
+            "dwellTime": 1,
+            "label": "中川原北口"
+          },
+          {
+            "lat": 36.6764123,
+            "lng": 137.2439396,
+            "dwellTime": 1,
+            "label": "中川原新町"
+          },
+          {
+            "lat": 36.6769742,
+            "lng": 137.2400822,
+            "dwellTime": 1,
+            "label": "高原西口"
+          },
+          {
+            "lat": 36.6775921,
+            "lng": 137.2358944,
+            "dwellTime": 1,
+            "label": "中市"
+          }
+        ]
+      }
+    },
+    {
+      "at": 1200,
+      "action": {
+        "type": "spawn_vehicles",
+        "count": 1,
+        "vehicleTypes": {
+          "bus": 1
+        }
+      }
+    },
+    {
+      "at": 1200,
+      "action": {
+        "type": "relocate_vehicle",
+        "vehicleId": "scenario-5",
+        "position": [36.6511379, 137.2450819]
+      }
+    },
+    {
+      "at": 1200,
+      "action": {
+        "type": "dispatch",
+        "vehicleId": "scenario-5",
+        "waypoints": [
+          {
+            "lat": 36.6543834,
+            "lng": 137.243597,
+            "dwellTime": 1,
+            "label": "本郷四区"
+          },
+          {
+            "lat": 36.6573206,
+            "lng": 137.2413564,
+            "dwellTime": 1,
+            "label": "西本郷（高専）"
+          },
+          {
+            "lat": 36.6572431,
+            "lng": 137.2367297,
+            "dwellTime": 1,
+            "label": "清住町口"
+          }
+        ]
+      }
+    },
+    {
+      "at": 2100,
+      "action": {
+        "type": "spawn_vehicles",
+        "count": 1,
+        "vehicleTypes": {
+          "bus": 1
+        }
+      }
+    },
+    {
+      "at": 2100,
+      "action": {
+        "type": "relocate_vehicle",
+        "vehicleId": "scenario-6",
+        "position": [36.6604088, 137.2944113]
+      }
+    },
+    {
+      "at": 2100,
+      "action": {
+        "type": "dispatch",
+        "vehicleId": "scenario-6",
+        "waypoints": [
+          {
+            "lat": 36.6651219,
+            "lng": 137.2946986,
+            "dwellTime": 1,
+            "label": "蔵本団地"
+          },
+          {
+            "lat": 36.6656601,
+            "lng": 137.2992492,
+            "dwellTime": 1,
+            "label": "大石原"
+          },
+          {
+            "lat": 36.6643521,
+            "lng": 137.3042185,
+            "dwellTime": 1,
+            "label": "同心口"
+          },
+          {
+            "lat": 36.6642373,
+            "lng": 137.3061565,
+            "dwellTime": 1,
+            "label": "草野"
+          },
+          {
+            "lat": 36.6641224,
+            "lng": 137.3107742,
+            "dwellTime": 1,
+            "label": "雄山高校前"
+          },
+          {
+            "lat": 36.6561081,
+            "lng": 137.3131446,
+            "dwellTime": 1,
+            "label": "雄山中学校前"
+          }
+        ]
+      }
+    },
+    {
+      "at": 3120,
+      "action": {
+        "type": "spawn_vehicles",
+        "count": 1,
+        "vehicleTypes": {
+          "bus": 1
+        }
+      }
+    },
+    {
+      "at": 3120,
+      "action": {
+        "type": "relocate_vehicle",
+        "vehicleId": "scenario-7",
+        "position": [36.6604088, 137.2944113]
+      }
+    },
+    {
+      "at": 3120,
+      "action": {
+        "type": "dispatch",
+        "vehicleId": "scenario-7",
+        "waypoints": [
+          {
+            "lat": 36.6651219,
+            "lng": 137.2946986,
+            "dwellTime": 1,
+            "label": "蔵本団地"
+          },
+          {
+            "lat": 36.6656601,
+            "lng": 137.2992492,
+            "dwellTime": 1,
+            "label": "大石原"
+          },
+          {
+            "lat": 36.6643521,
+            "lng": 137.3042185,
+            "dwellTime": 1,
+            "label": "同心口"
+          },
+          {
+            "lat": 36.6642373,
+            "lng": 137.3061565,
+            "dwellTime": 1,
+            "label": "草野"
+          },
+          {
+            "lat": 36.6641224,
+            "lng": 137.3107742,
+            "dwellTime": 1,
+            "label": "雄山高校前"
+          },
+          {
+            "lat": 36.6561081,
+            "lng": 137.3131446,
+            "dwellTime": 1,
+            "label": "雄山中学校前"
+          },
+          {
+            "lat": 36.6585532,
+            "lng": 137.3180998,
+            "dwellTime": 1,
+            "label": "上町（大森）"
+          },
+          {
+            "lat": 36.6624082,
+            "lng": 137.319696,
+            "dwellTime": 1,
+            "label": "米沢"
+          },
+          {
+            "lat": 36.6640283,
+            "lng": 137.3157881,
+            "dwellTime": 1,
+            "label": "五百石"
+          },
+          {
+            "lat": 36.6653266,
+            "lng": 137.3146297,
+            "dwellTime": 1,
+            "label": "五百石駅前"
+          }
+        ]
+      }
+    },
+    {
+      "at": 4200,
+      "action": {
+        "type": "spawn_vehicles",
+        "count": 1,
+        "vehicleTypes": {
+          "bus": 1
+        }
+      }
+    },
+    {
+      "at": 4200,
+      "action": {
+        "type": "relocate_vehicle",
+        "vehicleId": "scenario-8",
+        "position": [36.6589009, 137.2762925]
+      }
+    },
+    {
+      "at": 4200,
+      "action": {
+        "type": "dispatch",
+        "vehicleId": "scenario-8",
+        "waypoints": [
+          {
+            "lat": 36.6602694,
+            "lng": 137.2723675,
+            "dwellTime": 1,
+            "label": "流杉東"
+          },
+          {
+            "lat": 36.6618365,
+            "lng": 137.2672085,
+            "dwellTime": 1,
+            "label": "流杉"
+          },
+          {
+            "lat": 36.6638473,
+            "lng": 137.2636372,
+            "dwellTime": 1,
+            "label": "西の新"
+          },
+          {
+            "lat": 36.6663259,
+            "lng": 137.2583545,
+            "dwellTime": 1,
+            "label": "横内"
+          },
+          {
+            "lat": 36.6688071,
+            "lng": 137.2541994,
+            "dwellTime": 1,
+            "label": "山室荒屋"
+          },
+          {
+            "lat": 36.6710814,
+            "lng": 137.2513798,
+            "dwellTime": 1,
+            "label": "山室中部小学校前"
+          },
+          {
+            "lat": 36.6736319,
+            "lng": 137.2490922,
+            "dwellTime": 1,
+            "label": "中川原"
+          },
+          {
+            "lat": 36.6764123,
+            "lng": 137.2439396,
+            "dwellTime": 1,
+            "label": "中川原新町"
+          },
+          {
+            "lat": 36.6769742,
+            "lng": 137.2400822,
+            "dwellTime": 1,
+            "label": "高原西口"
+          },
+          {
+            "lat": 36.67829,
+            "lng": 137.2368429,
+            "dwellTime": 1,
+            "label": "中市"
+          },
+          {
+            "lat": 36.684103,
+            "lng": 137.2363389,
+            "dwellTime": 1,
+            "label": "不二越正門前"
+          },
+          {
+            "lat": 36.6878026,
+            "lng": 137.2357823,
+            "dwellTime": 1,
+            "label": "石金"
+          }
+        ]
+      }
+    },
+    {
+      "at": 4920,
+      "action": {
+        "type": "spawn_vehicles",
+        "count": 1,
+        "vehicleTypes": {
+          "bus": 1
+        }
+      }
+    },
+    {
+      "at": 4920,
+      "action": {
+        "type": "relocate_vehicle",
+        "vehicleId": "scenario-9",
+        "position": [36.6924405, 137.2369574]
+      }
+    },
+    {
+      "at": 4920,
+      "action": {
+        "type": "dispatch",
+        "vehicleId": "scenario-9",
+        "waypoints": [
+          {
+            "lat": 36.6878026,
+            "lng": 137.2357823,
+            "dwellTime": 1,
+            "label": "石金"
+          }
+        ]
+      }
+    },
+    {
+      "at": 6000,
+      "action": {
+        "type": "spawn_vehicles",
+        "count": 1,
+        "vehicleTypes": {
+          "bus": 1
+        }
+      }
+    },
+    {
+      "at": 6000,
+      "action": {
+        "type": "relocate_vehicle",
+        "vehicleId": "scenario-10",
+        "position": [36.6513424, 137.2754845]
+      }
+    },
+    {
+      "at": 6000,
+      "action": {
+        "type": "dispatch",
+        "vehicleId": "scenario-10",
+        "waypoints": [
+          {
+            "lat": 36.6501584,
+            "lng": 137.2724596,
+            "dwellTime": 1,
+            "label": "昭和新町"
+          },
+          {
+            "lat": 36.6492701,
+            "lng": 137.2703282,
+            "dwellTime": 1,
+            "label": "城ヶ丘"
+          },
+          {
+            "lat": 36.6459089,
+            "lng": 137.2625357,
+            "dwellTime": 1,
+            "label": "城村"
+          },
+          {
+            "lat": 36.6479257,
+            "lng": 137.2605919,
+            "dwellTime": 1,
+            "label": "城村口"
+          },
+          {
+            "lat": 36.6503129,
+            "lng": 137.2582974,
+            "dwellTime": 1,
+            "label": "八川"
+          },
+          {
+            "lat": 36.6526745,
+            "lng": 137.2543393,
+            "dwellTime": 1,
+            "label": "石屋"
+          },
+          {
+            "lat": 36.6544076,
+            "lng": 137.2511297,
+            "dwellTime": 1,
+            "label": "太田小学校前"
+          },
+          {
+            "lat": 36.658281,
+            "lng": 137.2469279,
+            "dwellTime": 1,
+            "label": "太田"
+          },
+          {
+            "lat": 36.6639138,
+            "lng": 137.2424108,
+            "dwellTime": 1,
+            "label": "太田北口"
+          },
+          {
+            "lat": 36.6683242,
+            "lng": 137.2390767,
+            "dwellTime": 1,
+            "label": "山室中学校前"
+          },
+          {
+            "lat": 36.6714392,
+            "lng": 137.2394824,
+            "dwellTime": 1,
+            "label": "山室"
+          },
+          {
+            "lat": 36.6740214,
+            "lng": 137.2408556,
+            "dwellTime": 1,
+            "label": "高原町"
+          },
+          {
+            "lat": 36.6769742,
+            "lng": 137.2400822,
+            "dwellTime": 1,
+            "label": "高原西口"
+          },
+          {
+            "lat": 36.67829,
+            "lng": 137.2368429,
+            "dwellTime": 1,
+            "label": "中市"
+          },
+          {
+            "lat": 36.684103,
+            "lng": 137.2363389,
+            "dwellTime": 1,
+            "label": "不二越正門前"
+          },
+          {
+            "lat": 36.6878026,
+            "lng": 137.2357823,
+            "dwellTime": 1,
+            "label": "石金"
+          }
+        ]
+      }
+    },
+    {
+      "at": 7140,
+      "action": {
+        "type": "spawn_vehicles",
+        "count": 1,
+        "vehicleTypes": {
+          "bus": 1
+        }
+      }
+    },
+    {
+      "at": 7140,
+      "action": {
+        "type": "relocate_vehicle",
+        "vehicleId": "scenario-11",
+        "position": [36.7303488, 137.2383603]
+      }
+    },
+    {
+      "at": 7140,
+      "action": {
+        "type": "dispatch",
+        "vehicleId": "scenario-11",
+        "waypoints": [
+          {
+            "lat": 36.7281355,
+            "lng": 137.2374977,
+            "dwellTime": 1,
+            "label": "豊田本町"
+          },
+          {
+            "lat": 36.7255678,
+            "lng": 137.2368955,
+            "dwellTime": 1,
+            "label": "豊田口"
+          }
+        ]
+      }
+    },
+    {
+      "at": 8160,
+      "action": {
+        "type": "spawn_vehicles",
+        "count": 1,
+        "vehicleTypes": {
+          "bus": 1
+        }
+      }
+    },
+    {
+      "at": 8160,
+      "action": {
+        "type": "relocate_vehicle",
+        "vehicleId": "scenario-12",
+        "position": [36.7291003, 137.2688861]
+      }
+    },
+    {
+      "at": 8160,
+      "action": {
+        "type": "dispatch",
+        "vehicleId": "scenario-12",
+        "waypoints": [
+          {
+            "lat": 36.724157,
+            "lng": 137.2656147,
+            "dwellTime": 1,
+            "label": "宮成口"
+          },
+          {
+            "lat": 36.7216644,
+            "lng": 137.2639925,
+            "dwellTime": 1,
+            "label": "針原新町"
+          },
+          {
+            "lat": 36.7186961,
+            "lng": 137.2620516,
+            "dwellTime": 1,
+            "label": "金泉寺"
+          },
+          {
+            "lat": 36.7158385,
+            "lng": 137.2601798,
+            "dwellTime": 1,
+            "label": "鶴ケ丘"
+          },
+          {
+            "lat": 36.7064643,
+            "lng": 137.2590975,
+            "dwellTime": 1,
+            "label": "機械工業センター"
+          },
+          {
+            "lat": 36.7022276,
+            "lng": 137.259178,
+            "dwellTime": 1,
+            "label": "向新庄口"
+          },
+          {
+            "lat": 36.6974367,
+            "lng": 137.2559447,
+            "dwellTime": 1,
+            "label": "中新庄富山銀行前"
+          },
+          {
+            "lat": 36.6963299,
+            "lng": 137.2509878,
+            "dwellTime": 1,
+            "label": "新庄新町"
+          },
+          {
+            "lat": 36.6961058,
+            "lng": 137.2456126,
+            "dwellTime": 1,
+            "label": "新荒川"
+          },
+          {
+            "lat": 36.6960136,
+            "lng": 137.2430482,
+            "dwellTime": 1,
+            "label": "新田中"
+          },
+          {
+            "lat": 36.6954516,
+            "lng": 137.2360321,
+            "dwellTime": 1,
+            "label": "双代町"
+          }
+        ]
+      }
+    },
+    {
+      "at": 10080,
+      "action": {
+        "type": "spawn_vehicles",
+        "count": 1,
+        "vehicleTypes": {
+          "bus": 1
+        }
+      }
+    },
+    {
+      "at": 10080,
+      "action": {
+        "type": "relocate_vehicle",
+        "vehicleId": "scenario-13",
+        "position": [36.68428, 137.2364334]
+      }
+    },
+    {
+      "at": 10080,
+      "action": {
+        "type": "dispatch",
+        "vehicleId": "scenario-13",
+        "waypoints": [
+          {
+            "lat": 36.6774368,
+            "lng": 137.2374731,
+            "dwellTime": 1,
+            "label": "中市"
+          },
+          {
+            "lat": 36.6771089,
+            "lng": 137.2395787,
+            "dwellTime": 1,
+            "label": "高原西口"
+          },
+          {
+            "lat": 36.6765088,
+            "lng": 137.2436129,
+            "dwellTime": 1,
+            "label": "中川原新町"
+          },
+          {
+            "lat": 36.6733017,
+            "lng": 137.2495186,
+            "dwellTime": 1,
+            "label": "中川原"
+          },
+          {
+            "lat": 36.6708893,
+            "lng": 137.2515956,
+            "dwellTime": 1,
+            "label": "山室中部小学校前"
+          },
+          {
+            "lat": 36.6688071,
+            "lng": 137.2541994,
+            "dwellTime": 1,
+            "label": "山室荒屋"
+          },
+          {
+            "lat": 36.6663259,
+            "lng": 137.2583545,
+            "dwellTime": 1,
+            "label": "横内"
+          },
+          {
+            "lat": 36.6638473,
+            "lng": 137.2636372,
+            "dwellTime": 1,
+            "label": "西の新"
+          },
+          {
+            "lat": 36.6618365,
+            "lng": 137.2672085,
+            "dwellTime": 1,
+            "label": "流杉"
+          },
+          {
+            "lat": 36.6602694,
+            "lng": 137.2723675,
+            "dwellTime": 1,
+            "label": "流杉東"
+          },
+          {
+            "lat": 36.6589009,
+            "lng": 137.2762925,
+            "dwellTime": 1,
+            "label": "流杉病院"
+          }
+        ]
+      }
+    },
+    {
+      "at": 10740,
+      "action": {
+        "type": "spawn_vehicles",
+        "count": 1,
+        "vehicleTypes": {
+          "bus": 1
+        }
+      }
+    },
+    {
+      "at": 10740,
+      "action": {
+        "type": "relocate_vehicle",
+        "vehicleId": "scenario-14",
+        "position": [36.7303488, 137.2383603]
+      }
+    },
+    {
+      "at": 10740,
+      "action": {
+        "type": "dispatch",
+        "vehicleId": "scenario-14",
+        "waypoints": [
+          {
+            "lat": 36.7281355,
+            "lng": 137.2374977,
+            "dwellTime": 1,
+            "label": "豊田本町"
+          },
+          {
+            "lat": 36.7255678,
+            "lng": 137.2368955,
+            "dwellTime": 1,
+            "label": "豊田口"
+          }
+        ]
+      }
+    },
+    {
+      "at": 11760,
+      "action": {
+        "type": "spawn_vehicles",
+        "count": 1,
+        "vehicleTypes": {
+          "bus": 1
+        }
+      }
+    },
+    {
+      "at": 11760,
+      "action": {
+        "type": "relocate_vehicle",
+        "vehicleId": "scenario-15",
+        "position": [36.7291003, 137.2688861]
+      }
+    },
+    {
+      "at": 11760,
+      "action": {
+        "type": "dispatch",
+        "vehicleId": "scenario-15",
+        "waypoints": [
+          {
+            "lat": 36.724157,
+            "lng": 137.2656147,
+            "dwellTime": 1,
+            "label": "宮成口"
+          },
+          {
+            "lat": 36.7216644,
+            "lng": 137.2639925,
+            "dwellTime": 1,
+            "label": "針原新町"
+          },
+          {
+            "lat": 36.7186961,
+            "lng": 137.2620516,
+            "dwellTime": 1,
+            "label": "金泉寺"
+          },
+          {
+            "lat": 36.7158385,
+            "lng": 137.2601798,
+            "dwellTime": 1,
+            "label": "鶴ケ丘"
+          },
+          {
+            "lat": 36.7064643,
+            "lng": 137.2590975,
+            "dwellTime": 1,
+            "label": "機械工業センター"
+          },
+          {
+            "lat": 36.7022276,
+            "lng": 137.259178,
+            "dwellTime": 1,
+            "label": "向新庄口"
+          },
+          {
+            "lat": 36.6974367,
+            "lng": 137.2559447,
+            "dwellTime": 1,
+            "label": "中新庄富山銀行前"
+          },
+          {
+            "lat": 36.6963299,
+            "lng": 137.2509878,
+            "dwellTime": 1,
+            "label": "新庄新町"
+          },
+          {
+            "lat": 36.6961058,
+            "lng": 137.2456126,
+            "dwellTime": 1,
+            "label": "新荒川"
+          },
+          {
+            "lat": 36.6960136,
+            "lng": 137.2430482,
+            "dwellTime": 1,
+            "label": "新田中"
+          },
+          {
+            "lat": 36.6954516,
+            "lng": 137.2360321,
+            "dwellTime": 1,
+            "label": "双代町"
+          }
+        ]
+      }
+    },
+    {
+      "at": 12960,
+      "action": {
+        "type": "spawn_vehicles",
+        "count": 1,
+        "vehicleTypes": {
+          "bus": 1
+        }
+      }
+    },
+    {
+      "at": 12960,
+      "action": {
+        "type": "relocate_vehicle",
+        "vehicleId": "scenario-16",
+        "position": [36.6572431, 137.2367297]
+      }
+    },
+    {
+      "at": 12960,
+      "action": {
+        "type": "dispatch",
+        "vehicleId": "scenario-16",
+        "waypoints": [
+          {
+            "lat": 36.6573206,
+            "lng": 137.2413564,
+            "dwellTime": 1,
+            "label": "西本郷（高専）"
+          },
+          {
+            "lat": 36.6543834,
+            "lng": 137.243597,
+            "dwellTime": 1,
+            "label": "本郷四区"
+          },
+          {
+            "lat": 36.6511379,
+            "lng": 137.2450819,
+            "dwellTime": 1,
+            "label": "国立高専前"
+          }
+        ]
+      }
+    },
+    {
+      "at": 13200,
+      "action": {
+        "type": "spawn_vehicles",
+        "count": 1,
+        "vehicleTypes": {
+          "bus": 1
+        }
+      }
+    },
+    {
+      "at": 13200,
+      "action": {
+        "type": "relocate_vehicle",
+        "vehicleId": "scenario-17",
+        "position": [36.711805, 137.347199]
+      }
+    },
+    {
+      "at": 13200,
+      "action": {
+        "type": "dispatch",
+        "vehicleId": "scenario-17",
+        "waypoints": [
+          {
+            "lat": 36.716188,
+            "lng": 137.346536,
+            "dwellTime": 1,
+            "label": "江上"
+          }
+        ]
+      }
+    },
+    {
+      "at": 14160,
+      "action": {
+        "type": "spawn_vehicles",
+        "count": 1,
+        "vehicleTypes": {
+          "bus": 1
+        }
+      }
+    },
+    {
+      "at": 14160,
+      "action": {
+        "type": "relocate_vehicle",
+        "vehicleId": "scenario-18",
+        "position": [36.6774368, 137.2374731]
+      }
+    },
+    {
+      "at": 14160,
+      "action": {
+        "type": "dispatch",
+        "vehicleId": "scenario-18",
+        "waypoints": [
+          {
+            "lat": 36.6771089,
+            "lng": 137.2395787,
+            "dwellTime": 1,
+            "label": "高原西口"
+          },
+          {
+            "lat": 36.6765088,
+            "lng": 137.2436129,
+            "dwellTime": 1,
+            "label": "中川原新町"
+          },
+          {
+            "lat": 36.6757089,
+            "lng": 137.2493286,
+            "dwellTime": 1,
+            "label": "中川原北口"
+          },
+          {
+            "lat": 36.6751715,
+            "lng": 137.2541488,
+            "dwellTime": 1,
+            "label": "松ヶ丘"
+          },
+          {
+            "lat": 36.6746899,
+            "lng": 137.2584181,
+            "dwellTime": 1,
+            "label": "新町村"
+          },
+          {
+            "lat": 36.6734126,
+            "lng": 137.2656284,
+            "dwellTime": 1,
+            "label": "第二機械センター前"
+          },
+          {
+            "lat": 36.6728545,
+            "lng": 137.2686249,
+            "dwellTime": 1,
+            "label": "古寺新町"
+          },
+          {
+            "lat": 36.6718966,
+            "lng": 137.2754541,
+            "dwellTime": 1,
+            "label": "大島口"
+          },
+          {
+            "lat": 36.670446,
+            "lng": 137.2898472,
+            "dwellTime": 1,
+            "label": "日置"
+          },
+          {
+            "lat": 36.6684416,
+            "lng": 137.2936468,
+            "dwellTime": 1,
+            "label": "蔵本口"
+          },
+          {
+            "lat": 36.6656601,
+            "lng": 137.2992492,
+            "dwellTime": 1,
+            "label": "大石原"
+          },
+          {
+            "lat": 36.6643521,
+            "lng": 137.3042185,
+            "dwellTime": 1,
+            "label": "同心口"
+          },
+          {
+            "lat": 36.6642373,
+            "lng": 137.3061565,
+            "dwellTime": 1,
+            "label": "草野"
+          },
+          {
+            "lat": 36.6641224,
+            "lng": 137.3107742,
+            "dwellTime": 1,
+            "label": "雄山高校前"
+          },
+          {
+            "lat": 36.6640789,
+            "lng": 137.3132014,
+            "dwellTime": 1,
+            "label": "立山町役場前"
+          },
+          {
+            "lat": 36.6653266,
+            "lng": 137.3146297,
+            "dwellTime": 1,
+            "label": "五百石駅前"
+          }
+        ]
+      }
+    },
+    {
+      "at": 14700,
+      "action": {
+        "type": "spawn_vehicles",
+        "count": 1,
+        "vehicleTypes": {
+          "bus": 1
+        }
+      }
+    },
+    {
+      "at": 14700,
+      "action": {
+        "type": "relocate_vehicle",
+        "vehicleId": "scenario-19",
+        "position": [36.6653266, 137.3146297]
+      }
+    },
+    {
+      "at": 14700,
+      "action": {
+        "type": "dispatch",
+        "vehicleId": "scenario-19",
+        "waypoints": [
+          {
+            "lat": 36.6640004,
+            "lng": 137.3135494,
+            "dwellTime": 1,
+            "label": "立山町役場前"
+          },
+          {
+            "lat": 36.6640856,
+            "lng": 137.309811,
+            "dwellTime": 1,
+            "label": "雄山高校前"
+          },
+          {
+            "lat": 36.6641706,
+            "lng": 137.3058567,
+            "dwellTime": 1,
+            "label": "草野"
+          },
+          {
+            "lat": 36.6644749,
+            "lng": 137.3031028,
+            "dwellTime": 1,
+            "label": "同心口"
+          },
+          {
+            "lat": 36.6654549,
+            "lng": 137.2994685,
+            "dwellTime": 1,
+            "label": "大石原"
+          },
+          {
+            "lat": 36.6678594,
+            "lng": 137.2944648,
+            "dwellTime": 1,
+            "label": "蔵本口"
+          },
+          {
+            "lat": 36.6706294,
+            "lng": 137.2894877,
+            "dwellTime": 1,
+            "label": "日置"
+          },
+          {
+            "lat": 36.671808,
+            "lng": 137.2746236,
+            "dwellTime": 1,
+            "label": "大島口"
+          },
+          {
+            "lat": 36.6728585,
+            "lng": 137.2681026,
+            "dwellTime": 1,
+            "label": "古寺新町"
+          },
+          {
+            "lat": 36.6734546,
+            "lng": 137.2647747,
+            "dwellTime": 1,
+            "label": "第二機械センター前"
+          },
+          {
+            "lat": 36.6746967,
+            "lng": 137.2572264,
+            "dwellTime": 1,
+            "label": "新町村"
+          },
+          {
+            "lat": 36.6752793,
+            "lng": 137.2530752,
+            "dwellTime": 1,
+            "label": "松ヶ丘"
+          },
+          {
+            "lat": 36.6757504,
+            "lng": 137.2488213,
+            "dwellTime": 1,
+            "label": "中川原北口"
+          },
+          {
+            "lat": 36.6764123,
+            "lng": 137.2439396,
+            "dwellTime": 1,
+            "label": "中川原新町"
+          },
+          {
+            "lat": 36.6769742,
+            "lng": 137.2400822,
+            "dwellTime": 1,
+            "label": "高原西口"
+          },
+          {
+            "lat": 36.6775921,
+            "lng": 137.2358944,
+            "dwellTime": 1,
+            "label": "中市"
+          }
+        ]
+      }
+    },
+    {
+      "at": 16440,
+      "action": {
+        "type": "spawn_vehicles",
+        "count": 1,
+        "vehicleTypes": {
+          "bus": 1
+        }
+      }
+    },
+    {
+      "at": 16440,
+      "action": {
+        "type": "relocate_vehicle",
+        "vehicleId": "scenario-20",
+        "position": [36.6871452, 137.2396897]
+      }
+    },
+    {
+      "at": 16440,
+      "action": {
+        "type": "dispatch",
+        "vehicleId": "scenario-20",
+        "waypoints": [
+          {
+            "lat": 36.6862904,
+            "lng": 137.2434824,
+            "dwellTime": 1,
+            "label": "東長江"
+          },
+          {
+            "lat": 36.6843899,
+            "lng": 137.2481869,
+            "dwellTime": 1,
+            "label": "秋吉"
+          },
+          {
+            "lat": 36.6833458,
+            "lng": 137.2506149,
+            "dwellTime": 1,
+            "label": "天正寺"
+          },
+          {
+            "lat": 36.6818313,
+            "lng": 137.2543728,
+            "dwellTime": 1,
+            "label": "町村西口"
+          },
+          {
+            "lat": 36.6804188,
+            "lng": 137.2570187,
+            "dwellTime": 1,
+            "label": "町村"
+          },
+          {
+            "lat": 36.6787721,
+            "lng": 137.2599254,
+            "dwellTime": 1,
+            "label": "町村二丁目"
+          },
+          {
+            "lat": 36.6775498,
+            "lng": 137.2649143,
+            "dwellTime": 1,
+            "label": "大島新町"
+          },
+          {
+            "lat": 36.6809544,
+            "lng": 137.264015,
+            "dwellTime": 1,
+            "label": "藤代町"
+          },
+          {
+            "lat": 36.6832462,
+            "lng": 137.2625099,
+            "dwellTime": 1,
+            "label": "開"
+          },
+          {
+            "lat": 36.6861725,
+            "lng": 137.2620468,
+            "dwellTime": 1,
+            "label": "新金代"
+          },
+          {
+            "lat": 36.6886427,
+            "lng": 137.2614722,
+            "dwellTime": 1,
+            "label": "金代"
+          },
+          {
+            "lat": 36.6891533,
+            "lng": 137.2646288,
+            "dwellTime": 1,
+            "label": "町新"
+          },
+          {
+            "lat": 36.6888999,
+            "lng": 137.2690271,
+            "dwellTime": 1,
+            "label": "藤の木北口"
+          },
+          {
+            "lat": 36.6868587,
+            "lng": 137.2710018,
+            "dwellTime": 1,
+            "label": "藤の木小学校前"
+          },
+          {
+            "lat": 36.6834884,
+            "lng": 137.2723013,
+            "dwellTime": 1,
+            "label": "藤の木団地前"
+          },
+          {
+            "lat": 36.6798382,
+            "lng": 137.2732821,
+            "dwellTime": 1,
+            "label": "藤の木新町"
+          },
+          {
+            "lat": 36.6753868,
+            "lng": 137.2736741,
+            "dwellTime": 1,
+            "label": "大島（藤の木）"
+          },
+          {
+            "lat": 36.676321,
+            "lng": 137.2695108,
+            "dwellTime": 1,
+            "label": "藤の木台"
+          },
+          {
+            "lat": 36.6769702,
+            "lng": 137.26596,
+            "dwellTime": 1,
+            "label": "大島新町"
+          },
+          {
+            "lat": 36.6786734,
+            "lng": 137.2598236,
+            "dwellTime": 1,
+            "label": "町村二丁目"
+          },
+          {
+            "lat": 36.680524,
+            "lng": 137.2565582,
+            "dwellTime": 1,
+            "label": "町村"
+          },
+          {
+            "lat": 36.6826152,
+            "lng": 137.2522125,
+            "dwellTime": 1,
+            "label": "町村西口"
+          },
+          {
+            "lat": 36.683808,
+            "lng": 137.249325,
+            "dwellTime": 1,
+            "label": "天正寺"
+          },
+          {
+            "lat": 36.6846884,
+            "lng": 137.2471689,
+            "dwellTime": 1,
+            "label": "秋吉"
+          },
+          {
+            "lat": 36.6861498,
+            "lng": 137.2434743,
+            "dwellTime": 1,
+            "label": "東長江"
+          },
+          {
+            "lat": 36.6869275,
+            "lng": 137.2401634,
+            "dwellTime": 1,
+            "label": "西長江"
+          },
+          {
+            "lat": 36.6878026,
+            "lng": 137.2357823,
+            "dwellTime": 1,
+            "label": "石金"
+          }
+        ]
+      }
+    },
+    {
+      "at": 17700,
+      "action": {
+        "type": "spawn_vehicles",
+        "count": 1,
+        "vehicleTypes": {
+          "bus": 1
+        }
+      }
+    },
+    {
+      "at": 17700,
+      "action": {
+        "type": "relocate_vehicle",
+        "vehicleId": "scenario-21",
+        "position": [36.6511379, 137.2450819]
+      }
+    },
+    {
+      "at": 17700,
+      "action": {
+        "type": "dispatch",
+        "vehicleId": "scenario-21",
+        "waypoints": [
+          {
+            "lat": 36.6543834,
+            "lng": 137.243597,
+            "dwellTime": 1,
+            "label": "本郷四区"
+          },
+          {
+            "lat": 36.6573206,
+            "lng": 137.2413564,
+            "dwellTime": 1,
+            "label": "西本郷（高専）"
+          },
+          {
+            "lat": 36.6572431,
+            "lng": 137.2367297,
+            "dwellTime": 1,
+            "label": "清住町口"
+          }
+        ]
+      }
+    },
+    {
+      "at": 18300,
+      "action": {
+        "type": "spawn_vehicles",
+        "count": 1,
+        "vehicleTypes": {
+          "bus": 1
+        }
+      }
+    },
+    {
+      "at": 18300,
+      "action": {
+        "type": "relocate_vehicle",
+        "vehicleId": "scenario-22",
+        "position": [36.6653266, 137.3146297]
+      }
+    },
+    {
+      "at": 18300,
+      "action": {
+        "type": "dispatch",
+        "vehicleId": "scenario-22",
+        "waypoints": [
+          {
+            "lat": 36.6640004,
+            "lng": 137.3135494,
+            "dwellTime": 1,
+            "label": "立山町役場前"
+          },
+          {
+            "lat": 36.6640856,
+            "lng": 137.309811,
+            "dwellTime": 1,
+            "label": "雄山高校前"
+          },
+          {
+            "lat": 36.6641706,
+            "lng": 137.3058567,
+            "dwellTime": 1,
+            "label": "草野"
+          },
+          {
+            "lat": 36.6644749,
+            "lng": 137.3031028,
+            "dwellTime": 1,
+            "label": "同心口"
+          },
+          {
+            "lat": 36.6654549,
+            "lng": 137.2994685,
+            "dwellTime": 1,
+            "label": "大石原"
+          },
+          {
+            "lat": 36.6678594,
+            "lng": 137.2944648,
+            "dwellTime": 1,
+            "label": "蔵本口"
+          },
+          {
+            "lat": 36.6706294,
+            "lng": 137.2894877,
+            "dwellTime": 1,
+            "label": "日置"
+          },
+          {
+            "lat": 36.671808,
+            "lng": 137.2746236,
+            "dwellTime": 1,
+            "label": "大島口"
+          },
+          {
+            "lat": 36.6728585,
+            "lng": 137.2681026,
+            "dwellTime": 1,
+            "label": "古寺新町"
+          },
+          {
+            "lat": 36.6734546,
+            "lng": 137.2647747,
+            "dwellTime": 1,
+            "label": "第二機械センター前"
+          },
+          {
+            "lat": 36.6746967,
+            "lng": 137.2572264,
+            "dwellTime": 1,
+            "label": "新町村"
+          },
+          {
+            "lat": 36.6752793,
+            "lng": 137.2530752,
+            "dwellTime": 1,
+            "label": "松ヶ丘"
+          },
+          {
+            "lat": 36.6757504,
+            "lng": 137.2488213,
+            "dwellTime": 1,
+            "label": "中川原北口"
+          },
+          {
+            "lat": 36.6764123,
+            "lng": 137.2439396,
+            "dwellTime": 1,
+            "label": "中川原新町"
+          },
+          {
+            "lat": 36.6769742,
+            "lng": 137.2400822,
+            "dwellTime": 1,
+            "label": "高原西口"
+          },
+          {
+            "lat": 36.6775921,
+            "lng": 137.2358944,
+            "dwellTime": 1,
+            "label": "中市"
+          }
+        ]
+      }
+    },
+    {
+      "at": 19500,
+      "action": {
+        "type": "spawn_vehicles",
+        "count": 1,
+        "vehicleTypes": {
+          "bus": 1
+        }
+      }
+    },
+    {
+      "at": 19500,
+      "action": {
+        "type": "relocate_vehicle",
+        "vehicleId": "scenario-23",
+        "position": [36.6589009, 137.2762925]
+      }
+    },
+    {
+      "at": 19500,
+      "action": {
+        "type": "dispatch",
+        "vehicleId": "scenario-23",
+        "waypoints": [
+          {
+            "lat": 36.6602694,
+            "lng": 137.2723675,
+            "dwellTime": 1,
+            "label": "流杉東"
+          },
+          {
+            "lat": 36.6618365,
+            "lng": 137.2672085,
+            "dwellTime": 1,
+            "label": "流杉"
+          },
+          {
+            "lat": 36.6638473,
+            "lng": 137.2636372,
+            "dwellTime": 1,
+            "label": "西の新"
+          },
+          {
+            "lat": 36.6663259,
+            "lng": 137.2583545,
+            "dwellTime": 1,
+            "label": "横内"
+          },
+          {
+            "lat": 36.6688071,
+            "lng": 137.2541994,
+            "dwellTime": 1,
+            "label": "山室荒屋"
+          },
+          {
+            "lat": 36.6710814,
+            "lng": 137.2513798,
+            "dwellTime": 1,
+            "label": "山室中部小学校前"
+          },
+          {
+            "lat": 36.6736319,
+            "lng": 137.2490922,
+            "dwellTime": 1,
+            "label": "中川原"
+          },
+          {
+            "lat": 36.6764123,
+            "lng": 137.2439396,
+            "dwellTime": 1,
+            "label": "中川原新町"
+          },
+          {
+            "lat": 36.6769742,
+            "lng": 137.2400822,
+            "dwellTime": 1,
+            "label": "高原西口"
+          },
+          {
+            "lat": 36.67829,
+            "lng": 137.2368429,
+            "dwellTime": 1,
+            "label": "中市"
+          },
+          {
+            "lat": 36.684103,
+            "lng": 137.2363389,
+            "dwellTime": 1,
+            "label": "不二越正門前"
+          },
+          {
+            "lat": 36.6878026,
+            "lng": 137.2357823,
+            "dwellTime": 1,
+            "label": "石金"
+          }
+        ]
+      }
+    },
+    {
+      "at": 21240,
+      "action": {
+        "type": "spawn_vehicles",
+        "count": 1,
+        "vehicleTypes": {
+          "bus": 1
+        }
+      }
+    },
+    {
+      "at": 21240,
+      "action": {
+        "type": "relocate_vehicle",
+        "vehicleId": "scenario-24",
+        "position": [36.6438575, 137.2655153]
+      }
+    },
+    {
+      "at": 21240,
+      "action": {
+        "type": "dispatch",
+        "vehicleId": "scenario-24",
+        "waypoints": [
+          {
+            "lat": 36.6454067,
+            "lng": 137.2631836,
+            "dwellTime": 1,
+            "label": "城村"
+          },
+          {
+            "lat": 36.6492701,
+            "lng": 137.2703282,
+            "dwellTime": 1,
+            "label": "城ヶ丘"
+          },
+          {
+            "lat": 36.6501584,
+            "lng": 137.2724596,
+            "dwellTime": 1,
+            "label": "昭和新町"
+          },
+          {
+            "lat": 36.6513424,
+            "lng": 137.2754845,
+            "dwellTime": 1,
+            "label": "大場"
+          },
+          {
+            "lat": 36.6501584,
+            "lng": 137.2724596,
+            "dwellTime": 1,
+            "label": "昭和新町"
+          },
+          {
+            "lat": 36.6492701,
+            "lng": 137.2703282,
+            "dwellTime": 1,
+            "label": "城ヶ丘"
+          },
+          {
+            "lat": 36.6459089,
+            "lng": 137.2625357,
+            "dwellTime": 1,
+            "label": "城村"
+          },
+          {
+            "lat": 36.6479257,
+            "lng": 137.2605919,
+            "dwellTime": 1,
+            "label": "城村口"
+          },
+          {
+            "lat": 36.6503129,
+            "lng": 137.2582974,
+            "dwellTime": 1,
+            "label": "八川"
+          },
+          {
+            "lat": 36.6526745,
+            "lng": 137.2543393,
+            "dwellTime": 1,
+            "label": "石屋"
+          },
+          {
+            "lat": 36.6544076,
+            "lng": 137.2511297,
+            "dwellTime": 1,
+            "label": "太田小学校前"
+          },
+          {
+            "lat": 36.658281,
+            "lng": 137.2469279,
+            "dwellTime": 1,
+            "label": "太田"
+          },
+          {
+            "lat": 36.6639138,
+            "lng": 137.2424108,
+            "dwellTime": 1,
+            "label": "太田北口"
+          },
+          {
+            "lat": 36.6683242,
+            "lng": 137.2390767,
+            "dwellTime": 1,
+            "label": "山室中学校前"
+          },
+          {
+            "lat": 36.6714392,
+            "lng": 137.2394824,
+            "dwellTime": 1,
+            "label": "山室"
+          },
+          {
+            "lat": 36.6740214,
+            "lng": 137.2408556,
+            "dwellTime": 1,
+            "label": "高原町"
+          },
+          {
+            "lat": 36.6769742,
+            "lng": 137.2400822,
+            "dwellTime": 1,
+            "label": "高原西口"
+          },
+          {
+            "lat": 36.67829,
+            "lng": 137.2368429,
+            "dwellTime": 1,
+            "label": "中市"
+          },
+          {
+            "lat": 36.684103,
+            "lng": 137.2363389,
+            "dwellTime": 1,
+            "label": "不二越正門前"
+          },
+          {
+            "lat": 36.6878026,
+            "lng": 137.2357823,
+            "dwellTime": 1,
+            "label": "石金"
+          }
+        ]
+      }
+    },
+    {
+      "at": 21840,
+      "action": {
+        "type": "spawn_vehicles",
+        "count": 1,
+        "vehicleTypes": {
+          "bus": 1
+        }
+      }
+    },
+    {
+      "at": 21840,
+      "action": {
+        "type": "relocate_vehicle",
+        "vehicleId": "scenario-25",
+        "position": [36.6871452, 137.2396897]
+      }
+    },
+    {
+      "at": 21840,
+      "action": {
+        "type": "dispatch",
+        "vehicleId": "scenario-25",
+        "waypoints": [
+          {
+            "lat": 36.6862904,
+            "lng": 137.2434824,
+            "dwellTime": 1,
+            "label": "東長江"
+          },
+          {
+            "lat": 36.6843899,
+            "lng": 137.2481869,
+            "dwellTime": 1,
+            "label": "秋吉"
+          },
+          {
+            "lat": 36.6833458,
+            "lng": 137.2506149,
+            "dwellTime": 1,
+            "label": "天正寺"
+          },
+          {
+            "lat": 36.6818313,
+            "lng": 137.2543728,
+            "dwellTime": 1,
+            "label": "町村西口"
+          },
+          {
+            "lat": 36.6804188,
+            "lng": 137.2570187,
+            "dwellTime": 1,
+            "label": "町村"
+          },
+          {
+            "lat": 36.6787721,
+            "lng": 137.2599254,
+            "dwellTime": 1,
+            "label": "町村二丁目"
+          },
+          {
+            "lat": 36.6775498,
+            "lng": 137.2649143,
+            "dwellTime": 1,
+            "label": "大島新町"
+          },
+          {
+            "lat": 36.6809544,
+            "lng": 137.264015,
+            "dwellTime": 1,
+            "label": "藤代町"
+          },
+          {
+            "lat": 36.6832462,
+            "lng": 137.2625099,
+            "dwellTime": 1,
+            "label": "開"
+          },
+          {
+            "lat": 36.6861725,
+            "lng": 137.2620468,
+            "dwellTime": 1,
+            "label": "新金代"
+          },
+          {
+            "lat": 36.6886427,
+            "lng": 137.2614722,
+            "dwellTime": 1,
+            "label": "金代"
+          },
+          {
+            "lat": 36.6891533,
+            "lng": 137.2646288,
+            "dwellTime": 1,
+            "label": "町新"
+          },
+          {
+            "lat": 36.6888999,
+            "lng": 137.2690271,
+            "dwellTime": 1,
+            "label": "藤の木北口"
+          },
+          {
+            "lat": 36.6868587,
+            "lng": 137.2710018,
+            "dwellTime": 1,
+            "label": "藤の木小学校前"
+          },
+          {
+            "lat": 36.6834884,
+            "lng": 137.2723013,
+            "dwellTime": 1,
+            "label": "藤の木団地前"
+          },
+          {
+            "lat": 36.6798382,
+            "lng": 137.2732821,
+            "dwellTime": 1,
+            "label": "藤の木新町"
+          },
+          {
+            "lat": 36.6753868,
+            "lng": 137.2736741,
+            "dwellTime": 1,
+            "label": "大島（藤の木）"
+          },
+          {
+            "lat": 36.676321,
+            "lng": 137.2695108,
+            "dwellTime": 1,
+            "label": "藤の木台"
+          },
+          {
+            "lat": 36.6769702,
+            "lng": 137.26596,
+            "dwellTime": 1,
+            "label": "大島新町"
+          },
+          {
+            "lat": 36.6786734,
+            "lng": 137.2598236,
+            "dwellTime": 1,
+            "label": "町村二丁目"
+          },
+          {
+            "lat": 36.680524,
+            "lng": 137.2565582,
+            "dwellTime": 1,
+            "label": "町村"
+          },
+          {
+            "lat": 36.6826152,
+            "lng": 137.2522125,
+            "dwellTime": 1,
+            "label": "町村西口"
+          },
+          {
+            "lat": 36.683808,
+            "lng": 137.249325,
+            "dwellTime": 1,
+            "label": "天正寺"
+          },
+          {
+            "lat": 36.6846884,
+            "lng": 137.2471689,
+            "dwellTime": 1,
+            "label": "秋吉"
+          },
+          {
+            "lat": 36.6861498,
+            "lng": 137.2434743,
+            "dwellTime": 1,
+            "label": "東長江"
+          },
+          {
+            "lat": 36.6869275,
+            "lng": 137.2401634,
+            "dwellTime": 1,
+            "label": "西長江"
+          },
+          {
+            "lat": 36.6878026,
+            "lng": 137.2357823,
+            "dwellTime": 1,
+            "label": "石金"
+          }
+        ]
+      }
+    },
+    {
+      "at": 22920,
+      "action": {
+        "type": "spawn_vehicles",
+        "count": 1,
+        "vehicleTypes": {
+          "bus": 1
+        }
+      }
+    },
+    {
+      "at": 22920,
+      "action": {
+        "type": "relocate_vehicle",
+        "vehicleId": "scenario-26",
+        "position": [36.6924405, 137.2369574]
+      }
+    },
+    {
+      "at": 22920,
+      "action": {
+        "type": "dispatch",
+        "vehicleId": "scenario-26",
+        "waypoints": [
+          {
+            "lat": 36.6878026,
+            "lng": 137.2357823,
+            "dwellTime": 1,
+            "label": "石金"
+          }
+        ]
+      }
+    },
+    {
+      "at": 24720,
+      "action": {
+        "type": "spawn_vehicles",
+        "count": 1,
+        "vehicleTypes": {
+          "bus": 1
+        }
+      }
+    },
+    {
+      "at": 24720,
+      "action": {
+        "type": "relocate_vehicle",
+        "vehicleId": "scenario-27",
+        "position": [36.6924405, 137.2369574]
+      }
+    },
+    {
+      "at": 24720,
+      "action": {
+        "type": "dispatch",
+        "vehicleId": "scenario-27",
+        "waypoints": [
+          {
+            "lat": 36.6878026,
+            "lng": 137.2357823,
+            "dwellTime": 1,
+            "label": "石金"
+          }
+        ]
+      }
+    },
+    {
+      "at": 25260,
+      "action": {
+        "type": "spawn_vehicles",
+        "count": 1,
+        "vehicleTypes": {
+          "bus": 1
+        }
+      }
+    },
+    {
+      "at": 25260,
+      "action": {
+        "type": "relocate_vehicle",
+        "vehicleId": "scenario-28",
+        "position": [36.7255089, 137.2367504]
+      }
+    },
+    {
+      "at": 25260,
+      "action": {
+        "type": "dispatch",
+        "vehicleId": "scenario-28",
+        "waypoints": [
+          {
+            "lat": 36.7281182,
+            "lng": 137.2373806,
+            "dwellTime": 1,
+            "label": "豊田本町"
+          },
+          {
+            "lat": 36.7304004,
+            "lng": 137.2383485,
+            "dwellTime": 1,
+            "label": "豊若町"
+          }
+        ]
+      }
+    },
+    {
+      "at": 26220,
+      "action": {
+        "type": "spawn_vehicles",
+        "count": 1,
+        "vehicleTypes": {
+          "bus": 1
+        }
+      }
+    },
+    {
+      "at": 26220,
+      "action": {
+        "type": "relocate_vehicle",
+        "vehicleId": "scenario-29",
+        "position": [36.657291, 137.23693]
+      }
+    },
+    {
+      "at": 26220,
+      "action": {
+        "type": "dispatch",
+        "vehicleId": "scenario-29",
+        "waypoints": [
+          {
+            "lat": 36.659507,
+            "lng": 137.238026,
+            "dwellTime": 1,
+            "label": "本郷町三区"
+          },
+          {
+            "lat": 36.661401,
+            "lng": 137.237199,
+            "dwellTime": 1,
+            "label": "大阪屋ショップ　本郷南店前"
+          },
+          {
+            "lat": 36.66326,
+            "lng": 137.235274,
+            "dwellTime": 1,
+            "label": "本郷町五区"
+          }
+        ]
+      }
+    },
+    {
+      "at": 26340,
+      "action": {
+        "type": "spawn_vehicles",
+        "count": 1,
+        "vehicleTypes": {
+          "bus": 1
+        }
+      }
+    },
+    {
+      "at": 26340,
+      "action": {
+        "type": "relocate_vehicle",
+        "vehicleId": "scenario-30",
+        "position": [36.68428, 137.2364334]
+      }
+    },
+    {
+      "at": 26340,
+      "action": {
+        "type": "dispatch",
+        "vehicleId": "scenario-30",
+        "waypoints": [
+          {
+            "lat": 36.6774368,
+            "lng": 137.2374731,
+            "dwellTime": 1,
+            "label": "中市"
+          },
+          {
+            "lat": 36.6771089,
+            "lng": 137.2395787,
+            "dwellTime": 1,
+            "label": "高原西口"
+          },
+          {
+            "lat": 36.6749615,
+            "lng": 137.2409615,
+            "dwellTime": 1,
+            "label": "高原町"
+          },
+          {
+            "lat": 36.6711919,
+            "lng": 137.2394822,
+            "dwellTime": 1,
+            "label": "山室"
+          },
+          {
+            "lat": 36.6687945,
+            "lng": 137.2391865,
+            "dwellTime": 1,
+            "label": "山室中学校前"
+          },
+          {
+            "lat": 36.6639138,
+            "lng": 137.2424108,
+            "dwellTime": 1,
+            "label": "太田北口"
+          },
+          {
+            "lat": 36.658281,
+            "lng": 137.2469279,
+            "dwellTime": 1,
+            "label": "太田"
+          },
+          {
+            "lat": 36.6543896,
+            "lng": 137.2512805,
+            "dwellTime": 1,
+            "label": "太田小学校前"
+          },
+          {
+            "lat": 36.6526745,
+            "lng": 137.2543393,
+            "dwellTime": 1,
+            "label": "石屋"
+          },
+          {
+            "lat": 36.6503129,
+            "lng": 137.2582974,
+            "dwellTime": 1,
+            "label": "八川"
+          },
+          {
+            "lat": 36.6479257,
+            "lng": 137.2605919,
+            "dwellTime": 1,
+            "label": "城村口"
+          },
+          {
+            "lat": 36.645891,
+            "lng": 137.2626641,
+            "dwellTime": 1,
+            "label": "城村"
+          },
+          {
+            "lat": 36.6492701,
+            "lng": 137.2703282,
+            "dwellTime": 1,
+            "label": "城ヶ丘"
+          },
+          {
+            "lat": 36.6501584,
+            "lng": 137.2724596,
+            "dwellTime": 1,
+            "label": "昭和新町"
+          },
+          {
+            "lat": 36.6513424,
+            "lng": 137.2754845,
+            "dwellTime": 1,
+            "label": "大場"
+          },
+          {
+            "lat": 36.6501584,
+            "lng": 137.2724596,
+            "dwellTime": 1,
+            "label": "昭和新町"
+          },
+          {
+            "lat": 36.6492701,
+            "lng": 137.2703282,
+            "dwellTime": 1,
+            "label": "城ヶ丘"
+          },
+          {
+            "lat": 36.6454645,
+            "lng": 137.263256,
+            "dwellTime": 1,
+            "label": "城村"
+          },
+          {
+            "lat": 36.6438575,
+            "lng": 137.2655153,
+            "dwellTime": 1,
+            "label": "中村口"
+          }
+        ]
+      }
+    },
+    {
+      "at": 28080,
+      "action": {
+        "type": "spawn_vehicles",
+        "count": 1,
+        "vehicleTypes": {
+          "bus": 1
+        }
+      }
+    },
+    {
+      "at": 28080,
+      "action": {
+        "type": "relocate_vehicle",
+        "vehicleId": "scenario-31",
+        "position": [36.68428, 137.2364334]
+      }
+    },
+    {
+      "at": 28080,
+      "action": {
+        "type": "dispatch",
+        "vehicleId": "scenario-31",
+        "waypoints": [
+          {
+            "lat": 36.6774368,
+            "lng": 137.2374731,
+            "dwellTime": 1,
+            "label": "中市"
+          },
+          {
+            "lat": 36.6771089,
+            "lng": 137.2395787,
+            "dwellTime": 1,
+            "label": "高原西口"
+          },
+          {
+            "lat": 36.6765088,
+            "lng": 137.2436129,
+            "dwellTime": 1,
+            "label": "中川原新町"
+          },
+          {
+            "lat": 36.6733017,
+            "lng": 137.2495186,
+            "dwellTime": 1,
+            "label": "中川原"
+          },
+          {
+            "lat": 36.6708893,
+            "lng": 137.2515956,
+            "dwellTime": 1,
+            "label": "山室中部小学校前"
+          },
+          {
+            "lat": 36.6688071,
+            "lng": 137.2541994,
+            "dwellTime": 1,
+            "label": "山室荒屋"
+          },
+          {
+            "lat": 36.6663259,
+            "lng": 137.2583545,
+            "dwellTime": 1,
+            "label": "横内"
+          },
+          {
+            "lat": 36.6638473,
+            "lng": 137.2636372,
+            "dwellTime": 1,
+            "label": "西の新"
+          },
+          {
+            "lat": 36.6618365,
+            "lng": 137.2672085,
+            "dwellTime": 1,
+            "label": "流杉"
+          },
+          {
+            "lat": 36.6602694,
+            "lng": 137.2723675,
+            "dwellTime": 1,
+            "label": "流杉東"
+          },
+          {
+            "lat": 36.6589009,
+            "lng": 137.2762925,
+            "dwellTime": 1,
+            "label": "流杉病院"
+          }
+        ]
+      }
+    },
+    {
+      "at": 28500,
+      "action": {
+        "type": "spawn_vehicles",
+        "count": 1,
+        "vehicleTypes": {
+          "bus": 1
+        }
+      }
+    },
+    {
+      "at": 28500,
+      "action": {
+        "type": "relocate_vehicle",
+        "vehicleId": "scenario-32",
+        "position": [36.711805, 137.347199]
+      }
+    },
+    {
+      "at": 28500,
+      "action": {
+        "type": "dispatch",
+        "vehicleId": "scenario-32",
+        "waypoints": [
+          {
+            "lat": 36.716188,
+            "lng": 137.346536,
+            "dwellTime": 1,
+            "label": "江上"
+          }
+        ]
+      }
+    },
+    {
+      "at": 28740,
+      "action": {
+        "type": "spawn_vehicles",
+        "count": 1,
+        "vehicleTypes": {
+          "bus": 1
+        }
+      }
+    },
+    {
+      "at": 28740,
+      "action": {
+        "type": "relocate_vehicle",
+        "vehicleId": "scenario-33",
+        "position": [36.7303488, 137.2383603]
+      }
+    },
+    {
+      "at": 28740,
+      "action": {
+        "type": "dispatch",
+        "vehicleId": "scenario-33",
+        "waypoints": [
+          {
+            "lat": 36.7281355,
+            "lng": 137.2374977,
+            "dwellTime": 1,
+            "label": "豊田本町"
+          },
+          {
+            "lat": 36.7255678,
+            "lng": 137.2368955,
+            "dwellTime": 1,
+            "label": "豊田口"
+          }
+        ]
+      }
+    },
+    {
+      "at": 29580,
+      "action": {
+        "type": "spawn_vehicles",
+        "count": 1,
+        "vehicleTypes": {
+          "bus": 1
+        }
+      }
+    },
+    {
+      "at": 29580,
+      "action": {
+        "type": "relocate_vehicle",
+        "vehicleId": "scenario-34",
+        "position": [36.6871452, 137.2396897]
+      }
+    },
+    {
+      "at": 29580,
+      "action": {
+        "type": "dispatch",
+        "vehicleId": "scenario-34",
+        "waypoints": [
+          {
+            "lat": 36.6862904,
+            "lng": 137.2434824,
+            "dwellTime": 1,
+            "label": "東長江"
+          },
+          {
+            "lat": 36.6843899,
+            "lng": 137.2481869,
+            "dwellTime": 1,
+            "label": "秋吉"
+          },
+          {
+            "lat": 36.6833458,
+            "lng": 137.2506149,
+            "dwellTime": 1,
+            "label": "天正寺"
+          },
+          {
+            "lat": 36.6818313,
+            "lng": 137.2543728,
+            "dwellTime": 1,
+            "label": "町村西口"
+          },
+          {
+            "lat": 36.6804188,
+            "lng": 137.2570187,
+            "dwellTime": 1,
+            "label": "町村"
+          },
+          {
+            "lat": 36.6787721,
+            "lng": 137.2599254,
+            "dwellTime": 1,
+            "label": "町村二丁目"
+          },
+          {
+            "lat": 36.6768024,
+            "lng": 137.2672002,
+            "dwellTime": 1,
+            "label": "大島新町"
+          },
+          {
+            "lat": 36.6758409,
+            "lng": 137.2716433,
+            "dwellTime": 1,
+            "label": "藤の木台"
+          },
+          {
+            "lat": 36.6754134,
+            "lng": 137.2735462,
+            "dwellTime": 1,
+            "label": "大島（藤の木）"
+          },
+          {
+            "lat": 36.6718966,
+            "lng": 137.2754541,
+            "dwellTime": 1,
+            "label": "大島口"
+          },
+          {
+            "lat": 36.670446,
+            "lng": 137.2898472,
+            "dwellTime": 1,
+            "label": "日置"
+          },
+          {
+            "lat": 36.6684416,
+            "lng": 137.2936468,
+            "dwellTime": 1,
+            "label": "蔵本口"
+          },
+          {
+            "lat": 36.6656601,
+            "lng": 137.2992492,
+            "dwellTime": 1,
+            "label": "大石原"
+          },
+          {
+            "lat": 36.6643521,
+            "lng": 137.3042185,
+            "dwellTime": 1,
+            "label": "同心口"
+          },
+          {
+            "lat": 36.6642373,
+            "lng": 137.3061565,
+            "dwellTime": 1,
+            "label": "草野"
+          },
+          {
+            "lat": 36.6641224,
+            "lng": 137.3107742,
+            "dwellTime": 1,
+            "label": "雄山高校前"
+          },
+          {
+            "lat": 36.6640789,
+            "lng": 137.3132014,
+            "dwellTime": 1,
+            "label": "立山町役場前"
+          },
+          {
+            "lat": 36.6653266,
+            "lng": 137.3146297,
+            "dwellTime": 1,
+            "label": "五百石駅前"
+          }
+        ]
+      }
+    },
+    {
+      "at": 30840,
+      "action": {
+        "type": "spawn_vehicles",
+        "count": 1,
+        "vehicleTypes": {
+          "bus": 1
+        }
+      }
+    },
+    {
+      "at": 30840,
+      "action": {
+        "type": "relocate_vehicle",
+        "vehicleId": "scenario-35",
+        "position": [36.6871452, 137.2396897]
+      }
+    },
+    {
+      "at": 30840,
+      "action": {
+        "type": "dispatch",
+        "vehicleId": "scenario-35",
+        "waypoints": [
+          {
+            "lat": 36.6862904,
+            "lng": 137.2434824,
+            "dwellTime": 1,
+            "label": "東長江"
+          },
+          {
+            "lat": 36.6843899,
+            "lng": 137.2481869,
+            "dwellTime": 1,
+            "label": "秋吉"
+          },
+          {
+            "lat": 36.6833458,
+            "lng": 137.2506149,
+            "dwellTime": 1,
+            "label": "天正寺"
+          },
+          {
+            "lat": 36.6818313,
+            "lng": 137.2543728,
+            "dwellTime": 1,
+            "label": "町村西口"
+          },
+          {
+            "lat": 36.6804188,
+            "lng": 137.2570187,
+            "dwellTime": 1,
+            "label": "町村"
+          },
+          {
+            "lat": 36.6787721,
+            "lng": 137.2599254,
+            "dwellTime": 1,
+            "label": "町村二丁目"
+          },
+          {
+            "lat": 36.6775498,
+            "lng": 137.2649143,
+            "dwellTime": 1,
+            "label": "大島新町"
+          },
+          {
+            "lat": 36.6809544,
+            "lng": 137.264015,
+            "dwellTime": 1,
+            "label": "藤代町"
+          },
+          {
+            "lat": 36.6832462,
+            "lng": 137.2625099,
+            "dwellTime": 1,
+            "label": "開"
+          },
+          {
+            "lat": 36.6861725,
+            "lng": 137.2620468,
+            "dwellTime": 1,
+            "label": "新金代"
+          },
+          {
+            "lat": 36.6886427,
+            "lng": 137.2614722,
+            "dwellTime": 1,
+            "label": "金代"
+          },
+          {
+            "lat": 36.6891533,
+            "lng": 137.2646288,
+            "dwellTime": 1,
+            "label": "町新"
+          },
+          {
+            "lat": 36.6888999,
+            "lng": 137.2690271,
+            "dwellTime": 1,
+            "label": "藤の木北口"
+          },
+          {
+            "lat": 36.6868587,
+            "lng": 137.2710018,
+            "dwellTime": 1,
+            "label": "藤の木小学校前"
+          },
+          {
+            "lat": 36.6834884,
+            "lng": 137.2723013,
+            "dwellTime": 1,
+            "label": "藤の木団地前"
+          },
+          {
+            "lat": 36.6798382,
+            "lng": 137.2732821,
+            "dwellTime": 1,
+            "label": "藤の木新町"
+          },
+          {
+            "lat": 36.6753868,
+            "lng": 137.2736741,
+            "dwellTime": 1,
+            "label": "大島（藤の木）"
+          },
+          {
+            "lat": 36.676321,
+            "lng": 137.2695108,
+            "dwellTime": 1,
+            "label": "藤の木台"
+          },
+          {
+            "lat": 36.6769702,
+            "lng": 137.26596,
+            "dwellTime": 1,
+            "label": "大島新町"
+          },
+          {
+            "lat": 36.6786734,
+            "lng": 137.2598236,
+            "dwellTime": 1,
+            "label": "町村二丁目"
+          },
+          {
+            "lat": 36.680524,
+            "lng": 137.2565582,
+            "dwellTime": 1,
+            "label": "町村"
+          },
+          {
+            "lat": 36.6826152,
+            "lng": 137.2522125,
+            "dwellTime": 1,
+            "label": "町村西口"
+          },
+          {
+            "lat": 36.683808,
+            "lng": 137.249325,
+            "dwellTime": 1,
+            "label": "天正寺"
+          },
+          {
+            "lat": 36.6846884,
+            "lng": 137.2471689,
+            "dwellTime": 1,
+            "label": "秋吉"
+          },
+          {
+            "lat": 36.6861498,
+            "lng": 137.2434743,
+            "dwellTime": 1,
+            "label": "東長江"
+          },
+          {
+            "lat": 36.6869275,
+            "lng": 137.2401634,
+            "dwellTime": 1,
+            "label": "西長江"
+          },
+          {
+            "lat": 36.6878026,
+            "lng": 137.2357823,
+            "dwellTime": 1,
+            "label": "石金"
+          }
+        ]
+      }
+    },
+    {
+      "at": 32100,
+      "action": {
+        "type": "spawn_vehicles",
+        "count": 1,
+        "vehicleTypes": {
+          "bus": 1
+        }
+      }
+    },
+    {
+      "at": 32100,
+      "action": {
+        "type": "relocate_vehicle",
+        "vehicleId": "scenario-36",
+        "position": [36.6653266, 137.3146297]
+      }
+    },
+    {
+      "at": 32100,
+      "action": {
+        "type": "dispatch",
+        "vehicleId": "scenario-36",
+        "waypoints": [
+          {
+            "lat": 36.6640283,
+            "lng": 137.3157881,
+            "dwellTime": 1,
+            "label": "五百石"
+          },
+          {
+            "lat": 36.6624082,
+            "lng": 137.319696,
+            "dwellTime": 1,
+            "label": "米沢"
+          },
+          {
+            "lat": 36.6585532,
+            "lng": 137.3180998,
+            "dwellTime": 1,
+            "label": "上町（大森）"
+          },
+          {
+            "lat": 36.6582309,
+            "lng": 137.3136951,
+            "dwellTime": 1,
+            "label": "雄山中学校前"
+          },
+          {
+            "lat": 36.6545474,
+            "lng": 137.3043964,
+            "dwellTime": 1,
+            "label": "貫田"
+          },
+          {
+            "lat": 36.6518944,
+            "lng": 137.299914,
+            "dwellTime": 1,
+            "label": "八ツ屋口"
+          },
+          {
+            "lat": 36.6497988,
+            "lng": 137.2997031,
+            "dwellTime": 1,
+            "label": "大清水"
+          },
+          {
+            "lat": 36.6494891,
+            "lng": 137.2955809,
+            "dwellTime": 1,
+            "label": "東大森"
+          },
+          {
+            "lat": 36.6492448,
+            "lng": 137.2916666,
+            "dwellTime": 1,
+            "label": "公民館前（大森）"
+          },
+          {
+            "lat": 36.6481417,
+            "lng": 137.2884105,
+            "dwellTime": 1,
+            "label": "西大森"
+          },
+          {
+            "lat": 36.6454017,
+            "lng": 137.2893912,
+            "dwellTime": 1,
+            "label": "西大森口"
+          }
+        ]
+      }
+    },
+    {
+      "at": 32640,
+      "action": {
+        "type": "spawn_vehicles",
+        "count": 1,
+        "vehicleTypes": {
+          "bus": 1
+        }
+      }
+    },
+    {
+      "at": 32640,
+      "action": {
+        "type": "relocate_vehicle",
+        "vehicleId": "scenario-37",
+        "position": [36.6871452, 137.2396897]
+      }
+    },
+    {
+      "at": 32640,
+      "action": {
+        "type": "dispatch",
+        "vehicleId": "scenario-37",
+        "waypoints": [
+          {
+            "lat": 36.6862904,
+            "lng": 137.2434824,
+            "dwellTime": 1,
+            "label": "東長江"
+          },
+          {
+            "lat": 36.6843899,
+            "lng": 137.2481869,
+            "dwellTime": 1,
+            "label": "秋吉"
+          },
+          {
+            "lat": 36.6833458,
+            "lng": 137.2506149,
+            "dwellTime": 1,
+            "label": "天正寺"
+          },
+          {
+            "lat": 36.6818313,
+            "lng": 137.2543728,
+            "dwellTime": 1,
+            "label": "町村西口"
+          },
+          {
+            "lat": 36.6804188,
+            "lng": 137.2570187,
+            "dwellTime": 1,
+            "label": "町村"
+          },
+          {
+            "lat": 36.6787721,
+            "lng": 137.2599254,
+            "dwellTime": 1,
+            "label": "町村二丁目"
+          },
+          {
+            "lat": 36.6775498,
+            "lng": 137.2649143,
+            "dwellTime": 1,
+            "label": "大島新町"
+          },
+          {
+            "lat": 36.6809544,
+            "lng": 137.264015,
+            "dwellTime": 1,
+            "label": "藤代町"
+          },
+          {
+            "lat": 36.6832462,
+            "lng": 137.2625099,
+            "dwellTime": 1,
+            "label": "開"
+          },
+          {
+            "lat": 36.6861725,
+            "lng": 137.2620468,
+            "dwellTime": 1,
+            "label": "新金代"
+          },
+          {
+            "lat": 36.6886427,
+            "lng": 137.2614722,
+            "dwellTime": 1,
+            "label": "金代"
+          },
+          {
+            "lat": 36.6891533,
+            "lng": 137.2646288,
+            "dwellTime": 1,
+            "label": "町新"
+          },
+          {
+            "lat": 36.6888999,
+            "lng": 137.2690271,
+            "dwellTime": 1,
+            "label": "藤の木北口"
+          },
+          {
+            "lat": 36.6868587,
+            "lng": 137.2710018,
+            "dwellTime": 1,
+            "label": "藤の木小学校前"
+          },
+          {
+            "lat": 36.6834884,
+            "lng": 137.2723013,
+            "dwellTime": 1,
+            "label": "藤の木団地前"
+          },
+          {
+            "lat": 36.6798382,
+            "lng": 137.2732821,
+            "dwellTime": 1,
+            "label": "藤の木新町"
+          },
+          {
+            "lat": 36.6753868,
+            "lng": 137.2736741,
+            "dwellTime": 1,
+            "label": "大島（藤の木）"
+          },
+          {
+            "lat": 36.676321,
+            "lng": 137.2695108,
+            "dwellTime": 1,
+            "label": "藤の木台"
+          },
+          {
+            "lat": 36.6769702,
+            "lng": 137.26596,
+            "dwellTime": 1,
+            "label": "大島新町"
+          },
+          {
+            "lat": 36.6786734,
+            "lng": 137.2598236,
+            "dwellTime": 1,
+            "label": "町村二丁目"
+          },
+          {
+            "lat": 36.680524,
+            "lng": 137.2565582,
+            "dwellTime": 1,
+            "label": "町村"
+          },
+          {
+            "lat": 36.6826152,
+            "lng": 137.2522125,
+            "dwellTime": 1,
+            "label": "町村西口"
+          },
+          {
+            "lat": 36.683808,
+            "lng": 137.249325,
+            "dwellTime": 1,
+            "label": "天正寺"
+          },
+          {
+            "lat": 36.6846884,
+            "lng": 137.2471689,
+            "dwellTime": 1,
+            "label": "秋吉"
+          },
+          {
+            "lat": 36.6861498,
+            "lng": 137.2434743,
+            "dwellTime": 1,
+            "label": "東長江"
+          },
+          {
+            "lat": 36.6869275,
+            "lng": 137.2401634,
+            "dwellTime": 1,
+            "label": "西長江"
+          },
+          {
+            "lat": 36.6878026,
+            "lng": 137.2357823,
+            "dwellTime": 1,
+            "label": "石金"
+          }
+        ]
+      }
+    },
+    {
+      "at": 33900,
+      "action": {
+        "type": "spawn_vehicles",
+        "count": 1,
+        "vehicleTypes": {
+          "bus": 1
+        }
+      }
+    },
+    {
+      "at": 33900,
+      "action": {
+        "type": "relocate_vehicle",
+        "vehicleId": "scenario-38",
+        "position": [36.6589009, 137.2762925]
+      }
+    },
+    {
+      "at": 33900,
+      "action": {
+        "type": "dispatch",
+        "vehicleId": "scenario-38",
+        "waypoints": [
+          {
+            "lat": 36.6602694,
+            "lng": 137.2723675,
+            "dwellTime": 1,
+            "label": "流杉東"
+          },
+          {
+            "lat": 36.6618365,
+            "lng": 137.2672085,
+            "dwellTime": 1,
+            "label": "流杉"
+          },
+          {
+            "lat": 36.6638473,
+            "lng": 137.2636372,
+            "dwellTime": 1,
+            "label": "西の新"
+          },
+          {
+            "lat": 36.6663259,
+            "lng": 137.2583545,
+            "dwellTime": 1,
+            "label": "横内"
+          },
+          {
+            "lat": 36.6688071,
+            "lng": 137.2541994,
+            "dwellTime": 1,
+            "label": "山室荒屋"
+          },
+          {
+            "lat": 36.6710814,
+            "lng": 137.2513798,
+            "dwellTime": 1,
+            "label": "山室中部小学校前"
+          },
+          {
+            "lat": 36.6736319,
+            "lng": 137.2490922,
+            "dwellTime": 1,
+            "label": "中川原"
+          },
+          {
+            "lat": 36.6764123,
+            "lng": 137.2439396,
+            "dwellTime": 1,
+            "label": "中川原新町"
+          },
+          {
+            "lat": 36.6769742,
+            "lng": 137.2400822,
+            "dwellTime": 1,
+            "label": "高原西口"
+          },
+          {
+            "lat": 36.67829,
+            "lng": 137.2368429,
+            "dwellTime": 1,
+            "label": "中市"
+          },
+          {
+            "lat": 36.684103,
+            "lng": 137.2363389,
+            "dwellTime": 1,
+            "label": "不二越正門前"
+          },
+          {
+            "lat": 36.6878026,
+            "lng": 137.2357823,
+            "dwellTime": 1,
+            "label": "石金"
+          }
+        ]
+      }
+    },
+    {
+      "at": 35220,
+      "action": {
+        "type": "spawn_vehicles",
+        "count": 1,
+        "vehicleTypes": {
+          "bus": 1
+        }
+      }
+    },
+    {
+      "at": 35220,
+      "action": {
+        "type": "relocate_vehicle",
+        "vehicleId": "scenario-39",
+        "position": [36.6924405, 137.2369574]
+      }
+    },
+    {
+      "at": 35220,
+      "action": {
+        "type": "dispatch",
+        "vehicleId": "scenario-39",
+        "waypoints": [
+          {
+            "lat": 36.6878026,
+            "lng": 137.2357823,
+            "dwellTime": 1,
+            "label": "石金"
+          }
+        ]
+      }
+    },
+    {
+      "at": 35940,
+      "action": {
+        "type": "spawn_vehicles",
+        "count": 1,
+        "vehicleTypes": {
+          "bus": 1
+        }
+      }
+    },
+    {
+      "at": 35940,
+      "action": {
+        "type": "relocate_vehicle",
+        "vehicleId": "scenario-40",
+        "position": [36.6438575, 137.2655153]
+      }
+    },
+    {
+      "at": 35940,
+      "action": {
+        "type": "dispatch",
+        "vehicleId": "scenario-40",
+        "waypoints": [
+          {
+            "lat": 36.6454067,
+            "lng": 137.2631836,
+            "dwellTime": 1,
+            "label": "城村"
+          },
+          {
+            "lat": 36.6492701,
+            "lng": 137.2703282,
+            "dwellTime": 1,
+            "label": "城ヶ丘"
+          },
+          {
+            "lat": 36.6501584,
+            "lng": 137.2724596,
+            "dwellTime": 1,
+            "label": "昭和新町"
+          },
+          {
+            "lat": 36.6513424,
+            "lng": 137.2754845,
+            "dwellTime": 1,
+            "label": "大場"
+          },
+          {
+            "lat": 36.6501584,
+            "lng": 137.2724596,
+            "dwellTime": 1,
+            "label": "昭和新町"
+          },
+          {
+            "lat": 36.6492701,
+            "lng": 137.2703282,
+            "dwellTime": 1,
+            "label": "城ヶ丘"
+          },
+          {
+            "lat": 36.6459089,
+            "lng": 137.2625357,
+            "dwellTime": 1,
+            "label": "城村"
+          },
+          {
+            "lat": 36.6479257,
+            "lng": 137.2605919,
+            "dwellTime": 1,
+            "label": "城村口"
+          },
+          {
+            "lat": 36.6503129,
+            "lng": 137.2582974,
+            "dwellTime": 1,
+            "label": "八川"
+          },
+          {
+            "lat": 36.6526745,
+            "lng": 137.2543393,
+            "dwellTime": 1,
+            "label": "石屋"
+          },
+          {
+            "lat": 36.6544076,
+            "lng": 137.2511297,
+            "dwellTime": 1,
+            "label": "太田小学校前"
+          },
+          {
+            "lat": 36.658281,
+            "lng": 137.2469279,
+            "dwellTime": 1,
+            "label": "太田"
+          },
+          {
+            "lat": 36.6639138,
+            "lng": 137.2424108,
+            "dwellTime": 1,
+            "label": "太田北口"
+          },
+          {
+            "lat": 36.6683242,
+            "lng": 137.2390767,
+            "dwellTime": 1,
+            "label": "山室中学校前"
+          },
+          {
+            "lat": 36.6714392,
+            "lng": 137.2394824,
+            "dwellTime": 1,
+            "label": "山室"
+          },
+          {
+            "lat": 36.6740214,
+            "lng": 137.2408556,
+            "dwellTime": 1,
+            "label": "高原町"
+          },
+          {
+            "lat": 36.6769742,
+            "lng": 137.2400822,
+            "dwellTime": 1,
+            "label": "高原西口"
+          },
+          {
+            "lat": 36.67829,
+            "lng": 137.2368429,
+            "dwellTime": 1,
+            "label": "中市"
+          },
+          {
+            "lat": 36.684103,
+            "lng": 137.2363389,
+            "dwellTime": 1,
+            "label": "不二越正門前"
+          },
+          {
+            "lat": 36.6878026,
+            "lng": 137.2357823,
+            "dwellTime": 1,
+            "label": "石金"
+          }
+        ]
+      }
+    },
+    {
+      "at": 37020,
+      "action": {
+        "type": "spawn_vehicles",
+        "count": 1,
+        "vehicleTypes": {
+          "bus": 1
+        }
+      }
+    },
+    {
+      "at": 37020,
+      "action": {
+        "type": "relocate_vehicle",
+        "vehicleId": "scenario-41",
+        "position": [36.6924405, 137.2369574]
+      }
+    },
+    {
+      "at": 37020,
+      "action": {
+        "type": "dispatch",
+        "vehicleId": "scenario-41",
+        "waypoints": [
+          {
+            "lat": 36.6878026,
+            "lng": 137.2357823,
+            "dwellTime": 1,
+            "label": "石金"
+          }
+        ]
+      }
+    },
+    {
+      "at": 38280,
+      "action": {
+        "type": "spawn_vehicles",
+        "count": 1,
+        "vehicleTypes": {
+          "bus": 1
+        }
+      }
+    },
+    {
+      "at": 38280,
+      "action": {
+        "type": "relocate_vehicle",
+        "vehicleId": "scenario-42",
+        "position": [36.6572431, 137.2367297]
+      }
+    },
+    {
+      "at": 38280,
+      "action": {
+        "type": "dispatch",
+        "vehicleId": "scenario-42",
+        "waypoints": [
+          {
+            "lat": 36.6573206,
+            "lng": 137.2413564,
+            "dwellTime": 1,
+            "label": "西本郷（高専）"
+          },
+          {
+            "lat": 36.6543834,
+            "lng": 137.243597,
+            "dwellTime": 1,
+            "label": "本郷四区"
+          },
+          {
+            "lat": 36.6511379,
+            "lng": 137.2450819,
+            "dwellTime": 1,
+            "label": "国立高専前"
+          }
+        ]
+      }
+    },
+    {
+      "at": 38520,
+      "action": {
+        "type": "spawn_vehicles",
+        "count": 1,
+        "vehicleTypes": {
+          "bus": 1
+        }
+      }
+    },
+    {
+      "at": 38520,
+      "action": {
+        "type": "relocate_vehicle",
+        "vehicleId": "scenario-43",
+        "position": [36.703954, 137.342709]
+      }
+    },
+    {
+      "at": 38520,
+      "action": {
+        "type": "dispatch",
+        "vehicleId": "scenario-43",
+        "waypoints": [
+          {
+            "lat": 36.706353,
+            "lng": 137.337899,
+            "dwellTime": 1,
+            "label": "下経田北"
+          },
+          {
+            "lat": 36.707313,
+            "lng": 137.334998,
+            "dwellTime": 1,
+            "label": "相ノ木新町"
+          },
+          {
+            "lat": 36.712906,
+            "lng": 137.337245,
+            "dwellTime": 1,
+            "label": "飯坂"
+          },
+          {
+            "lat": 36.717713,
+            "lng": 137.3367299,
+            "dwellTime": 1,
+            "label": "中青出"
+          },
+          {
+            "lat": 36.7223375,
+            "lng": 137.330296,
+            "dwellTime": 1,
+            "label": "下青出"
+          },
+          {
+            "lat": 36.7186991,
+            "lng": 137.3259152,
+            "dwellTime": 1,
+            "label": "久金新"
+          },
+          {
+            "lat": 36.7148912,
+            "lng": 137.3288515,
+            "dwellTime": 1,
+            "label": "相ノ木会館"
+          },
+          {
+            "lat": 36.7087259,
+            "lng": 137.329613,
+            "dwellTime": 1,
+            "label": "上荒又"
+          },
+          {
+            "lat": 36.7106523,
+            "lng": 137.3200172,
+            "dwellTime": 1,
+            "label": "放士ケ瀬"
+          },
+          {
+            "lat": 36.706353,
+            "lng": 137.337899,
+            "dwellTime": 1,
+            "label": "下経田北"
+          },
+          {
+            "lat": 36.704059,
+            "lng": 137.342634,
+            "dwellTime": 1,
+            "label": "新相ノ木駅北"
+          }
+        ]
+      }
+    },
+    {
+      "at": 39300,
+      "action": {
+        "type": "spawn_vehicles",
+        "count": 1,
+        "vehicleTypes": {
+          "bus": 1
+        }
+      }
+    },
+    {
+      "at": 39300,
+      "action": {
+        "type": "relocate_vehicle",
+        "vehicleId": "scenario-44",
+        "position": [36.6511379, 137.2450819]
+      }
+    },
+    {
+      "at": 39300,
+      "action": {
+        "type": "dispatch",
+        "vehicleId": "scenario-44",
+        "waypoints": [
+          {
+            "lat": 36.6543834,
+            "lng": 137.243597,
+            "dwellTime": 1,
+            "label": "本郷四区"
+          },
+          {
+            "lat": 36.6573206,
+            "lng": 137.2413564,
+            "dwellTime": 1,
+            "label": "西本郷（高専）"
+          },
+          {
+            "lat": 36.6572431,
+            "lng": 137.2367297,
+            "dwellTime": 1,
+            "label": "清住町口"
+          }
+        ]
+      }
+    },
+    {
+      "at": 40320,
+      "action": {
+        "type": "spawn_vehicles",
+        "count": 1,
+        "vehicleTypes": {
+          "bus": 1
+        }
+      }
+    },
+    {
+      "at": 40320,
+      "action": {
+        "type": "relocate_vehicle",
+        "vehicleId": "scenario-45",
+        "position": [36.6924405, 137.2369574]
+      }
+    },
+    {
+      "at": 40320,
+      "action": {
+        "type": "dispatch",
+        "vehicleId": "scenario-45",
+        "waypoints": [
+          {
+            "lat": 36.6878026,
+            "lng": 137.2357823,
+            "dwellTime": 1,
+            "label": "石金"
+          }
+        ]
+      }
+    },
+    {
+      "at": 41700,
+      "action": {
+        "type": "spawn_vehicles",
+        "count": 1,
+        "vehicleTypes": {
+          "bus": 1
+        }
+      }
+    },
+    {
+      "at": 41700,
+      "action": {
+        "type": "relocate_vehicle",
+        "vehicleId": "scenario-46",
+        "position": [36.6954862, 137.2357816]
+      }
+    },
+    {
+      "at": 41700,
+      "action": {
+        "type": "dispatch",
+        "vehicleId": "scenario-46",
+        "waypoints": [
+          {
+            "lat": 36.6960863,
+            "lng": 137.2424023,
+            "dwellTime": 1,
+            "label": "新田中"
+          },
+          {
+            "lat": 36.6962637,
+            "lng": 137.2463351,
+            "dwellTime": 1,
+            "label": "新荒川"
+          },
+          {
+            "lat": 36.696395,
+            "lng": 137.2495207,
+            "dwellTime": 1,
+            "label": "東荒川"
+          },
+          {
+            "lat": 36.6966571,
+            "lng": 137.2534498,
+            "dwellTime": 1,
+            "label": "新庄新町"
+          },
+          {
+            "lat": 36.6972828,
+            "lng": 137.25537,
+            "dwellTime": 1,
+            "label": "中新庄富山銀行前"
+          },
+          {
+            "lat": 36.7033953,
+            "lng": 137.2590637,
+            "dwellTime": 1,
+            "label": "向新庄口"
+          },
+          {
+            "lat": 36.7067091,
+            "lng": 137.2590034,
+            "dwellTime": 1,
+            "label": "機械工業センター"
+          },
+          {
+            "lat": 36.7152119,
+            "lng": 137.2596771,
+            "dwellTime": 1,
+            "label": "鶴ケ丘"
+          },
+          {
+            "lat": 36.718607,
+            "lng": 137.2618823,
+            "dwellTime": 1,
+            "label": "金泉寺"
+          },
+          {
+            "lat": 36.7222299,
+            "lng": 137.2642795,
+            "dwellTime": 1,
+            "label": "針原新町"
+          },
+          {
+            "lat": 36.7249482,
+            "lng": 137.2660439,
+            "dwellTime": 1,
+            "label": "宮成口"
+          },
+          {
+            "lat": 36.7299956,
+            "lng": 137.2693876,
+            "dwellTime": 1,
+            "label": "針原小学校前"
+          }
+        ]
+      }
+    },
+    {
+      "at": 42660,
+      "action": {
+        "type": "spawn_vehicles",
+        "count": 1,
+        "vehicleTypes": {
+          "bus": 1
+        }
+      }
+    },
+    {
+      "at": 42660,
+      "action": {
+        "type": "relocate_vehicle",
+        "vehicleId": "scenario-47",
+        "position": [36.6774368, 137.2374731]
+      }
+    },
+    {
+      "at": 42660,
+      "action": {
+        "type": "dispatch",
+        "vehicleId": "scenario-47",
+        "waypoints": [
+          {
+            "lat": 36.6771089,
+            "lng": 137.2395787,
+            "dwellTime": 1,
+            "label": "高原西口"
+          },
+          {
+            "lat": 36.6765088,
+            "lng": 137.2436129,
+            "dwellTime": 1,
+            "label": "中川原新町"
+          },
+          {
+            "lat": 36.6757089,
+            "lng": 137.2493286,
+            "dwellTime": 1,
+            "label": "中川原北口"
+          },
+          {
+            "lat": 36.6751715,
+            "lng": 137.2541488,
+            "dwellTime": 1,
+            "label": "松ヶ丘"
+          },
+          {
+            "lat": 36.6746899,
+            "lng": 137.2584181,
+            "dwellTime": 1,
+            "label": "新町村"
+          },
+          {
+            "lat": 36.6734126,
+            "lng": 137.2656284,
+            "dwellTime": 1,
+            "label": "第二機械センター前"
+          },
+          {
+            "lat": 36.6728545,
+            "lng": 137.2686249,
+            "dwellTime": 1,
+            "label": "古寺新町"
+          },
+          {
+            "lat": 36.6718966,
+            "lng": 137.2754541,
+            "dwellTime": 1,
+            "label": "大島口"
+          },
+          {
+            "lat": 36.670446,
+            "lng": 137.2898472,
+            "dwellTime": 1,
+            "label": "日置"
+          },
+          {
+            "lat": 36.6684416,
+            "lng": 137.2936468,
+            "dwellTime": 1,
+            "label": "蔵本口"
+          },
+          {
+            "lat": 36.6656601,
+            "lng": 137.2992492,
+            "dwellTime": 1,
+            "label": "大石原"
+          },
+          {
+            "lat": 36.6643521,
+            "lng": 137.3042185,
+            "dwellTime": 1,
+            "label": "同心口"
+          },
+          {
+            "lat": 36.6642373,
+            "lng": 137.3061565,
+            "dwellTime": 1,
+            "label": "草野"
+          },
+          {
+            "lat": 36.6641224,
+            "lng": 137.3107742,
+            "dwellTime": 1,
+            "label": "雄山高校前"
+          },
+          {
+            "lat": 36.6640789,
+            "lng": 137.3132014,
+            "dwellTime": 1,
+            "label": "立山町役場前"
+          },
+          {
+            "lat": 36.6653266,
+            "lng": 137.3146297,
+            "dwellTime": 1,
+            "label": "五百石駅前"
+          }
+        ]
+      }
+    },
+    {
+      "at": 43740,
+      "action": {
+        "type": "spawn_vehicles",
+        "count": 1,
+        "vehicleTypes": {
+          "bus": 1
+        }
+      }
+    },
+    {
+      "at": 43740,
+      "action": {
+        "type": "relocate_vehicle",
+        "vehicleId": "scenario-48",
+        "position": [36.68428, 137.2364334]
+      }
+    },
+    {
+      "at": 43740,
+      "action": {
+        "type": "dispatch",
+        "vehicleId": "scenario-48",
+        "waypoints": [
+          {
+            "lat": 36.6774368,
+            "lng": 137.2374731,
+            "dwellTime": 1,
+            "label": "中市"
+          },
+          {
+            "lat": 36.6771089,
+            "lng": 137.2395787,
+            "dwellTime": 1,
+            "label": "高原西口"
+          },
+          {
+            "lat": 36.6749615,
+            "lng": 137.2409615,
+            "dwellTime": 1,
+            "label": "高原町"
+          },
+          {
+            "lat": 36.6711919,
+            "lng": 137.2394822,
+            "dwellTime": 1,
+            "label": "山室"
+          },
+          {
+            "lat": 36.6687945,
+            "lng": 137.2391865,
+            "dwellTime": 1,
+            "label": "山室中学校前"
+          },
+          {
+            "lat": 36.6639138,
+            "lng": 137.2424108,
+            "dwellTime": 1,
+            "label": "太田北口"
+          },
+          {
+            "lat": 36.658281,
+            "lng": 137.2469279,
+            "dwellTime": 1,
+            "label": "太田"
+          },
+          {
+            "lat": 36.6543896,
+            "lng": 137.2512805,
+            "dwellTime": 1,
+            "label": "太田小学校前"
+          },
+          {
+            "lat": 36.6526745,
+            "lng": 137.2543393,
+            "dwellTime": 1,
+            "label": "石屋"
+          },
+          {
+            "lat": 36.6503129,
+            "lng": 137.2582974,
+            "dwellTime": 1,
+            "label": "八川"
+          },
+          {
+            "lat": 36.6479257,
+            "lng": 137.2605919,
+            "dwellTime": 1,
+            "label": "城村口"
+          },
+          {
+            "lat": 36.645891,
+            "lng": 137.2626641,
+            "dwellTime": 1,
+            "label": "城村"
+          },
+          {
+            "lat": 36.6492701,
+            "lng": 137.2703282,
+            "dwellTime": 1,
+            "label": "城ヶ丘"
+          },
+          {
+            "lat": 36.6501584,
+            "lng": 137.2724596,
+            "dwellTime": 1,
+            "label": "昭和新町"
+          },
+          {
+            "lat": 36.6513424,
+            "lng": 137.2754845,
+            "dwellTime": 1,
+            "label": "大場"
+          },
+          {
+            "lat": 36.6501584,
+            "lng": 137.2724596,
+            "dwellTime": 1,
+            "label": "昭和新町"
+          },
+          {
+            "lat": 36.6492701,
+            "lng": 137.2703282,
+            "dwellTime": 1,
+            "label": "城ヶ丘"
+          },
+          {
+            "lat": 36.6454645,
+            "lng": 137.263256,
+            "dwellTime": 1,
+            "label": "城村"
+          },
+          {
+            "lat": 36.6438575,
+            "lng": 137.2655153,
+            "dwellTime": 1,
+            "label": "中村口"
+          }
+        ]
+      }
+    },
+    {
+      "at": 45180,
+      "action": {
+        "type": "spawn_vehicles",
+        "count": 1,
+        "vehicleTypes": {
+          "bus": 1
+        }
+      }
+    },
+    {
+      "at": 45180,
+      "action": {
+        "type": "relocate_vehicle",
+        "vehicleId": "scenario-49",
+        "position": [36.6572431, 137.2367297]
+      }
+    },
+    {
+      "at": 45180,
+      "action": {
+        "type": "dispatch",
+        "vehicleId": "scenario-49",
+        "waypoints": [
+          {
+            "lat": 36.6573206,
+            "lng": 137.2413564,
+            "dwellTime": 1,
+            "label": "西本郷（高専）"
+          },
+          {
+            "lat": 36.6543834,
+            "lng": 137.243597,
+            "dwellTime": 1,
+            "label": "本郷四区"
+          },
+          {
+            "lat": 36.6511379,
+            "lng": 137.2450819,
+            "dwellTime": 1,
+            "label": "国立高専前"
+          }
+        ]
+      }
+    },
+    {
+      "at": 46740,
+      "action": {
+        "type": "spawn_vehicles",
+        "count": 1,
+        "vehicleTypes": {
+          "bus": 1
+        }
+      }
+    },
+    {
+      "at": 46740,
+      "action": {
+        "type": "relocate_vehicle",
+        "vehicleId": "scenario-50",
+        "position": [36.6871452, 137.2396897]
+      }
+    },
+    {
+      "at": 46740,
+      "action": {
+        "type": "dispatch",
+        "vehicleId": "scenario-50",
+        "waypoints": [
+          {
+            "lat": 36.6862904,
+            "lng": 137.2434824,
+            "dwellTime": 1,
+            "label": "東長江"
+          },
+          {
+            "lat": 36.6843899,
+            "lng": 137.2481869,
+            "dwellTime": 1,
+            "label": "秋吉"
+          },
+          {
+            "lat": 36.6833458,
+            "lng": 137.2506149,
+            "dwellTime": 1,
+            "label": "天正寺"
+          },
+          {
+            "lat": 36.6818313,
+            "lng": 137.2543728,
+            "dwellTime": 1,
+            "label": "町村西口"
+          },
+          {
+            "lat": 36.6804188,
+            "lng": 137.2570187,
+            "dwellTime": 1,
+            "label": "町村"
+          },
+          {
+            "lat": 36.6787721,
+            "lng": 137.2599254,
+            "dwellTime": 1,
+            "label": "町村二丁目"
+          },
+          {
+            "lat": 36.6775498,
+            "lng": 137.2649143,
+            "dwellTime": 1,
+            "label": "大島新町"
+          },
+          {
+            "lat": 36.6809544,
+            "lng": 137.264015,
+            "dwellTime": 1,
+            "label": "藤代町"
+          },
+          {
+            "lat": 36.6832462,
+            "lng": 137.2625099,
+            "dwellTime": 1,
+            "label": "開"
+          },
+          {
+            "lat": 36.6861725,
+            "lng": 137.2620468,
+            "dwellTime": 1,
+            "label": "新金代"
+          },
+          {
+            "lat": 36.6886427,
+            "lng": 137.2614722,
+            "dwellTime": 1,
+            "label": "金代"
+          },
+          {
+            "lat": 36.6891533,
+            "lng": 137.2646288,
+            "dwellTime": 1,
+            "label": "町新"
+          },
+          {
+            "lat": 36.6888999,
+            "lng": 137.2690271,
+            "dwellTime": 1,
+            "label": "藤の木北口"
+          },
+          {
+            "lat": 36.6868587,
+            "lng": 137.2710018,
+            "dwellTime": 1,
+            "label": "藤の木小学校前"
+          },
+          {
+            "lat": 36.6834884,
+            "lng": 137.2723013,
+            "dwellTime": 1,
+            "label": "藤の木団地前"
+          },
+          {
+            "lat": 36.6798382,
+            "lng": 137.2732821,
+            "dwellTime": 1,
+            "label": "藤の木新町"
+          },
+          {
+            "lat": 36.6753868,
+            "lng": 137.2736741,
+            "dwellTime": 1,
+            "label": "大島（藤の木）"
+          },
+          {
+            "lat": 36.676321,
+            "lng": 137.2695108,
+            "dwellTime": 1,
+            "label": "藤の木台"
+          },
+          {
+            "lat": 36.6769702,
+            "lng": 137.26596,
+            "dwellTime": 1,
+            "label": "大島新町"
+          },
+          {
+            "lat": 36.6786734,
+            "lng": 137.2598236,
+            "dwellTime": 1,
+            "label": "町村二丁目"
+          },
+          {
+            "lat": 36.680524,
+            "lng": 137.2565582,
+            "dwellTime": 1,
+            "label": "町村"
+          },
+          {
+            "lat": 36.6826152,
+            "lng": 137.2522125,
+            "dwellTime": 1,
+            "label": "町村西口"
+          },
+          {
+            "lat": 36.683808,
+            "lng": 137.249325,
+            "dwellTime": 1,
+            "label": "天正寺"
+          },
+          {
+            "lat": 36.6846884,
+            "lng": 137.2471689,
+            "dwellTime": 1,
+            "label": "秋吉"
+          },
+          {
+            "lat": 36.6861498,
+            "lng": 137.2434743,
+            "dwellTime": 1,
+            "label": "東長江"
+          },
+          {
+            "lat": 36.6869275,
+            "lng": 137.2401634,
+            "dwellTime": 1,
+            "label": "西長江"
+          },
+          {
+            "lat": 36.6878026,
+            "lng": 137.2357823,
+            "dwellTime": 1,
+            "label": "石金"
+          }
+        ]
+      }
+    },
+    {
+      "at": 49380,
+      "action": {
+        "type": "spawn_vehicles",
+        "count": 1,
+        "vehicleTypes": {
+          "bus": 1
+        }
+      }
+    },
+    {
+      "at": 49380,
+      "action": {
+        "type": "relocate_vehicle",
+        "vehicleId": "scenario-51",
+        "position": [36.68428, 137.2364334]
+      }
+    },
+    {
+      "at": 49380,
+      "action": {
+        "type": "dispatch",
+        "vehicleId": "scenario-51",
+        "waypoints": [
+          {
+            "lat": 36.6774368,
+            "lng": 137.2374731,
+            "dwellTime": 1,
+            "label": "中市"
+          },
+          {
+            "lat": 36.6771089,
+            "lng": 137.2395787,
+            "dwellTime": 1,
+            "label": "高原西口"
+          },
+          {
+            "lat": 36.6765088,
+            "lng": 137.2436129,
+            "dwellTime": 1,
+            "label": "中川原新町"
+          },
+          {
+            "lat": 36.6733017,
+            "lng": 137.2495186,
+            "dwellTime": 1,
+            "label": "中川原"
+          },
+          {
+            "lat": 36.6708893,
+            "lng": 137.2515956,
+            "dwellTime": 1,
+            "label": "山室中部小学校前"
+          },
+          {
+            "lat": 36.6688071,
+            "lng": 137.2541994,
+            "dwellTime": 1,
+            "label": "山室荒屋"
+          },
+          {
+            "lat": 36.6663259,
+            "lng": 137.2583545,
+            "dwellTime": 1,
+            "label": "横内"
+          },
+          {
+            "lat": 36.6638473,
+            "lng": 137.2636372,
+            "dwellTime": 1,
+            "label": "西の新"
+          },
+          {
+            "lat": 36.6618365,
+            "lng": 137.2672085,
+            "dwellTime": 1,
+            "label": "流杉"
+          },
+          {
+            "lat": 36.6602694,
+            "lng": 137.2723675,
+            "dwellTime": 1,
+            "label": "流杉東"
+          },
+          {
+            "lat": 36.6589009,
+            "lng": 137.2762925,
+            "dwellTime": 1,
+            "label": "流杉病院"
+          }
+        ]
+      }
+    }
+  ],
+  "assertions": [
+    {
+      "type": "fleet_avg_speed",
+      "atLeastKph": 10,
+      "label": "buses keep moving (fleet average >= 10 km/h)"
+    }
+  ]
+}
