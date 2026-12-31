@@ -212,7 +212,9 @@ export class ScenarioRunRecorder {
 
   /** The run in progress, or the last one; `null` when there was none. */
   result(): ScenarioRunResult | null {
-    return this.active ? grade(this.active, "running", this.collect(this.active)) : this.last;
+    if (!this.active) return this.last;
+    const metrics = this.collect(this.active);
+    return { ...grade(this.active, "running", metrics), metrics };
   }
 
   /** Ends the run and grades it. `null` when no run was in progress. */
@@ -228,7 +230,7 @@ export class ScenarioRunRecorder {
     this.active = null;
 
     const metrics = this.collect(run);
-    const result = grade(run, outcome, metrics);
+    const result = { ...grade(run, outcome, metrics), metrics };
     this.last = result;
     const { scenario } = run;
     return {

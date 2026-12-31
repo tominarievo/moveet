@@ -169,6 +169,12 @@ export const scenarioMetadataSchema = z.object({
   duration: z.number().positive("duration must be a positive number (seconds)"),
   /** Traffic model to run on. Default: the simulator's own setting (`TRAFFIC_MODEL`). */
   trafficModel: trafficModelEnum.optional(),
+  /**
+   * How many real vehicles one simulated vehicle stands for in the traffic
+   * models (default 1). Set this on sampled scenarios (e.g. 10 for 1:10) so
+   * congestion tracks the unscaled demand.
+   */
+  vehicleWeight: z.number().positive("vehicleWeight must be positive").optional(),
 });
 
 // ─── Variables ──────────────────────────────────────────────────────

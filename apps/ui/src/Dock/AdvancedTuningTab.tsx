@@ -4,8 +4,8 @@ import { Range } from "@/components/Inputs";
 import { useOptions } from "@/hooks/useOptions";
 import { PanelBody, PanelHeader } from "@/Controls/PanelPrimitives";
 
-/** Every option but the traffic model is a number. */
-type NumericOption = Exclude<keyof StartOptions, "trafficModel">;
+/** Every numeric option with a live slider (traffic model and scenario vehicle weight are set elsewhere). */
+type NumericOption = Exclude<keyof StartOptions, "trafficModel" | "vehicleWeight">;
 
 const percent = (value: number) => `${Math.round(value * 100)}%`;
 const milliseconds = (value: number) => `${value} ms`;

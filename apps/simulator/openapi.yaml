@@ -4322,6 +4322,14 @@ components:
               minimum: 0
         trafficModel:
           $ref: "#/components/schemas/TrafficModel"
+        vehicleWeight:
+          type: number
+          minimum: 0
+          exclusiveMinimum: true
+          description: >-
+            How many real vehicles one simulated vehicle stands for in the traffic
+            models. Default 1; sampled scenarios (e.g. 1:10) use their scale so
+            congestion tracks the unscaled demand.
 
     ClockState:
       type: object
@@ -5573,16 +5581,16 @@ components:
         model:
           $ref: "#/components/schemas/TrafficModel"
         stops:
-          type: integer
-          description: Times a vehicle came to a stand in traffic. Reaching a destination is not one.
+          type: number
+          description: Times a vehicle came to a stand in traffic, weighted by vehicleWeight. Reaching a destination is not one.
         signalStops:
-          type: integer
+          type: number
           description: Of these, the ones in the queue of a red signal
         signalDelaySeconds:
           type: number
           description: Time lost to red signals, against driving on at the desired speed
         maxQueue:
-          type: integer
+          type: number
           description: Most vehicles standing in the queue of one stop line
         meanQueued:
           type: number
@@ -5599,10 +5607,176 @@ components:
               edgeId:
                 type: string
               maxQueue:
-                type: integer
+                type: number
         gridlocksResolved:
           type: integer
           description: Circular blockages broken by pulling vehicles over
+        vehicleWeight:
+          type: number
+          description: The vehicle weight the traffic model used (1 when unweighted)
+        roads:
+          type: array
+          description: Per-road congestion figures, worst delay first (scenario runs)
+          items:
+            $ref: "#/components/schemas/RoadCongestion"
+        roadLengthByLevelKm:
+          type: object
+          description: Physical length of the road segments observed by the run, by the level of each over the whole run (scenario runs)
+          required: [total, free, slow, heavy, jammed]
+          properties:
+            total:
+              type: number
+              description: Sum of the other figures
+            free:
+              type: number
+            slow:
+              type: number
+            heavy:
+              type: number
+            jammed:
+              type: number
+            unrated:
+              type: number
+              description: Segments fewer than minSegmentVehicles vehicles drove on. Absent in older runs.
+        congestedLengthKm:
+          type: number
+          description: Physical length of the segments at heavy or jammed level over the whole run
+        delayedLengthKm:
+          type: number
+          description: Physical length of the segments at slow, heavy or jammed level over the whole run
+        minSegmentVehicles:
+          type: integer
+          description: Fewest distinct simulated vehicles a segment needs to be given a level, over the run and in each interval
+        congestionTimeline:
+          $ref: "#/components/schemas/CongestionTimeline"
+
+    CongestionTimeline:
+      type: object
+      description: Congested road length per interval of a run, each segment rated anew in every one
+      required: [intervalSeconds, intervals, peak, meanCongestedLengthKm]
+      properties:
+        intervalSeconds:
+          type: number
+          description: Length of an interval; the last one may be shorter
+        intervals:
+          type: array
+          items:
+            $ref: "#/components/schemas/CongestionInterval"
+        peak:
+          nullable: true
+          description: The first interval with the longest congested length, or null when none had any
+          allOf:
+            - $ref: "#/components/schemas/CongestionInterval"
+        meanCongestedLengthKm:
+          type: number
+          description: Congested length averaged over time, quiet intervals included
+
+    CongestionInterval:
+      type: object
+      required: [startSeconds, endSeconds, observedLengthKm, ratedLengthKm, congestedLengthKm, delayedLengthKm]
+      properties:
+        startSeconds:
+          type: number
+          description: Seconds since the start of the run, pauses left out
+        endSeconds:
+          type: number
+        observedLengthKm:
+          type: number
+          description: Physical length of the segments with traffic
+        ratedLengthKm:
+          type: number
+          description: Of these, the ones with at least minSegmentVehicles vehicles in the interval
+        congestedLengthKm:
+          type: number
+          description: Of the rated ones, those at heavy or jammed level
+        delayedLengthKm:
+          type: number
+          description: Of the rated ones, those at slow, heavy or jammed level
+
+    RoadCongestion:
+      type: object
+      required:
+        [
+          name,
+          streetId,
+          highway,
+          vehicles,
+          vehicleSeconds,
+          distanceKm,
+          meanSpeedKph,
+          freeFlowKph,
+          speedRatio,
+          level,
+          delaySeconds,
+          meanDelaySeconds,
+          meanTravelSeconds,
+          meanFreeFlowSeconds,
+          travelTimeRatio,
+          delaySecondsPerKm,
+          meanDelayKm,
+          slowSeconds,
+          heavySeconds,
+          jammedSeconds,
+        ]
+      properties:
+        name:
+          type: string
+          nullable: true
+        streetId:
+          type: string
+          nullable: true
+        highway:
+          type: string
+        vehicles:
+          type: number
+          description: Represented distinct vehicles that used the road
+        vehicleSeconds:
+          type: number
+        distanceKm:
+          type: number
+        lengthKm:
+          type: number
+          description: Physical length of the observed segments of the road. Absent in older runs.
+        congestedLengthKm:
+          type: number
+          description: Of these, the ones at heavy or jammed level. Absent in older runs.
+        meanSpeedKph:
+          type: number
+        freeFlowKph:
+          type: number
+        speedRatio:
+          type: number
+          description: Mean speed as a share of free-flow speed, 0 to 1
+        level:
+          type: string
+          enum: [free, slow, heavy, jammed]
+        delaySeconds:
+          type: number
+          description: Represented vehicle-seconds lost against free-flow speed, summed over the road
+        meanDelaySeconds:
+          type: number
+          description: Average delay of one represented vehicle that used the road, seconds
+        meanTravelSeconds:
+          type: number
+          description: Average time one represented vehicle spent on the road, seconds
+        meanFreeFlowSeconds:
+          type: number
+          description: Average free-flow time for the same distance, seconds per vehicle
+        travelTimeRatio:
+          type: number
+          description: Actual travel time divided by free-flow time (1 = free flow)
+        delaySecondsPerKm:
+          type: number
+          description: Average delay per kilometre driven, seconds/km
+        meanDelayKm:
+          type: number
+          description: Distance the average delay would cover at free-flow speed, km per vehicle
+        slowSeconds:
+          type: number
+        heavySeconds:
+          type: number
+        jammedSeconds:
+          type: number
 
     TrafficProfile:
       type: object
@@ -6263,6 +6437,13 @@ components:
           description: Total scenario duration in seconds
         trafficModel:
           $ref: "#/components/schemas/TrafficModel"
+        vehicleWeight:
+          type: number
+          minimum: 0
+          exclusiveMinimum: true
+          description: >-
+            How many real vehicles one simulated vehicle stands for in the traffic
+            models. Default 1.
         version:
           type: integer
           enum: [1]

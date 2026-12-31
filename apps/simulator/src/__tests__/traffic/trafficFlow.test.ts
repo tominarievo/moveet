@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { TrafficWorld, type Way, type WorldMap } from "../fixtures/trafficWorld";
 import type { TrafficManager } from "../../modules/TrafficManager";
+import { CONGESTION_INTERVAL_S, MIN_SEGMENT_VEHICLES } from "../../modules/traffic/TrafficFlow";
 import type { Vehicle } from "../../types";
 
 vi.mock("../../utils/logger", async (original) => {
@@ -129,6 +130,172 @@ describe("signals", () => {
     expect(stats.stops).toBeGreaterThanOrEqual(5);
     expect(stats.signalDelaySeconds).toBeGreaterThan(5 * 10);
     expect(stats.longestQueues).toEqual([{ signalId: signal.id, edgeId: into.id, maxQueue: 5 }]);
+  });
+});
+
+describe("vehicle weight and road figures", () => {
+  it("charges a weighted vehicle its share of green time at a signal", () => {
+    const world = new TrafficWorld(SIGNAL);
+    world.vehicles.setOptions({ trafficModel: "realistic", vehicleWeight: 10 });
+    const into = world.edge("w", "x");
+    waitFor(world, into.id, "R");
+    const car = world.add("w10", THROUGH, 590);
+    world.run(2);
+    waitFor(world, into.id, "G");
+    // One simulated car stands for 10 real ones: 20 s of green before it crosses.
+    world.run(5);
+    expect(car.currentEdge.id).toBe(into.id);
+    world.run(20);
+    expect(car.currentEdge.id).toBe(world.edge("x", "e").id);
+  });
+
+  it("reports queues, stops and delay in represented vehicles", () => {
+    const world = new TrafficWorld(SIGNAL);
+    world.vehicles.setOptions({ trafficModel: "realistic", vehicleWeight: 10 });
+    const into = world.edge("w", "x");
+    waitFor(world, into.id, "R");
+    for (let i = 0; i < 2; i++) world.add(`q${i}`, THROUGH, 595 - i * 70);
+    world.run(2);
+    const signal = world.vehicles.getSignals().signals[0];
+    const approach = signal.approaches.find((a) => a.edgeId === into.id);
+    expect(approach?.queue).toBe(20);
+    waitFor(world, into.id, "G");
+    world.run(10);
+    const stats = world.vehicles.getTrafficStats();
+    expect(stats.vehicleWeight).toBe(10);
+    expect(stats.maxQueue).toBe(20);
+    expect(stats.stops).toBeGreaterThanOrEqual(10);
+  });
+
+  it("records per-road congestion only on started tallies", () => {
+    const { at, names } = straight(9, 200);
+    const world = new TrafficWorld({
+      at,
+      ways: [[names, { name: "Main Street", highway: "primary", maxspeed: "50" }]],
+    });
+    const tally = world.flow.startTally();
+    world.flow.setVehicleWeight(4);
+    world.add("a", names, 0);
+    world.run(20);
+    const stats = world.vehicles.getTrafficStats(tally);
+    expect(stats.roads).toHaveLength(1);
+    expect(stats.roads?.[0]).toMatchObject({
+      name: "Main Street",
+      streetId: null,
+      highway: "primary",
+      level: "free",
+    });
+    expect(stats.roads?.[0].vehicleSeconds).toBeGreaterThan(0);
+    expect(stats.roads?.[0].vehicles).toBe(4);
+    expect(stats.roads?.[0].speedRatio).toBeGreaterThan(0);
+    expect(stats.roads?.[0].delaySeconds).toBeGreaterThanOrEqual(0);
+    // Physical road length observed so far: one 200 m segment.
+    expect(stats.roads?.[0].lengthKm).toBeCloseTo(0.2, 2);
+    expect(stats.roadLengthByLevelKm?.total).toBeCloseTo(stats.roads?.[0].lengthKm ?? 0, 2);
+    // One simulated vehicle, whatever its weight, is too few to give a level.
+    expect(stats.roadLengthByLevelKm).toMatchObject({ free: 0, unrated: 0.2 });
+    expect(stats.minSegmentVehicles).toBe(MIN_SEGMENT_VEHICLES);
+    expect(stats.congestedLengthKm).toBe(0);
+    expect(stats.delayedLengthKm).toBe(0);
+    // The running overall count does not pay for per-road figures.
+    expect(world.vehicles.getTrafficStats().roads).toBeUndefined();
+    expect(world.vehicles.getTrafficStats().congestedLengthKm).toBeUndefined();
+    expect(world.vehicles.getTrafficStats().congestionTimeline).toBeUndefined();
+  });
+
+  /** `count` vehicles setting off from a stand on one 400 m road: slow for some seconds. */
+  function settingOff(count: number) {
+    const world = new TrafficWorld({
+      at: { a: [0, 0], b: [400, 0] },
+      ways: [[["a", "b"], { name: "Main Street", highway: "primary", maxspeed: "50" }]],
+    });
+    const tally = world.flow.startTally();
+    const depart = (name: string) => {
+      for (let i = 0; i < count; i++) world.add(`${name}${i}`, ["a", "b"], i * 15);
+    };
+    return { world, tally, depart, stats: () => world.vehicles.getTrafficStats(tally) };
+  }
+
+  it("gives a segment a level only once enough vehicles drove on it", () => {
+    const few = settingOff(MIN_SEGMENT_VEHICLES - 1);
+    few.depart("a");
+    few.world.run(3);
+    expect(few.stats()).toMatchObject({
+      congestedLengthKm: 0,
+      delayedLengthKm: 0,
+      roadLengthByLevelKm: { total: 0.4, unrated: 0.4 },
+      congestionTimeline: { peak: null, intervals: [{ observedLengthKm: 0.4, ratedLengthKm: 0 }] },
+    });
+    // The speed of the road itself is still reported.
+    expect(few.stats().roads?.[0]).toMatchObject({ level: "jammed", congestedLengthKm: 0 });
+
+    const enough = settingOff(MIN_SEGMENT_VEHICLES);
+    enough.depart("a");
+    enough.world.run(3);
+    expect(enough.stats()).toMatchObject({
+      congestedLengthKm: 0.4,
+      roadLengthByLevelKm: { total: 0.4, unrated: 0 },
+    });
+  });
+
+  it("measures congested length per interval, with its peak and average", () => {
+    const { world, tally, depart, stats } = settingOff(MIN_SEGMENT_VEHICLES);
+    world.run(CONGESTION_INTERVAL_S);
+    // The second interval ends while they are still slow.
+    world.run(CONGESTION_INTERVAL_S - 3);
+    depart("a");
+    world.run(3);
+    const jammed = {
+      startSeconds: CONGESTION_INTERVAL_S,
+      endSeconds: 2 * CONGESTION_INTERVAL_S,
+      observedLengthKm: 0.4,
+      ratedLengthKm: 0.4,
+      congestedLengthKm: 0.4,
+      delayedLengthKm: 0.4,
+    };
+    const full = stats().congestionTimeline;
+    expect(full?.intervalSeconds).toBe(CONGESTION_INTERVAL_S);
+    expect(full?.intervals).toHaveLength(2);
+    expect(full?.intervals[0]).toMatchObject({ observedLengthKm: 0, congestedLengthKm: 0 });
+    expect(full?.intervals[1]).toEqual(jammed);
+    expect(full?.meanCongestedLengthKm).toBeCloseTo(0.2, 3);
+
+    // The next interval starts from nothing, and an unfinished one is reported.
+    world.run(CONGESTION_INTERVAL_S / 2);
+    const partial = stats().congestionTimeline;
+    expect(partial?.intervals).toHaveLength(3);
+    expect(partial?.intervals[2]).toMatchObject({
+      startSeconds: 2 * CONGESTION_INTERVAL_S,
+      endSeconds: 2.5 * CONGESTION_INTERVAL_S,
+      congestedLengthKm: 0,
+    });
+    expect(partial?.peak).toEqual(jammed);
+    expect(partial?.meanCongestedLengthKm).toBeCloseTo(0.4 / 2.5, 3);
+
+    // Time while the tally is paused is no part of it.
+    world.flow.stopTally(tally);
+    world.run(CONGESTION_INTERVAL_S);
+    expect(stats().congestionTimeline).toEqual(partial);
+  });
+
+  it("measures congested road length from slow traffic", () => {
+    const { at, names } = straight(16, 200);
+    const world = new TrafficWorld({
+      at,
+      ways: [[names, { name: "Main Street", highway: "primary", maxspeed: "50" }]],
+    });
+    const tally = world.flow.startTally();
+    for (let i = 0; i < 20; i++) world.add(`q${i}`, names, i * 30);
+    world.run(5);
+    const stats = world.vehicles.getTrafficStats(tally);
+    expect(stats.roadLengthByLevelKm?.total).toBeGreaterThan(0);
+    expect(stats.congestedLengthKm).toBeGreaterThan(0);
+    expect(stats.delayedLengthKm).toBeGreaterThanOrEqual(stats.congestedLengthKm ?? 0);
+    const byLevel = stats.roadLengthByLevelKm;
+    expect((byLevel?.heavy ?? 0) + (byLevel?.jammed ?? 0)).toBeCloseTo(
+      stats.congestedLengthKm ?? 0,
+      1
+    );
   });
 });
 

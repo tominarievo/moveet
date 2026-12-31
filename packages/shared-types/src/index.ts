@@ -459,6 +459,13 @@ export interface StartOptions {
    */
   adapterSyncInterval: number;
   trafficModel?: TrafficModel;
+  /**
+   * How many real vehicles one simulated vehicle stands for in the traffic
+   * models (default 1). A sampled scenario (e.g. 1:10) sets this so each
+   * simulated vehicle takes the road space and headway of that many vehicles,
+   * keeping congestion comparable to the unscaled demand.
+   */
+  vehicleWeight?: number;
 }
 
 // ─── Road Network (shared subset) ──────────────────────────────────
@@ -593,6 +600,117 @@ export interface TrafficStatsDTO {
   longestQueues: Array<{ signalId: string; edgeId: string; maxQueue: number }>;
   /** Vehicles pulled over to break a circular blockage. */
   gridlocksResolved: number;
+  /** The vehicle weight the traffic model used (1 when unweighted). */
+  vehicleWeight?: number;
+  /** Per-road congestion figures, worst first (present on scenario runs). */
+  roads?: RoadCongestionDTO[];
+  /**
+   * Physical length of distinct road segments observed by the run (km),
+   * split by each segment's overall congestion level.
+   */
+  roadLengthByLevelKm?: RoadLengthByLevelDTO;
+  /**
+   * Physical length of observed road segments at heavy or jammed level (km):
+   * the total length of roads that were congested in this run. The level is the
+   * one of the whole run; see {@link congestionTimeline} for shorter jams.
+   */
+  congestedLengthKm?: number;
+  /**
+   * Physical length of observed road segments below free flow, i.e. slow,
+   * heavy or jammed (km).
+   */
+  delayedLengthKm?: number;
+  /**
+   * Fewest distinct simulated vehicles a segment needs to be given a level, over
+   * the run and in each interval of {@link congestionTimeline}.
+   */
+  minSegmentVehicles?: number;
+  /** Congested road length over the course of the run. */
+  congestionTimeline?: CongestionTimelineDTO;
+}
+
+/** Congested road length per interval of a run, each segment rated anew in every one. */
+export interface CongestionTimelineDTO {
+  /** Length of an interval, s; the last one may be shorter. */
+  intervalSeconds: number;
+  /** Every interval of the run so far, in order. */
+  intervals: CongestionIntervalDTO[];
+  /** The first interval with the longest congested length; null when none had any. */
+  peak: CongestionIntervalDTO | null;
+  /** Congested length averaged over time, quiet intervals included, km. */
+  meanCongestedLengthKm: number;
+}
+
+export interface CongestionIntervalDTO {
+  /** Seconds since the start of the run, pauses left out. */
+  startSeconds: number;
+  endSeconds: number;
+  /** Physical length of the segments with traffic, km. */
+  observedLengthKm: number;
+  /** Of these, the ones with enough vehicles to be given a level, km. */
+  ratedLengthKm: number;
+  /** Of these, the ones at heavy or jammed level, km. */
+  congestedLengthKm: number;
+  /** Of the rated ones, those at slow, heavy or jammed level, km. */
+  delayedLengthKm: number;
+}
+
+/** Observed physical road length in kilometres, split by congestion level. */
+export interface RoadLengthByLevelDTO {
+  /** Sum of the four levels and {@link unrated}, km. */
+  total: number;
+  free: number;
+  slow: number;
+  heavy: number;
+  jammed: number;
+  /** Segments with too few vehicles to be given a level, km; absent in older runs. */
+  unrated?: number;
+}
+
+/** How one named road (or unnamed OSM way) ran over a measured span. */
+export interface RoadCongestionDTO {
+  /** Road name, or null for an unnamed way. */
+  name: string | null;
+  /** OSM way id when the road is one way, else null. */
+  streetId: string | null;
+  /** Primary highway class of the road. */
+  highway: string;
+  /** Represented vehicles (unique simulated vehicles times vehicle weight). */
+  vehicles: number;
+  /** Represented vehicle-seconds observed on the road in traffic. */
+  vehicleSeconds: number;
+  /** Represented vehicle-kilometres driven on the road. */
+  distanceKm: number;
+  /** Physical length of the distinct road segments observed on this road, km. */
+  lengthKm: number;
+  /** Physical length of this road's observed segments at heavy or jammed level, km. */
+  congestedLengthKm: number;
+  /** Mean speed of the observed traffic, km/h. */
+  meanSpeedKph: number;
+  /** Time-averaged free-flow speed of the road for those vehicles, km/h. */
+  freeFlowKph: number;
+  /** Mean speed as a share of free-flow speed, 0..1. */
+  speedRatio: number;
+  /** Congestion level from {@link speedRatio}: free, slow, heavy or jammed. */
+  level: "free" | "slow" | "heavy" | "jammed";
+  /** Represented vehicle-seconds lost against free-flow speed, summed over the road. */
+  delaySeconds: number;
+  /** Average delay of one represented vehicle that used the road, seconds. */
+  meanDelaySeconds: number;
+  /** Average time one represented vehicle spent on the road, seconds. */
+  meanTravelSeconds: number;
+  /** Average free-flow time for the same distance, seconds per vehicle. */
+  meanFreeFlowSeconds: number;
+  /** Actual travel time divided by free-flow time (1 = free flow). */
+  travelTimeRatio: number;
+  /** Average delay per kilometre driven, seconds/km. */
+  delaySecondsPerKm: number;
+  /** Distance the average delay would cover at free-flow speed, km per vehicle. */
+  meanDelayKm: number;
+  /** Represented vehicle-seconds spent below 67% / 50% / 30% of free flow. */
+  slowSeconds: number;
+  heavySeconds: number;
+  jammedSeconds: number;
 }
 
 // ─── Routing & Directions ───────────────────────────────────────────

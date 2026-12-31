@@ -76,6 +76,12 @@ describe("scenarioSchema", () => {
     }
   });
 
+  it("accepts a positive vehicleWeight and rejects non-positive values", () => {
+    expect(scenarioSchema.safeParse(validScenario({ vehicleWeight: 10 })).success).toBe(true);
+    expect(scenarioSchema.safeParse(validScenario({ vehicleWeight: 0 })).success).toBe(false);
+    expect(scenarioSchema.safeParse(validScenario({ vehicleWeight: -1 })).success).toBe(false);
+  });
+
   it("defaults version to 1 when omitted", () => {
     const result = scenarioSchema.safeParse(validScenario());
     expect(result.success).toBe(true);

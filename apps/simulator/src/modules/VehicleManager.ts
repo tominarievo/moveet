@@ -134,6 +134,7 @@ export class VehicleManager extends EventEmitter {
       turnThreshold: config.turnThreshold,
       heatZoneSpeedFactor: config.heatZoneSpeedFactor,
       trafficModel: config.trafficModel,
+      vehicleWeight: 1,
     };
 
     // Initialize sub-managers
@@ -200,6 +201,7 @@ export class VehicleManager extends EventEmitter {
               network.getHeatZoneIntensityAt(position)
             )
           : 1,
+      vehicleWeight: () => this.trafficFlow.getVehicleWeight(),
     });
     this.engine.addSystem(this.roadState);
     this.adapterSync = new AdapterSyncManager(config);
@@ -658,6 +660,10 @@ export class VehicleManager extends EventEmitter {
     }
     const prevSyncInterval = this.options.adapterSyncInterval;
     this.options = { ...this.options, ...startOptions };
+    if (startOptions.vehicleWeight !== undefined) {
+      this.traffic.setVehicleWeight(startOptions.vehicleWeight);
+      this.trafficFlow.setVehicleWeight(startOptions.vehicleWeight);
+    }
     this.trafficFlow.setEnabled(this.trafficModel === "realistic");
 
     // setGameLoopIntervalMs restarts the running loop itself when the

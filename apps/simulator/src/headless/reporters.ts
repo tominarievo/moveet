@@ -1,4 +1,5 @@
 import type { AssertionResult } from "../modules/scenario/assertions";
+import type { RoadCongestionDTO } from "@moveet/shared-types";
 import { countOf, type ExternalDispatchStats } from "../modules/dispatch";
 import type { ScenarioRunReport } from "./ScenarioRunner";
 import type { TelemetryStats } from "./TelemetryPusher";
@@ -96,12 +97,161 @@ function routingLine({ routing }: ScenarioCliReport): string {
   );
 }
 
+function congestionLengthLine(
+  traffic: NonNullable<ScenarioCliReport["metrics"]["traffic"]>
+): string {
+  const length =
+    traffic.congestedLengthKm != null
+      ? `congested road length ${traffic.congestedLengthKm.toFixed(2)} km (heavy+jammed)`
+      : "";
+  const delayed =
+    traffic.delayedLengthKm != null
+      ? `, slow or worse ${traffic.delayedLengthKm.toFixed(2)} km`
+      : "";
+  const byLevel = traffic.roadLengthByLevelKm;
+  const breakdown = byLevel
+    ? ` [free ${byLevel.free.toFixed(2)}, slow ${byLevel.slow.toFixed(2)}, ` +
+      `heavy ${byLevel.heavy.toFixed(2)}, jammed ${byLevel.jammed.toFixed(2)} km` +
+      (byLevel.unrated
+        ? `; ${byLevel.unrated.toFixed(2)} km with under ` +
+          `${traffic.minSegmentVehicles ?? "?"} vehicles not rated`
+        : "") +
+      "]"
+    : "";
+  return length ? `${length}${delayed}${breakdown}${congestionPeak(traffic)}` : "";
+}
+
+/** Time since the start of the run, h:mm. */
+function elapsed(seconds: number): string {
+  const minutes = Math.floor(seconds / 60);
+  return `${Math.floor(minutes / 60)}:${String(minutes % 60).padStart(2, "0")}`;
+}
+
+function congestionPeak(traffic: NonNullable<ScenarioCliReport["metrics"]["traffic"]>): string {
+  const timeline = traffic.congestionTimeline;
+  if (!timeline) return "";
+  const { peak } = timeline;
+  if (!peak) return `, no congestion in any ${timeline.intervalSeconds / 60} min interval`;
+  return (
+    `, peak ${peak.congestedLengthKm.toFixed(2)} km ` +
+    `at ${elapsed(peak.startSeconds)}-${elapsed(peak.endSeconds)} (h:mm into the run), ` +
+    `time average ${timeline.meanCongestedLengthKm.toFixed(3)} km`
+  );
+}
+
 function trafficLine({ metrics: { traffic } }: ScenarioCliReport): string | undefined {
   if (!traffic || traffic.model === "simple") return undefined;
+  const weight =
+    traffic.vehicleWeight && traffic.vehicleWeight !== 1
+      ? `, vehicle weight ×${traffic.vehicleWeight}`
+      : "";
+  const length = congestionLengthLine(traffic);
   return (
     `${traffic.stops} stops, ${traffic.signalDelaySeconds.toFixed(0)}s lost at signals, ` +
-    `longest queue ${traffic.maxQueue}, ${traffic.gridlocksResolved} gridlocks resolved`
+    `longest queue ${traffic.maxQueue}, ${traffic.gridlocksResolved} gridlocks resolved` +
+    weight +
+    (length ? `, ${length}` : "")
   );
+}
+
+/** A readable name for a road row. */
+export function roadLabel(road: RoadCongestionDTO): string {
+  if (road.name) return road.name;
+  return `${road.highway} (way ${road.streetId ?? "?"})`;
+}
+
+/** The roads of a run, worst delay first, as text lines. */
+function roadLines(report: ScenarioCliReport, limit: number): string[] {
+  const traffic = report.metrics.traffic;
+  if (!traffic || traffic.model === "simple" || !traffic.roads?.length) return [];
+  const lines = ["  Most congested roads (by delay):"];
+  for (const [i, road] of traffic.roads.slice(0, limit).entries()) {
+    const travelMinKm = road.meanSpeedKph > 0 ? 60 / road.meanSpeedKph : 0;
+    const freeMinKm = road.freeFlowKph > 0 ? 60 / road.freeFlowKph : 0;
+    const physical =
+      road.lengthKm != null
+        ? `, road length ${road.lengthKm.toFixed(2)} km ` +
+          `(${(road.congestedLengthKm ?? 0).toFixed(2)} km heavy+jammed)`
+        : "";
+    lines.push(
+      `    ${i + 1}. ${roadLabel(road)} [${road.level}] ` +
+        `${road.meanSpeedKph.toFixed(1)}/${road.freeFlowKph.toFixed(1)} km/h ` +
+        `(${(road.speedRatio * 100).toFixed(0)}%), ` +
+        `total delay ${road.delaySeconds.toFixed(0)}s, ` +
+        `avg ${road.meanDelaySeconds.toFixed(0)}s/veh, ` +
+        `travel ${travelMinKm.toFixed(2)} min/km (free ${freeMinKm.toFixed(2)}), ` +
+        `delay distance ${road.meanDelayKm.toFixed(1)} km/veh${physical}`
+    );
+  }
+  return lines;
+}
+
+/** Every road figure of a run as CSV, worst delay first. */
+export function toRoadCsv(report: ScenarioCliReport): string {
+  const traffic = report.metrics.traffic;
+  const rows = traffic?.roads ?? [];
+  const columns = [
+    "rank",
+    "name",
+    "street_id",
+    "highway",
+    "level",
+    "vehicles",
+    "vehicle_seconds",
+    "distance_km",
+    "length_km",
+    "congested_length_km",
+    "mean_speed_kph",
+    "free_flow_kph",
+    "speed_ratio",
+    "delay_seconds",
+    "mean_delay_seconds",
+    "mean_travel_seconds",
+    "mean_free_flow_seconds",
+    "travel_time_ratio",
+    "delay_seconds_per_km",
+    "mean_delay_km",
+    "slow_seconds",
+    "heavy_seconds",
+    "jammed_seconds",
+  ];
+  const cell = (value: string | number | null) => {
+    const text = value === null ? "" : String(value);
+    return /[",\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
+  };
+  const lines = [columns.join(",")];
+  for (const [i, road] of rows.entries()) {
+    lines.push(
+      [
+        i + 1,
+        road.name,
+        road.streetId,
+        road.highway,
+        road.level,
+        road.vehicles,
+        road.vehicleSeconds,
+        road.distanceKm,
+        road.lengthKm,
+        road.congestedLengthKm,
+        road.meanSpeedKph,
+        road.freeFlowKph,
+        road.speedRatio,
+        road.delaySeconds,
+        road.meanDelaySeconds,
+        road.meanTravelSeconds,
+        road.meanFreeFlowSeconds,
+        road.travelTimeRatio,
+        road.delaySecondsPerKm,
+        road.meanDelayKm,
+        road.slowSeconds,
+        road.heavySeconds,
+        road.jammedSeconds,
+      ]
+        .map(cell)
+        .join(",")
+    );
+  }
+  return `${lines.join("\n")}\n`;
 }
 
 /** What came of asking the external dispatcher. */
@@ -147,6 +297,7 @@ export function toText(report: ScenarioCliReport): string {
   if (report.routing.warning) lines.push(`  WARNING: ${report.routing.warning}`);
   const traffic = trafficLine(report);
   if (traffic) lines.push(`  Traffic: ${traffic}`);
+  lines.push(...roadLines(report, 10));
   const { external } = report.dispatch;
   if (external) lines.push(`  External dispatcher: ${dispatchLine(external)}`);
   if (report.telemetry) lines.push(`  Telemetry: ${telemetryLine(report.telemetry)}`);
@@ -308,5 +459,47 @@ export function toMarkdown(report: ScenarioCliReport): string {
   if (report.telemetry) lines.push(`| Telemetry | ${md(telemetryLine(report.telemetry))} |`);
   if (report.recording) lines.push(`| Recording | ${md(report.recording)} |`);
   lines.push("");
+  const trafficStats = report.metrics.traffic;
+  const slowed = (trafficStats?.congestionTimeline?.intervals ?? []).filter(
+    (interval) => interval.delayedLengthKm > 0
+  );
+  if (slowed.length > 0) {
+    lines.push(
+      "### Congested road length over time",
+      "",
+      "Intervals with slow traffic only; time is h:mm into the run.",
+      "",
+      "| Time | Heavy+jammed km | Slow or worse km | Rated km | Observed km |",
+      "| --- | ---: | ---: | ---: | ---: |",
+      ...slowed.map(
+        (interval) =>
+          `| ${elapsed(interval.startSeconds)}-${elapsed(interval.endSeconds)} | ` +
+          `${interval.congestedLengthKm.toFixed(2)} | ${interval.delayedLengthKm.toFixed(2)} | ` +
+          `${interval.ratedLengthKm.toFixed(2)} | ${interval.observedLengthKm.toFixed(2)} |`
+      ),
+      ""
+    );
+  }
+  if (trafficStats && trafficStats.model !== "simple" && trafficStats.roads?.length) {
+    lines.push(
+      "### Most congested roads",
+      "",
+      "| Road | Class | Level | Speed/Free km/h | Ratio | Avg delay s/veh | Travel min/km | Free min/km | Delay km/veh | Length km | Congested km | Vehicles |",
+      "| --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |"
+    );
+    for (const road of trafficStats.roads.slice(0, 20)) {
+      const travelMinKm = road.meanSpeedKph > 0 ? 60 / road.meanSpeedKph : 0;
+      const freeMinKm = road.freeFlowKph > 0 ? 60 / road.freeFlowKph : 0;
+      lines.push(
+        `| ${md(roadLabel(road))} | ${md(road.highway)} | ${road.level} | ` +
+          `${road.meanSpeedKph.toFixed(1)} / ${road.freeFlowKph.toFixed(1)} | ` +
+          `${road.speedRatio.toFixed(2)} | ${road.meanDelaySeconds.toFixed(0)} | ` +
+          `${travelMinKm.toFixed(2)} | ${freeMinKm.toFixed(2)} | ` +
+          `${road.meanDelayKm.toFixed(1)} | ${(road.lengthKm ?? 0).toFixed(2)} | ` +
+          `${(road.congestedLengthKm ?? 0).toFixed(2)} | ${road.vehicles.toFixed(0)} |`
+      );
+    }
+    lines.push("");
+  }
   return lines.join("\n");
 }

@@ -190,9 +190,19 @@ export class ScenarioManager extends EventEmitter {
     });
   }
 
-  /** Like a `set_options` event, the choice stays in force after the run. */
-  private applyTrafficModel({ trafficModel }: Scenario): void {
-    if (trafficModel) this.vehicleManager.setOptions({ trafficModel });
+  /**
+   * Like a `set_options` event, the choice stays in force after the run. The
+   * vehicle weight always follows the scenario (default 1), so a sampled
+   * scenario's weight cannot leak into the next one.
+   */
+  private applyTrafficModel({ trafficModel, vehicleWeight }: Scenario): void {
+    const nextWeight = vehicleWeight ?? 1;
+    const currentWeight = this.vehicleManager.getOptions().vehicleWeight ?? 1;
+    if (!trafficModel && nextWeight === currentWeight) return;
+    this.vehicleManager.setOptions({
+      ...(trafficModel ? { trafficModel } : {}),
+      vehicleWeight: nextWeight,
+    });
   }
 
   /**
