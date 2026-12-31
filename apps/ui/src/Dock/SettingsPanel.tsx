@@ -15,6 +15,7 @@ import AdvancedTuningTab from "./AdvancedTuningTab";
 import { PanelScroll, Tag } from "./DockPanelKit";
 import { FEED_HEALTH_TONE, feedHealth } from "./FeedsSection";
 import type { SettingsTabId } from "./dockSections";
+import { LanguageSelect, useT } from "@/i18n";
 
 export interface SettingsPanelProps {
   tab: SettingsTabId;
@@ -40,17 +41,22 @@ export interface SettingsPanelProps {
  * so `tab` picks a body directly and the panel body holds no tablist of its own.
  */
 export default function SettingsPanel({ tab, advanced, feeds }: SettingsPanelProps) {
-  if (tab === "advanced") {
-    return (
-      <PanelScroll>
-        <SuppressPanelHeader>
-          <AdvancedTuningTab {...advanced} />
-        </SuppressPanelHeader>
-      </PanelScroll>
-    );
-  }
-
-  return <AdapterTab tab={tab} adapter={feeds.adapter} />;
+  return (
+    <div className="flex min-h-0 flex-1 flex-col">
+      <div className="flex h-9 shrink-0 items-center justify-end gap-2 border-b border-border-soft px-4">
+        <LanguageSelect />
+      </div>
+      {tab === "advanced" ? (
+        <PanelScroll>
+          <SuppressPanelHeader>
+            <AdvancedTuningTab {...advanced} />
+          </SuppressPanelHeader>
+        </PanelScroll>
+      ) : (
+        <AdapterTab tab={tab} adapter={feeds.adapter} />
+      )}
+    </div>
+  );
 }
 
 /**
@@ -65,6 +71,7 @@ function AdapterTab({
   tab: "source" | "sinks" | "realism";
   adapter: ReturnType<typeof useAdapterConfig>;
 }) {
+  const tx = useT();
   const { health, config, loading, error, retry, setSource, addSink, removeSink, setRealism } =
     adapter;
   const status = feedHealth(adapter);
@@ -74,7 +81,7 @@ function AdapterTab({
       {/* Said once: without an adapter the empty state below says it. */}
       {!adapter.missing && (
         <div className="flex h-9 shrink-0 items-center gap-2 border-b border-border-soft px-4 text-meta text-muted-foreground">
-          Adapter
+          {tx("Adapter")}
           <Tag tone={FEED_HEALTH_TONE[status]}>{status}</Tag>
         </div>
       )}
@@ -90,25 +97,30 @@ function AdapterTab({
       <PanelScroll>
         <SuppressPanelHeader>
           {adapter.missing ? (
-            <PanelEmptyState className="m-4" icon={<RadioTower />} title="No adapter configured">
-              The simulator runs on its own. An adapter brings in vehicles from another system and
-              publishes their positions. Start one at{" "}
-              <span className="wrap-anywhere text-foreground">{appConfig.adapterUrl}</span>, then
-              check again.
+            <PanelEmptyState
+              className="m-4"
+              icon={<RadioTower />}
+              title={tx("No adapter configured")}
+            >
+              {tx(
+                "The simulator runs on its own. An adapter brings in vehicles from another system and publishes their positions. Start one at"
+              )}{" "}
+              <span className="wrap-anywhere text-foreground">{appConfig.adapterUrl}</span>
+              {tx(", then check again.")}
               <span className="mt-3 block">
                 <Button variant="outline" size="sm" onClick={() => void retry()}>
-                  Check again
+                  {tx("Check again")}
                 </Button>
               </span>
             </PanelEmptyState>
           ) : (loading && !config) || (!health && !error) ? (
             <div className="p-4">
-              <PanelLoadingState>Reading the adapter…</PanelLoadingState>
+              <PanelLoadingState>{tx("Reading the adapter…")}</PanelLoadingState>
             </div>
           ) : !health ? (
             <div className="flex justify-center p-4">
               <Button variant="outline" size="sm" onClick={() => void retry()}>
-                Retry
+                {tx("Retry")}
               </Button>
             </div>
           ) : tab === "source" ? (

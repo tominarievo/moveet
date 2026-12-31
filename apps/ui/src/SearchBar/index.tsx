@@ -28,6 +28,7 @@ import {
   requestConsoleFocus,
 } from "@/lib/focusReturn";
 import { cn } from "@/lib/utils";
+import { t } from "@/i18n";
 import { Highlight, score } from "./fuzzy";
 import { MAP_SEARCH_ID } from "./searchId";
 
@@ -302,8 +303,8 @@ export default function SearchBar({
             }}
             onBlur={() => setFocused(false)}
             onKeyDown={handleKeyDown}
-            placeholder="Search vehicles, roads and places…"
-            aria-label="Search"
+            placeholder={t("Search vehicles, roads and places…")}
+            aria-label={t("Search")}
             aria-autocomplete="list"
             aria-haspopup="listbox"
             aria-expanded={showResults}
@@ -320,7 +321,7 @@ export default function SearchBar({
                 clear();
               }}
               tabIndex={-1}
-              aria-label="Clear"
+              aria-label={t("Clear")}
             >
               <CloseIcon className="size-3.5" />
             </button>
@@ -361,7 +362,7 @@ export default function SearchBar({
           id={LIST_ID}
           role="listbox"
           className={cn(RESULTS_CLASS, "p-1.5")}
-          aria-label="Search results"
+          aria-label={t("Search results")}
         >
           {GROUP_ORDER.map((group) => {
             const groupRows = rows.filter((r) => r.group === group);

@@ -5,6 +5,7 @@ import { MODE_LAUNCH_ITEMS } from "./modeDescriptors";
 import { PlusIcon } from "@/components/Icons";
 import { Kbd } from "./DockBarKit";
 import { ROW_ACTION } from "./DockPanelKit";
+import { useT } from "@/i18n";
 
 export interface ModeLauncherProps {
   /** Starts a map mode. Already guarded by the caller. */
@@ -32,6 +33,7 @@ export default function ModeLauncher({
   open,
   onOpenChange,
 }: ModeLauncherProps) {
+  const tx = useT();
   return (
     <div className="flex items-center">
       <Popover open={open} onOpenChange={onOpenChange}>
@@ -40,7 +42,7 @@ export default function ModeLauncher({
             type="button"
             id="dock-new"
             disabled={disabled}
-            aria-label="New map action"
+            aria-label={tx("New map action")}
             className={cn(
               // Inside the bar rather than a cell of it: its corner is the bar's, less
               // the 4px around it.
@@ -53,11 +55,11 @@ export default function ModeLauncher({
             )}
           >
             <PlusIcon className="size-4" />
-            New
+            {tx("New")}
           </button>
         </PopoverTrigger>
         <PopoverContent
-          aria-label="New map action"
+          aria-label={tx("New map action")}
           align="start"
           side="top"
           sideOffset={12}
@@ -82,10 +84,10 @@ export default function ModeLauncher({
                   </span>
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-label font-medium text-foreground">
-                      {item.label}
+                      {tx(item.label)}
                     </span>
                     <span className="block text-meta text-muted-foreground">
-                      {item.description}
+                      {tx(item.description)}
                     </span>
                   </span>
                   <Kbd>{item.shortcut}</Kbd>

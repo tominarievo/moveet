@@ -22,6 +22,7 @@ import {
   railKeyState,
 } from "./railKey";
 import { isLayerOn, VISIBILITY_LAYERS } from "./visibilityLayers";
+import { useT, type TFunction } from "@/i18n";
 
 /**
  * A corner badge on a key — the trail length, Density's threshold. Same shape
@@ -71,11 +72,13 @@ function nextDensityMode(mode: boolean | undefined, autoOn: boolean): boolean | 
   return mode ? false : undefined;
 }
 
-function densityTitle(mode: boolean | undefined, autoOn: boolean): string {
+function densityTitle(tx: TFunction, mode: boolean | undefined, autoOn: boolean): string {
   if (mode !== undefined) {
-    return mode ? "Density on (press for off)" : "Density off (press for automatic)";
+    return mode ? tx("Density on (press for off)") : tx("Density off (press for automatic)");
   }
-  return autoOn ? "Density on by itself (press for off)" : "Density automatic (press for on)";
+  return autoOn
+    ? tx("Density on by itself (press for off)")
+    : tx("Density automatic (press for on)");
 }
 
 /** Air between the rail and what the camera is fitted to. */
@@ -162,6 +165,7 @@ export default function VisibilityRail({
   vehicleCount,
   densityAuto = false,
 }: VisibilityRailProps) {
+  const tx = useT();
   const trail = useTrailLength();
   const densityHintId = useId();
   const autoHintId = useId();
@@ -189,7 +193,7 @@ export default function VisibilityRail({
     <div
       ref={railRef}
       role="group"
-      aria-label="Layer visibility"
+      aria-label={tx("Layer visibility")}
       // Takes the focus when the keys open on a phone (see `MapInstruments`).
       tabIndex={-1}
       className={cn(
@@ -203,10 +207,10 @@ export default function VisibilityRail({
         "phone:grid phone:w-full phone:grid-cols-2"
       )}
     >
-      <Tip label={named ? "Hide layer names" : "Show layer names"} side="right">
+      <Tip label={named ? tx("Hide layer names") : tx("Show layer names")} side="right">
         <button
           type="button"
-          aria-label={named ? "Layers: hide names" : "Show layer names"}
+          aria-label={named ? tx("Layers: hide names") : tx("Show layer names")}
           onClick={toggleNames}
           className={cn(
             RAIL_KEY,
@@ -219,7 +223,7 @@ export default function VisibilityRail({
           {named ? (
             <>
               <span aria-hidden className="mr-auto text-meta font-semibold text-foreground/90">
-                Layers
+                {tx("Layers")}
               </span>
               <HideNamesIcon />
             </>
@@ -243,7 +247,7 @@ export default function VisibilityRail({
         // key dims and carries the count it is waiting for.
         const densityStarved = isDensity && on && vehicleCount < DENSITY_MIN_VEHICLES;
         const tooClose = isDensity && on && densityTooClose;
-        const note = buildingsMissing
+        const rawNote = buildingsMissing
           ? "No building data for this map"
           : tooClose
             ? "Zoom out to see density"
@@ -252,6 +256,7 @@ export default function VisibilityRail({
               : key === "showSignals" && on
                 ? SIGNALS_NOTES[signalsStatus]
                 : undefined;
+        const note = rawNote ? tx(rawNote) : undefined;
         const automatic = isDensity && densityMode === undefined && !densityStarved;
         const hintId = densityStarved
           ? densityHintId
@@ -261,12 +266,17 @@ export default function VisibilityRail({
               ? autoHintId
               : undefined;
         const title = densityStarved
-          ? `Density — needs ${DENSITY_MIN_VEHICLES}+ vehicles (${vehicleCount} now)`
+          ? tx("Density — needs {min}+ vehicles ({count} now)", {
+              min: DENSITY_MIN_VEHICLES,
+              count: vehicleCount,
+            })
           : note
             ? undefined
             : isDensity
-              ? densityTitle(densityMode, densityAuto)
-              : `${on ? "Hide" : "Show"} ${label}${ZOOM_RANGES[key] ?? ""}`;
+              ? densityTitle(tx, densityMode, densityAuto)
+              : `${tx(on ? "Hide {label}" : "Show {label}", { label: tx(label) })}${tx(
+                  ZOOM_RANGES[key] ?? ""
+                )}`;
         const press = () => {
           if (buildingsMissing) return;
           if (isDensity) onChangeModifiers(key)(nextDensityMode(densityMode, densityAuto));
@@ -295,7 +305,7 @@ export default function VisibilityRail({
                 <button
                   type="button"
                   aria-pressed={on}
-                  aria-label={label}
+                  aria-label={tx(label)}
                   // Not `disabled`: the key stays focusable, so that its reason
                   // can be reached without a mouse.
                   aria-disabled={buildingsMissing || undefined}
@@ -314,7 +324,7 @@ export default function VisibilityRail({
                   )}
                 >
                   {icon}
-                  {named && <RailName>{label}</RailName>}
+                  {named && <RailName>{tx(label)}</RailName>}
                   {named && <RailLamp on={on} />}
                 </button>
               </Tip>
@@ -332,7 +342,10 @@ export default function VisibilityRail({
                 >
                   <span aria-hidden>{`${DENSITY_MIN_VEHICLES}+`}</span>
                   <span className="sr-only">
-                    {`needs ${DENSITY_MIN_VEHICLES}+ vehicles, ${vehicleCount} now`}
+                    {tx("needs {min}+ vehicles, {count} now", {
+                      min: DENSITY_MIN_VEHICLES,
+                      count: vehicleCount,
+                    })}
                   </span>
                 </span>
               )}
@@ -349,7 +362,7 @@ export default function VisibilityRail({
                 >
                   <span aria-hidden>A</span>
                   <span className="sr-only">
-                    Automatic: comes on where vehicles pile up on screen
+                    {tx("Automatic: comes on where vehicles pile up on screen")}
                   </span>
                 </span>
               )}
@@ -376,10 +389,13 @@ export default function VisibilityRail({
                 most of the time. */}
               {isTrails && trailsOn && (
                 <>
-                  <Tip label={`Trail length: ${trail.value} points`} side="right">
+                  <Tip
+                    label={tx("Trail length: {value} points", { value: trail.value })}
+                    side="right"
+                  >
                     <button
                       type="button"
-                      aria-label="Trail length"
+                      aria-label={tx("Trail length")}
                       aria-expanded={trailOpen}
                       onClick={() => setTrailOpen((open) => !open)}
                       className={cn(
@@ -398,7 +414,7 @@ export default function VisibilityRail({
                   {trailOpen && (
                     <div className="absolute left-full top-0 z-10 ml-2 w-[184px] phone:left-0 phone:top-full phone:ml-0 phone:mt-1 animate-fade-in-fast rounded-surface border border-border bg-popover sheen p-3 shadow-floating">
                       <Range
-                        label="Trail length"
+                        label={tx("Trail length")}
                         value={trail.value}
                         min={TRAIL_LENGTH_RANGE.min}
                         max={TRAIL_LENGTH_RANGE.max}

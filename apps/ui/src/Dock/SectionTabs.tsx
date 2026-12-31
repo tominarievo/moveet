@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 import { onTabListKeyDown, tabStop } from "@/lib/rovingTabs";
 import { cn } from "@/lib/utils";
+import { useT } from "@/i18n";
 import type { DockBadges, DockSection, DockTabId } from "./dockSections";
 
 /** The console's body: the panel every section tab controls. */
@@ -44,6 +45,8 @@ export default function SectionTabs({
   onSelectTab,
   className,
 }: SectionTabsProps) {
+  const tx = useT();
+  const sectionLabel = tx(section.label);
   const stripRef = useRef<HTMLDivElement>(null);
   // biome-ignore lint/correctness/useExhaustiveDependencies: runs for a new tab
   useEffect(() => {
@@ -66,7 +69,7 @@ export default function SectionTabs({
         className
       )}
       role="tablist"
-      aria-label={`${section.label} views`}
+      aria-label={tx("{section} views", { section: sectionLabel })}
       onKeyDown={onTabListKeyDown}
     >
       {section.tabs.map((tab) => {
@@ -82,7 +85,11 @@ export default function SectionTabs({
             aria-controls={selected ? CONSOLE_VIEW_ID : undefined}
             tabIndex={tabStop(selected)}
             onClick={() => onSelectTab(tab.id)}
-            title={badge && badge.count > 0 ? `${tab.label}: ${badge.label}` : tab.label}
+            title={
+              badge && badge.count > 0
+                ? tx("{tab}: {badge}", { tab: tx(tab.label), badge: badge.label })
+                : tx(tab.label)
+            }
             className={cn(
               "flex h-7 shrink-0 grow items-center justify-center gap-1.5 whitespace-nowrap px-1.5",
               "text-meta font-medium",
@@ -90,7 +97,7 @@ export default function SectionTabs({
               selected ? "cell-on text-foreground" : "text-muted-foreground hover:text-foreground"
             )}
           >
-            {tab.label}
+            {tx(tab.label)}
             {badge && badge.count > 0 && (
               <span
                 className={cn(

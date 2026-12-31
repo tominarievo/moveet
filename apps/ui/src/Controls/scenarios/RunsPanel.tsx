@@ -13,6 +13,7 @@ import {
 } from "@/lib/compareRuns";
 import { ASSERTION_STATE, VERDICT, describeSetup, loadFailure } from "@/lib/scenarioRuns";
 import { useRequestedRun } from "@/hooks/runFocus";
+import { t } from "@/i18n";
 import { useReconnect } from "@/hooks/useReconnect";
 import { Button } from "@/components/ui/button";
 import { ScenarioIcon } from "@/components/Icons";
@@ -124,14 +125,17 @@ export default function RunsPanel() {
 
   return (
     <>
-      <PanelHeader title="Runs" subtitle="Finished scenario runs and how they were graded." />
+      <PanelHeader
+        title={t("Runs")}
+        subtitle={t("Finished scenario runs and how they were graded.")}
+      />
       <PanelBody className="gap-3">
         {view.kind === "run" && <RunDetail run={view.run} onBack={back} onDelete={remove} />}
         {view.kind === "compare" && <RunComparison a={view.a} b={view.b} onBack={back} />}
         {view.kind === "list" && (
           <>
             {error && <PanelErrorState onRetry={refresh}>{error}</PanelErrorState>}
-            {!list && !error && <PanelLoadingState>Reading runs…</PanelLoadingState>}
+            {!list && !error && <PanelLoadingState>{t("Reading runs…")}</PanelLoadingState>}
             {list && (
               <RunList
                 list={list}
@@ -168,8 +172,8 @@ function RunList({
         </p>
       )}
       {list.runs.length === 0 ? (
-        <PanelEmptyState icon={<ScenarioIcon />} title="No runs yet">
-          Start a scenario and its result is kept here.
+        <PanelEmptyState icon={<ScenarioIcon />} title={t("No runs yet")}>
+          {t("Start a scenario and its result is kept here.")}
         </PanelEmptyState>
       ) : (
         <>
@@ -178,8 +182,8 @@ function RunList({
             summary={
               <span role="status">
                 {selected.length === 0
-                  ? "Tick two runs to compare them"
-                  : `${selected.length} of 2`}
+                  ? t("Tick two runs to compare them")
+                  : t("{count} of 2", { count: selected.length })}
               </span>
             }
           >
@@ -189,7 +193,7 @@ function RunList({
               disabled={selected.length !== 2}
               onClick={() => onOpen(selected)}
             >
-              Compare
+              {t("Compare")}
             </Button>
           </PanelToolbar>
           <LList className="-mt-3">
@@ -284,7 +288,7 @@ function BackRow({ onBack, children }: { onBack: () => void; children?: React.Re
   return (
     <div className="flex items-center justify-between gap-2">
       <Button variant="outline" ref={ref} size="sm" onClick={onBack}>
-        All runs
+        {t("All runs")}
       </Button>
       {children}
     </div>
@@ -310,7 +314,7 @@ function RunDetail({
           onClick={() => (confirming ? void onDelete(run.id) : setConfirming(true))}
           onBlur={() => setConfirming(false)}
         >
-          {confirming ? "Delete for good" : "Delete run"}
+          {confirming ? t("Delete for good") : t("Delete run")}
         </Button>
       </BackRow>
       <div>
@@ -326,9 +330,10 @@ function RunDetail({
           assertions: run.assertions,
           eventErrors: run.eventErrors,
           routing: run.routing,
+          metrics: run.metrics,
         }}
       />
-      <Eyebrow>Metrics</Eyebrow>
+      <Eyebrow>{t("Metrics")}</Eyebrow>
       <dl className="grid grid-cols-[1fr_auto] text-meta">
         {describeMetrics(run).map(({ label, value }) => (
           <div
@@ -380,7 +385,7 @@ function RunComparison({
             onChange={(e) => setOnlyDifferences(e.target.checked)}
             className="size-3.5"
           />
-          Only differences
+          {t("Only differences")}
         </label>
       </BackRow>
 
@@ -400,10 +405,10 @@ function RunComparison({
         </p>
       )}
 
-      <Eyebrow>Assertions</Eyebrow>
+      <Eyebrow>{t("Assertions")}</Eyebrow>
       {assertions.length === 0 ? (
         <p className="text-meta text-muted-foreground">
-          {onlyDifferences ? "No differences." : "Neither run has assertions."}
+          {onlyDifferences ? t("No differences.") : t("Neither run has assertions.")}
         </p>
       ) : (
         <ul className="flex flex-col" aria-label="Assertions compared">
@@ -438,7 +443,7 @@ function RunComparison({
         </ul>
       )}
 
-      <Eyebrow>Metrics</Eyebrow>
+      <Eyebrow>{t("Metrics")}</Eyebrow>
       {metrics.length === 0 ? (
         <p className="text-meta text-muted-foreground">No differences.</p>
       ) : (

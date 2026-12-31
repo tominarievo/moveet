@@ -4,6 +4,7 @@ import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { CloseIcon, Play } from "@/components/Icons";
 import { presenceClass, usePresence } from "@/shell/usePresence";
+import { useT } from "@/i18n";
 
 export interface StartHintProps {
   /** The simulation's `running` flag (from the sim status feed). */
@@ -36,6 +37,7 @@ export interface StartHintProps {
  * pointer events, so the map stays fully draggable.
  */
 export default function StartHint({ running, ready, onStart, className }: StartHintProps) {
+  const tx = useT();
   const [dismissed, setDismissed] = useState(false);
   const [hasRun, setHasRun] = useState(running);
   const [starting, setStarting] = useState(false);
@@ -82,7 +84,7 @@ export default function StartHint({ running, ready, onStart, className }: StartH
     <div
       ref={ref}
       role="status"
-      aria-label="Simulation paused"
+      aria-label={tx("Simulation paused")}
       data-state={state}
       className={cn(
         // Placed by the shell grid's middle-centre track, which already starts
@@ -94,20 +96,27 @@ export default function StartHint({ running, ready, onStart, className }: StartH
       )}
     >
       <div className="flex min-w-0 flex-col @max-[30rem]/shell:pr-8">
-        <span className="text-label font-semibold text-foreground">Simulation is paused</span>
+        <span className="text-label font-semibold text-foreground">
+          {tx("Simulation is paused")}
+        </span>
         <span className="text-meta text-muted-foreground">
-          Start it to get the vehicles moving.
+          {tx("Start it to get the vehicles moving.")}
         </span>
       </div>
-      <Button size="sm" onClick={handleStart} disabled={starting} aria-label="Start simulation">
+      <Button
+        size="sm"
+        onClick={handleStart}
+        disabled={starting}
+        aria-label={tx("Start simulation")}
+      >
         <Play />
-        {starting ? "Starting…" : "Start simulation"}
+        {starting ? tx("Starting…") : tx("Start simulation")}
       </Button>
-      <Tip label="Hide" side="bottom">
+      <Tip label={tx("Hide")} side="bottom">
         <button
           type="button"
           onClick={() => setDismissed(true)}
-          aria-label="Dismiss"
+          aria-label={tx("Dismiss")}
           className={cn(
             "absolute right-2.5 top-3 flex size-6 shrink-0 items-center justify-center rounded-md text-muted-foreground",
             "transition-[color,background-color] duration-fast ease-standard",

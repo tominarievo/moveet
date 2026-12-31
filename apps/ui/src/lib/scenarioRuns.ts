@@ -1,4 +1,5 @@
 import type { StatusTone } from "@/Dock/DockPanelKit";
+import { t } from "@/i18n";
 import type {
   ApiResponse,
   JobAssignmentStrategy,
@@ -9,26 +10,26 @@ import type {
 } from "@/types";
 
 export const VERDICT: Record<ScenarioVerdict, { label: string; tone: StatusTone }> = {
-  pending: { label: "In progress", tone: "accent" },
-  passed: { label: "Passed", tone: "ok" },
-  failed: { label: "Failed", tone: "error" },
-  not_graded: { label: "Not graded", tone: "idle" },
+  pending: { label: t("In progress"), tone: "accent" },
+  passed: { label: t("Passed"), tone: "ok" },
+  failed: { label: t("Failed"), tone: "error" },
+  not_graded: { label: t("Not graded"), tone: "idle" },
 };
 
 export const ASSERTION_STATE: Record<ScenarioAssertionState, { label: string; tone: StatusTone }> =
   {
-    pending: { label: "Pending", tone: "accent" },
-    passed: { label: "Pass", tone: "ok" },
-    failed: { label: "Fail", tone: "error" },
-    skipped: { label: "Skipped", tone: "idle" },
+    pending: { label: t("Pending"), tone: "accent" },
+    passed: { label: t("Pass"), tone: "ok" },
+    failed: { label: t("Fail"), tone: "error" },
+    skipped: { label: t("Skipped"), tone: "idle" },
   };
 
 export const STRATEGY: Record<JobAssignmentStrategy, string> = {
-  nearest: "Nearest",
-  best_eta: "Best ETA",
-  insertion: "Insertion",
-  external: "External dispatcher",
-  manual: "Manual",
+  nearest: t("Nearest"),
+  best_eta: t("Best ETA"),
+  insertion: t("Insertion"),
+  external: t("External dispatcher"),
+  manual: t("Manual"),
 };
 
 export const countOf = (n: number, thing: string) => `${n} ${thing}${n === 1 ? "" : "s"}`;
@@ -38,13 +39,15 @@ export function describeSetup({
   seed,
   setup,
 }: Pick<ScenarioRunSummary, "seed" | "setup">): string[] {
-  const seeded = seed === null ? "no seed" : `seed ${seed}`;
+  const seeded = seed === null ? t("no seed") : t("seed {seed}", { seed });
   if (!setup) return [seeded];
   const strategy = STRATEGY[setup.strategy];
   return [
-    setup.mode === "live" ? "Live" : `Repeatable, ${seeded}`,
-    setup.forced ? strategy : `${strategy} by default`,
-    `${countOf(setup.vehicles, "vehicle")} at start`,
+    setup.mode === "live" ? t("Live") : `${t("Repeatable")}, ${seeded}`,
+    setup.forced ? strategy : t("{strategy} by default", { strategy }),
+    setup.vehicles === 1
+      ? t("{count} vehicle at start", { count: setup.vehicles })
+      : t("{count} vehicles at start", { count: setup.vehicles }),
   ];
 }
 
@@ -53,25 +56,44 @@ export function loadFailure(what: string, { error, status }: ApiResponse<unknown
   // Browsers word a request that got no answer each in their own way.
   const unanswered = status === undefined && (!error || /fetch|network|load failed/i.test(error));
   return unanswered
-    ? `Could not load the ${what}: the simulator does not answer. This loads by itself once it is back.`
-    : `Could not load the ${what}: ${error}`;
+    ? t(
+        "Could not load the {what}: the simulator does not answer. This loads by itself once it is back.",
+        { what }
+      )
+    : t("Could not load the {what}: {error}", { what, error: error ?? "" });
 }
 
 /** One line on why the run got its verdict. */
 export function explainVerdict(run: ScenarioRunResult): string {
   if (run.assertions.length === 0) {
-    return "This scenario has no assertions, so its runs are not graded.";
+    return t("This scenario has no assertions, so its runs are not graded.");
   }
-  if (run.outcome === "stopped") return "Stopped before the end, so it was not graded.";
-  if (run.verdict === "pending") return "Values so far. Assertions are judged when the run ends.";
+  if (run.outcome === "stopped") return t("Stopped before the end, so it was not graded.");
+  if (run.verdict === "pending")
+    return t("Values so far. Assertions are judged when the run ends.");
   const total = run.assertions.length;
   const passed = run.assertions.filter((a) => a.state === "passed").length;
-  const held = `${passed} of ${total} assertion${total === 1 ? "" : "s"} held`;
+  const held =
+    total === 1
+      ? t("{passed} of {total} assertion held", { passed, total })
+      : t("{passed} of {total} assertions held", { passed, total });
   const errors = run.eventErrors.length;
   const searches = run.routing.failed;
   const broken = [
-    ...(errors > 0 ? [`${errors} event${errors === 1 ? "" : "s"} failed to run`] : []),
-    ...(searches > 0 ? [`${searches} route search${searches === 1 ? "" : "es"} failed`] : []),
+    ...(errors > 0
+      ? [
+          errors === 1
+            ? t("{count} event failed to run", { count: errors })
+            : t("{count} events failed to run", { count: errors }),
+        ]
+      : []),
+    ...(searches > 0
+      ? [
+          searches === 1
+            ? t("{count} route search failed", { count: searches })
+            : t("{count} route searches failed", { count: searches }),
+        ]
+      : []),
   ];
   if (broken.length === 0) return `${held}.`;
   return broken.length === 1 ? `${held}, and ${broken[0]}.` : `${held}, ${broken.join(" and ")}.`;

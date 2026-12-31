@@ -7,9 +7,11 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import type { ApiResponse, ScenarioFile } from "@/types";
 import SaveScenarioDialog from "./SaveScenarioDialog";
+import { t, useT } from "@/i18n";
 
 /** Turns one recording into a scenario file: the trips and incidents in it, on a timeline. */
 export default function RecordingToScenario({ fileName }: { fileName: string }) {
+  const tx = useT();
   const id = useId();
   const [open, setOpen] = useState(false);
   const [name, setName] = useState("");
@@ -32,26 +34,38 @@ export default function RecordingToScenario({ fileName }: { fileName: string }) 
         variant="outline"
         size="xs"
         onClick={() => setOpen(true)}
-        aria-label={`Save recording ${fileName} as a scenario`}
+        aria-label={tx("Save recording {file} as a scenario", { file: fileName })}
       >
-        Save as scenario
+        {tx("Save as scenario")}
       </Button>
       {open && (
         <SaveScenarioDialog
-          title="Save as scenario"
-          description="Keeps the trips and incidents of this recording as a timeline. Vehicles are not spawned: it drives those already there, by id."
+          title={tx("Save as scenario")}
+          description={tx(
+            "Keeps the trips and incidents of this recording as a timeline. Vehicles are not spawned: it drives those already there, by id."
+          )}
           suggestedName={slugify(base)}
           onSave={save}
           onSaved={(file) => {
             setOpen(false);
             const events = file.eventCount ?? 0;
-            toast.success(`Saved ${file.fileName} with ${events} event${events === 1 ? "" : "s"}`);
+            toast.success(
+              t(
+                events === 1
+                  ? "Saved {file} with {count} event"
+                  : "Saved {file} with {count} events",
+                {
+                  file: file.fileName,
+                  count: events,
+                }
+              )
+            );
           }}
           onClose={() => setOpen(false)}
         >
           <div className="flex flex-col gap-1.5">
             <Label htmlFor={`${id}-name`} className="text-meta text-muted-foreground">
-              Scenario name
+              {tx("Scenario name")}
             </Label>
             <Input
               id={`${id}-name`}
@@ -62,7 +76,7 @@ export default function RecordingToScenario({ fileName }: { fileName: string }) 
           </div>
           <div className="flex flex-col gap-1.5">
             <Label htmlFor={`${id}-description`} className="text-meta text-muted-foreground">
-              Description (optional)
+              {tx("Description (optional)")}
             </Label>
             <Input
               id={`${id}-description`}
