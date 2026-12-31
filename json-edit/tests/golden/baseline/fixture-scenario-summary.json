@@ -1,0 +1,112 @@
+{
+  "generatedAt": "2026-12-30T22:37:42",
+  "name": "Toyama 5km workplace->store->home + home round trips (1:5, Huff share)",
+  "duration": 64800,
+  "scenarioStartHour": 7.0,
+  "scale": 5.0,
+  "seed": 20261229,
+  "beta": 0.5,
+  "area": {
+    "type": "radius",
+    "label": "circle radius 1.5 km",
+    "centerLat": 36.67708333333333,
+    "centerLon": 137.290625,
+    "radiusKm": 1.5
+  },
+  "tradeArea": {
+    "type": "radius",
+    "label": "circle radius 1.5 km",
+    "centerLat": 36.67708333333333,
+    "centerLon": 137.290625,
+    "radiusKm": 1.5
+  },
+  "audience": [
+    {
+      "age_min": 20,
+      "age_max": 34,
+      "sex": "female",
+      "daily_visit_rate": 0.2
+    },
+    {
+      "age_min": 50,
+      "age_max": 64,
+      "sex": "male",
+      "daily_visit_rate": 0.1
+    }
+  ],
+  "mode": {
+    "car_share": 0.8
+  },
+  "populationInArea": 12323,
+  "eligiblePopulation": 2549,
+  "eligibleShare": 0.206849,
+  "estimatedDailyVisitors": 387,
+  "averageVisitRate": 0.151903,
+  "eligibleEmployees": 973,
+  "eligibleHomePopulation": 1576,
+  "targetStore": {
+    "id": "fixture_target",
+    "name": "Fixture Target",
+    "lat": 36.67708333333333,
+    "lon": 137.290625,
+    "attractiveness": 1.2
+  },
+  "competitors": [
+    {
+      "id": "fixture_comp_1",
+      "name": "Fixture Competitor 1",
+      "lat": 36.68125,
+      "lon": 137.296875,
+      "attractiveness": 1.0,
+      "distanceKm": 0.725
+    },
+    {
+      "id": "fixture_comp_2",
+      "name": "Fixture Competitor 2",
+      "lat": 36.66875,
+      "lon": 137.284375,
+      "attractiveness": 0.8,
+      "distanceKm": 1.081
+    }
+  ],
+  "homePopulation": "nonworkers",
+  "counts": {
+    "workerPotential": 30,
+    "workerKept": 13,
+    "workerCarTrips": 10,
+    "homePotential": 48,
+    "homeKept": 20,
+    "homeCarTrips": 16,
+    "totalKept": 33,
+    "vehicles": 26,
+    "events": 78,
+    "waypoints": 52,
+    "populationTotal": 12323,
+    "eligiblePopulation": 2549,
+    "employeeTotal": 4705,
+    "eligibleEmployeeTotal": 973,
+    "homePopulationEligible": 1576,
+    "populationMeshes": 28,
+    "employeeMeshes": 28
+  },
+  "shares": {
+    "workerAverage": 0.426844,
+    "homeAverage": 0.422996,
+    "min": 0.366045,
+    "max": 0.508067
+  },
+  "actualVisitorsEstimate": {
+    "workers": 65,
+    "homeResidents": 100,
+    "total": 165,
+    "workersCar": 50,
+    "homeCar": 80,
+    "carVisitorsTotal": 130
+  },
+  "files": {
+    "scenario": "./data/scenario.json",
+    "trips": "./data/trips.csv",
+    "shares": "./data/shares.csv",
+    "meta": "./data/meta.md"
+  }
+}

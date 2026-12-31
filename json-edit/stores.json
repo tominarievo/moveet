@@ -1,0 +1,97 @@
+{
+  "scale": 1,
+  "exclude_origin_meshes": ["553702044", "553702151"],
+  "trade_area": {
+    "type": "Polygon",
+    "coordinates": [
+      [
+        [137.2879421, 36.6875247],
+        [137.2917418, 36.6865998],
+        [137.2896717, 36.6865726],
+        [137.2888915, 36.6843962],
+        [137.2845154, 36.6854844],
+        [137.2811909, 36.684641],
+        [137.2822479, 36.6780624],
+        [137.2500681, 36.6796891],
+        [137.2421027, 36.6797495],
+        [137.2440175, 36.6858914],
+        [137.2511138, 36.6937494],
+        [137.2546057, 36.6936591],
+        [137.2624996, 36.6940998],
+        [137.2741025, 36.6953643],
+        [137.2772214, 36.6953596],
+        [137.278782, 36.6862189],
+        [137.2856012, 36.6875247],
+        [137.2879421, 36.6875247]
+      ]
+    ]
+  },
+  "audience": [
+    {
+      "age_min": 30,
+      "age_max": 60,
+      "sex": "female",
+      "daily_visit_rate": 0.8
+    },
+    {
+      "age_min": 20,
+      "age_max": 59,
+      "sex": "male",
+      "daily_visit_rate": 0.25
+    }
+  ],
+  "mode": {
+    "car_share": 0.9
+  },
+  "target_store": {
+    "id": "target",
+    "name": "対象店舗",
+    "lat": 36.6871115892199,
+    "lon": 137.29116347169855,
+    "attractiveness": 1
+  },
+  "competitors": [
+    {
+      "id": "mizukami",
+      "name": "みずかみストアー",
+      "lat": 36.698682,
+      "lon": 137.317612,
+      "attractiveness": 0.5,
+      "source": "OSM shop=supermarket (toyama-5km map)"
+    },
+    {
+      "id": "osakaya_shinjo",
+      "name": "大阪屋ショップ 新庄店",
+      "lat": 36.697278,
+      "lon": 137.252991,
+      "attractiveness": 1,
+      "source": "OSM shop=supermarket (toyama-5km map)"
+    },
+    {
+      "id": "albis_tateyama",
+      "name": "アルビス立山インター店",
+      "lat": 36.684544,
+      "lon": 137.332192,
+      "attractiveness": 1,
+      "source": "OSM shop=supermarket (toyama-5km map)"
+    },
+    {
+      "id": "osakaya",
+      "name": "大阪屋ショップ",
+      "lat": 36.684162,
+      "lon": 137.26551,
+      "attractiveness": 1,
+      "source": "OSM shop=supermarket (toyama-5km map)"
+    },
+    {
+      "id": "competitor-6",
+      "name": "シマヤ",
+      "lat": 36.6851178,
+      "lon": 137.294741,
+      "attractiveness": 1
+    }
+  ],
+  "huff": {
+    "decay_beta_per_km": 0.3
+  }
+}
