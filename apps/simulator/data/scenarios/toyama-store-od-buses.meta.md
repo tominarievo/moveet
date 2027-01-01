@@ -27,7 +27,7 @@ Routing: 3438 requested, 3438 routed, 0 without a route, 0 superseded, 0 failed
 Traffic: 5344 stops, 141124s lost at signals, longest queue 5, 0 gridlocks resolved
 PASS all jobs completed
 PASS failed jobs <= 0
-PASS fleet keeps moving (average >= 10 km/h)  got 28.45 km/h (552 vehicles)
+PASS 車両が走り続ける(平均 10 km/h 以上)  got 28.45 km/h (552 vehicles)
 PASSED (3 assertions)
 ```
 

@@ -75,7 +75,7 @@ Run with `IDLE_VEHICLES=hold`, `--vehicles 0`, seed 1, on `toyama-5km`:
 Vehicles: 52, avg 20.4 km/h, 269.05 km driven
 Routing: 550 requested, 550 routed, 0 without a route, 0 superseded, 0 failed
 Traffic: 161 stops, 5377s lost at signals, longest queue 1, 0 gridlocks resolved
-PASS buses keep moving (fleet average >= 10 km/h)  got 20.38 km/h (52 vehicles)
+PASS バスが走り続ける(全車両の平均 10 km/h 以上)  got 20.38 km/h (52 vehicles)
 PASSED (1 assertions)
 ```
 
