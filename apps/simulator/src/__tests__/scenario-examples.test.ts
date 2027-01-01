@@ -57,19 +57,19 @@ const expectedScenarios: Record<
     city: "nairobi",
   },
   "toyama-buses.json": {
-    name: "Toyama 5km GTFS buses — 1/5 weekday sample (2027-01-13)",
+    name: "富山5km圏 GTFSバス — 平日の5分の1抽出(2027-01-13)",
     duration: 64800,
     minEvents: 156,
     city: "toyama",
   },
   "toyama-store-od.json": {
-    name: "Toyama 5km store OD — workers 16-20, residents 20-24 (1:100)",
+    name: "富山5km圏 店舗OD — 従業者16-20時・居住者20-24時(1:100)",
     duration: 64800,
     minEvents: 1445,
     city: "toyama",
   },
   "toyama-store-od-buses.json": {
-    name: "Toyama 5km store OD + 1/5 GTFS buses (2027-01-13)",
+    name: "富山5km圏 店舗OD+GTFSバス5分の1抽出(2027-01-13)",
     duration: 64800,
     minEvents: 1601,
     city: "toyama",

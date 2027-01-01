@@ -1,6 +1,6 @@
 {
-  "name": "Toyama 5km GTFS buses — 1/5 weekday sample (2027-01-13)",
-  "description": "One in five weekday bus trips from Toyama GTFS feeds that enter the toyama-5km map bbox, sampled on 2027-01-13 (regular Wednesday; the year-end period uses holiday timetables). Feeds: Toyama Chihou Railway bus (chitetsubus), Kamiichi town bus (kamiichi), Horikawa-minami community bus (horikawaminamicommunitybus), Tateyama town bus (tateyama). Trips are clipped to the longest consecutive run of stops inside the map bbox. Each sampled trip spawns one bus at its first in-map stop at the GTFS departure time and dispatches it along the remaining in-map stops. Bus profile avoids residential roads; GTFS has no scheduled dwell, so each stop uses dwellTime=1s. Run with IDLE_VEHICLES=hold so buses stay at their last stop instead of roaming. Scenario clock starts 07:00; at=0 is 07:00 and duration=64800 runs to 01:00 the next day. See toyama-buses.meta.md and toyama-buses-trips.csv for sources, sampling and every sampled trip.",
+  "name": "富山5km圏 GTFSバス — 平日の5分の1抽出(2027-01-13)",
+  "description": "富山県内のGTFSデータから、toyama-5km の地図範囲に入る平日のバス便を5便に1便の割合で抽出したシナリオです。対象日は2027-01-13(通常ダイヤの水曜日。年末年始は休日ダイヤのため避けています)。使用フィード: 富山地方鉄道バス(chitetsubus)、上市町営バス(kamiichi)、堀川南地域コミュニティバス(horikawaminamicommunitybus)、立山町営バス(tateyama)。各便は、地図範囲内で停留所が最も長く連続する区間に切り取っています。抽出した便ごとに、範囲内の最初の停留所にGTFSの発車時刻でバスを1台出現させ、残りの停留所を順に走らせます。バスは生活道路を避けて走ります。GTFSに停車時間の定めがないため、各停留所の停車は dwellTime=1 秒です。バスが最後の停留所にとどまり、走り回らないように、IDLE_VEHICLES=hold で実行してください。シナリオの時計は07:00に始まります。at=0 が07:00で、duration=64800 は翌日01:00までです。出典、抽出方法、全抽出便は toyama-buses.meta.md と toyama-buses-trips.csv を参照してください。",
   "city": "toyama",
   "version": 1,
   "duration": 64800,
@@ -4714,7 +4714,7 @@
     {
       "type": "fleet_avg_speed",
       "atLeastKph": 10,
-      "label": "buses keep moving (fleet average >= 10 km/h)"
+      "label": "バスが走り続ける(全車両の平均 10 km/h 以上)"
     }
   ]
 }
