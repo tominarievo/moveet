@@ -1,11 +1,12 @@
 import type { IncidentDTO, IncidentType } from "@/types";
 import { formatDuration } from "@/utils/duration";
 import { formatSimulatedTime } from "./simulatedTime";
+import { t } from "@/i18n";
 
 export const INCIDENT_TYPES: { value: IncidentType; label: string }[] = [
-  { value: "accident", label: "Accident" },
-  { value: "closure", label: "Road closure" },
-  { value: "construction", label: "Construction" },
+  { value: "accident", label: t("Accident") },
+  { value: "closure", label: t("Road closure") },
+  { value: "construction", label: t("Construction") },
 ];
 
 const MINUTE = 60_000;
@@ -31,9 +32,9 @@ export const DURATIONS: IncidentDuration[] = [
 ];
 
 export const SEVERITIES = [
-  { value: 0.2, label: "Minor" },
-  { value: 0.5, label: "Elevated" },
-  { value: 0.8, label: "Critical" },
+  { value: 0.2, label: t("Minor") },
+  { value: 0.5, label: t("Elevated") },
+  { value: 0.8, label: t("Critical") },
 ];
 
 /** What the next incident placed by hand gets. */
@@ -54,13 +55,13 @@ export const hasSeverity = (type: IncidentType) => type !== "closure";
 
 /** `30 min`, `4 h`, `Until removed`. */
 export function durationLabel(duration: IncidentDuration): string {
-  return duration === null ? "Until removed" : formatDuration(duration / 1000);
+  return duration === null ? t("Until removed") : formatDuration(duration / 1000);
 }
 
 /** The word for it: a bare "42%" did not say of what. */
 export function severityName(severity: number): string {
-  if (severity >= 0.66) return "Critical";
-  return severity >= 0.33 ? "Elevated" : "Minor";
+  if (severity >= 0.66) return t("Critical");
+  return severity >= 0.33 ? t("Elevated") : t("Minor");
 }
 
 export function incidentName(type: IncidentType): string {
@@ -72,7 +73,9 @@ export function describeIncident({ type, severity, expiresAt }: IncidentDTO): st
   return [
     incidentName(type),
     hasSeverity(type) && severityName(severity).toLowerCase(),
-    expiresAt === null ? "until removed" : `ends ${formatSimulatedTime(expiresAt)}`,
+    expiresAt === null
+      ? t("until removed")
+      : t("ends {expiresAt}", { expiresAt: formatSimulatedTime(expiresAt) }),
   ]
     .filter(Boolean)
     .join(", ");

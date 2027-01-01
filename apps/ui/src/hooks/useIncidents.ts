@@ -10,6 +10,7 @@ import {
 import { toast, toErrorMessage } from "@/lib/toast";
 import type { IncidentDTO, IncidentType } from "@/types";
 import { useSnapshot } from "./useSnapshot";
+import { t } from "@/i18n";
 
 export interface UseIncidents {
   incidents: IncidentDTO[];
@@ -73,7 +74,7 @@ export function useIncidents(): UseIncidents {
         });
         if (res.error) toast.error(res.error);
       } catch (e) {
-        toast.error(toErrorMessage(e, "The incident could not be created"));
+        toast.error(toErrorMessage(e, t("The incident could not be created")));
       }
     },
     [settings]

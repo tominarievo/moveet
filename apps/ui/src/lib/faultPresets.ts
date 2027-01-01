@@ -4,17 +4,18 @@ import type {
   DeviceFaultProfile,
   DeviceFaultStatus,
 } from "@/types";
+import { t } from "@/i18n";
 
 /** Operator-facing wording for the wire's snake_case fault kinds. */
 export const FAULT_KIND_LABEL: Record<DeviceFaultKind, string> = {
-  frozen_gps: "frozen",
-  clock_skew: "clock",
-  duplicate: "duplicate",
-  out_of_order: "reordered",
-  battery_dead: "battery",
-  teleport: "spoofed",
-  gps_drift: "drift",
-  signal_loss: "no signal",
+  frozen_gps: t("frozen"),
+  clock_skew: t("clock"),
+  duplicate: t("duplicate"),
+  out_of_order: t("reordered"),
+  battery_dead: t("battery"),
+  teleport: t("spoofed"),
+  gps_drift: t("drift"),
+  signal_loss: t("no signal"),
 };
 
 export interface FaultPreset {
@@ -35,24 +36,24 @@ export interface FaultPreset {
 export const FAULT_PRESETS: FaultPreset[] = [
   {
     id: "flaky-gps",
-    label: "Flaky GPS",
-    hint: "The tracker latches its last fix for seconds at a time",
+    label: t("Flaky GPS"),
+    hint: t("The tracker latches its last fix for seconds at a time"),
     profile: {
       frozenGps: { probability: 0.15, minDurationMs: 5_000, maxDurationMs: 20_000 },
     },
   },
   {
     id: "bad-clock",
-    label: "Bad clock",
-    hint: "Device timestamps run 45s late and drift further as it runs",
+    label: t("Bad clock"),
+    hint: t("Device timestamps run 45s late and drift further as it runs"),
     profile: {
       clockSkew: { offsetMs: -45_000, driftMsPerMinute: 250 },
     },
   },
   {
     id: "chatty",
-    label: "Chatty",
-    hint: "Retransmits: duplicate samples, and some arriving out of order",
+    label: t("Chatty"),
+    hint: t("Retransmits: duplicate samples, and some arriving out of order"),
     profile: {
       duplicate: { probability: 0.25, maxCopies: 2 },
       outOfOrder: { probability: 0.15, holdMs: 4_000 },
@@ -60,64 +61,64 @@ export const FAULT_PRESETS: FaultPreset[] = [
   },
   {
     id: "dying-battery",
-    label: "Dying battery",
-    hint: "Drains fast from 40% and goes silent at 5%",
+    label: t("Dying battery"),
+    hint: t("Drains fast from 40% and goes silent at 5%"),
     profile: {
       battery: { initialPercent: 40, drainPercentPerHour: 120, dieAtPercent: 5 },
     },
   },
   {
     id: "spoofed",
-    label: "Spoofed",
-    hint: "Position jumps up to 2km away and holds there briefly",
+    label: t("Spoofed"),
+    hint: t("Position jumps up to 2km away and holds there briefly"),
     profile: {
       teleport: { probability: 0.08, radiusMeters: 2000, holdMs: 10_000 },
     },
   },
   {
     id: "weak-signal",
-    label: "Weak signal",
-    hint: "Loses a third of its uplink and delivers the backlog late, back-dated",
+    label: t("Weak signal"),
+    hint: t("Loses a third of its uplink and delivers the backlog late, back-dated"),
     profile: {
       signal: { lossProbability: 0.35, storeAndForward: true },
     },
   },
   {
     id: "gps-drift",
-    label: "GPS drift",
-    hint: "The fix wanders about 15m around the true position",
+    label: t("GPS drift"),
+    hint: t("The fix wanders about 15m around the true position"),
     profile: {
       gpsDrift: { sigmaMeters: 15, tauSeconds: 30 },
     },
   },
   {
     id: "frozen-gps",
-    label: "Frozen GPS",
-    hint: "The fix stops moving entirely, ten minutes at a time",
+    label: t("Frozen GPS"),
+    hint: t("The fix stops moving entirely, ten minutes at a time"),
     profile: {
       frozenGps: { probability: 1, minDurationMs: 600_000, maxDurationMs: 600_000 },
     },
   },
   {
     id: "low-battery",
-    label: "Low battery",
-    hint: "Starts at 15% and drains slowly; goes silent at 3%",
+    label: t("Low battery"),
+    hint: t("Starts at 15% and drains slowly; goes silent at 3%"),
     profile: {
       battery: { initialPercent: 15, drainPercentPerHour: 20, dieAtPercent: 3 },
     },
   },
   {
     id: "offline",
-    label: "Offline",
-    hint: "No uplink at all; the backlog arrives back-dated once it ends",
+    label: t("Offline"),
+    hint: t("No uplink at all; the backlog arrives back-dated once it ends"),
     profile: {
       signal: { lossProbability: 1, storeAndForward: true },
     },
   },
   {
     id: "worst-case",
-    label: "Worst case",
-    hint: "Everything at once — the integration test nobody wants to fail",
+    label: t("Worst case"),
+    hint: t("Everything at once — the integration test nobody wants to fail"),
     profile: {
       frozenGps: { probability: 0.1, minDurationMs: 4_000, maxDurationMs: 15_000 },
       clockSkew: { offsetMs: 30_000, driftMsPerMinute: 100 },
@@ -132,16 +133,27 @@ export const FAULT_PRESETS: FaultPreset[] = [
 /** One-line summary of what a profile does, for a list row. */
 export function describeProfile(profile: DeviceFaultProfile): string {
   const parts: string[] = [];
-  if (profile.frozenGps) parts.push(`freeze ${pct(profile.frozenGps.probability)}`);
-  if (profile.clockSkew) parts.push(`skew ${Math.round(profile.clockSkew.offsetMs / 1000)}s`);
-  if (profile.duplicate) parts.push(`dupe ${pct(profile.duplicate.probability)}`);
-  if (profile.outOfOrder) parts.push(`reorder ${pct(profile.outOfOrder.probability)}`);
-  if (profile.battery) parts.push(`battery ${profile.battery.initialPercent}%`);
-  if (profile.teleport) parts.push(`spoof ${pct(profile.teleport.probability)}`);
-  if (profile.gpsDrift) parts.push(`drift ${profile.gpsDrift.sigmaMeters}m`);
-  if (profile.signal) parts.push(`signal loss ${pct(profile.signal.lossProbability)}`);
-  if (profile.reporting) parts.push(`every ${profile.reporting.periodMs / 1000}s`);
-  return parts.length > 0 ? parts.join(" · ") : "nothing armed";
+  if (profile.frozenGps)
+    parts.push(t("freeze {probability}", { probability: pct(profile.frozenGps.probability) }));
+  if (profile.clockSkew)
+    parts.push(t("skew {offsetMs}s", { offsetMs: Math.round(profile.clockSkew.offsetMs / 1000) }));
+  if (profile.duplicate)
+    parts.push(t("dupe {probability}", { probability: pct(profile.duplicate.probability) }));
+  if (profile.outOfOrder)
+    parts.push(t("reorder {probability}", { probability: pct(profile.outOfOrder.probability) }));
+  if (profile.battery)
+    parts.push(t("battery {initialPercent}%", { initialPercent: profile.battery.initialPercent }));
+  if (profile.teleport)
+    parts.push(t("spoof {probability}", { probability: pct(profile.teleport.probability) }));
+  if (profile.gpsDrift)
+    parts.push(t("drift {sigmaMeters}m", { sigmaMeters: profile.gpsDrift.sigmaMeters }));
+  if (profile.signal)
+    parts.push(
+      t("signal loss {lossProbability}", { lossProbability: pct(profile.signal.lossProbability) })
+    );
+  if (profile.reporting)
+    parts.push(t("every {periodMs}s", { periodMs: profile.reporting.periodMs / 1000 }));
+  return parts.length > 0 ? parts.join(" · ") : t("nothing armed");
 }
 
 /**

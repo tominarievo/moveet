@@ -21,6 +21,7 @@ import { FAULT_KIND_LABEL } from "@/lib/faultPresets";
 import type { DeviceFaultInfo } from "@/types";
 export { inspectorTitle } from "./inspectorTitle";
 import VehicleConditions, { type VehicleConditionsProps } from "./VehicleConditions";
+import { t, tc } from "@/i18n";
 
 /**
  * The console's Inspect view: whatever the map currently has selected.
@@ -135,9 +136,9 @@ function DeviceFaults({ faults, isOffline }: { faults?: DeviceFaultInfo; isOffli
   return (
     <div className="shrink-0 border-t border-border-soft pt-3">
       <div className="flex items-center justify-between gap-2 px-4">
-        <Eyebrow>Device</Eyebrow>
+        <Eyebrow>{t("Device")}</Eyebrow>
         {active.length === 0 ? (
-          <Tag tone="ok">Reporting clean</Tag>
+          <Tag tone="ok">{t("Reporting clean")}</Tag>
         ) : (
           <span className="flex flex-wrap justify-end gap-1">
             {active.map((kind) => (
@@ -150,14 +151,14 @@ function DeviceFaults({ faults, isOffline }: { faults?: DeviceFaultInfo; isOffli
       </div>
       <Facts>
         {battery != null && (
-          <Fact label="Battery">
+          <Fact label={t("Battery")}>
             <span className={cn(mono, battery <= 10 && "text-status-error")}>
               {`${Math.round(battery)}%`}
             </span>
           </Fact>
         )}
         {skewSeconds != null && skewSeconds !== 0 && (
-          <Fact label="Clock skew">
+          <Fact label={t("Clock skew")}>
             <span className={cn(mono, "text-status-warn")}>
               {skewSeconds > 0 ? "+" : "−"}
               {formatExactDuration(Math.abs(skewSeconds))}
@@ -166,7 +167,7 @@ function DeviceFaults({ faults, isOffline }: { faults?: DeviceFaultInfo; isOffli
         )}
         {/* An offline device's last fix is dated at the top. */}
         {!isOffline && faults.reportedAt != null && (
-          <Fact label="Device time">
+          <Fact label={t("Device time")}>
             <DeviceTime at={faults.reportedAt + (faults.skewMs ?? 0)} />
           </Fact>
         )}
@@ -186,15 +187,15 @@ function RoadSummary({ road }: { road: Road }) {
   const middle = points[Math.floor(points.length / 2)];
   return (
     <Facts>
-      <Fact label="Type">Road</Fact>
-      <Fact label="Length">
+      <Fact label={t("Type")}>{t("Road")}</Fact>
+      <Fact label={t("Length")}>
         <span className={mono}>{formatLength(roadLengthKm(road))}</span>
       </Fact>
-      <Fact label="Segments">
+      <Fact label={t("Segments")}>
         <span className={mono}>{road.streets.length}</span>
       </Fact>
       {middle && (
-        <Fact label="Midpoint" wide>
+        <Fact label={t("Midpoint")} wide>
           <span className={mono}>{formatCoords(middle)}</span>
         </Fact>
       )}
@@ -219,43 +220,49 @@ export default function Inspector({ vehicle, poi, road, fleet, job, conditions }
   const isOffline = status === "offline";
 
   return (
-    <div role="region" aria-label="Inspector" className="flex min-h-0 flex-1 flex-col">
+    <div role="region" aria-label={t("Inspector")} className="flex min-h-0 flex-1 flex-col">
       {vehicle && (
         <div className="flex min-h-0 flex-1 flex-col">
           {/* Identity stays pinned; the analysis sections below it scroll. */}
           <div className="shrink-0">
             <Facts>
-              <Fact label="Status">
+              <Fact label={t("Status")}>
                 <span className="flex items-center gap-1.5">
                   <StatusDot tone={VEHICLE_STATUS_TONE[status]} />
                   {statusLabel(vehicle, status)}
                 </span>
               </Fact>
-              <Fact label="Speed">
-                {speed === null ? "Unknown" : <span className={mono}>{speed} km/h</span>}
+              <Fact label={t("Speed")}>
+                {speed === null ? (
+                  t("Unknown")
+                ) : (
+                  <span className={mono}>{t("{speed} km/h", { speed })}</span>
+                )}
               </Fact>
               {isOffline && vehicle.faults?.reportedAt != null && (
-                <Fact label="Last report">
+                <Fact label={t("Last report")}>
                   <DeviceTime at={vehicle.faults.reportedAt} />
                 </Fact>
               )}
-              <Fact label="Heading">
+              <Fact label={t("Heading")}>
                 <span className={mono}>{Math.round(vehicle.heading)}°</span>
               </Fact>
               {vehicle.altitude !== undefined && (
-                <Fact label="Altitude">
-                  <span className={mono} title="Above sea level">
+                <Fact label={t("Altitude")}>
+                  <span className={mono} title={t("Above sea level")}>
                     {Math.round(vehicle.altitude)} m
                   </span>
                 </Fact>
               )}
-              <Fact label="Type">{vehicle.type}</Fact>
-              <Fact label="Fleet">{fleet?.name ?? vehicle.fleetId ?? "None"}</Fact>
+              <Fact label={t("Type")}>{t(vehicle.type)}</Fact>
+              <Fact label={tc("group", "Fleet")}>
+                {fleet?.name ?? vehicle.fleetId ?? t("None")}
+              </Fact>
               {job && (
-                <Fact label="Job">
+                <Fact label={t("Job")}>
                   <span className="inline-flex items-center gap-1.5">
                     <span className={mono}>{job.reference}</span>
-                    {job.slaBreached && <Tag tone="error">Late</Tag>}
+                    {job.slaBreached && <Tag tone="error">{t("Late")}</Tag>}
                   </span>
                 </Fact>
               )}
@@ -264,7 +271,7 @@ export default function Inspector({ vehicle, poi, road, fleet, job, conditions }
                   {vehicle.id}
                 </span>
               </Fact>
-              <Fact label="Coordinates" wide>
+              <Fact label={t("Coordinates")} wide>
                 <span className={mono}>{formatCoords(vehicle.position)}</span>
               </Fact>
             </Facts>
@@ -292,13 +299,13 @@ export default function Inspector({ vehicle, poi, road, fleet, job, conditions }
 
       {poi && !vehicle && (
         <Facts>
-          <Fact label="Type">{poi.type}</Fact>
+          <Fact label={t("Type")}>{poi.type}</Fact>
           <Fact label="ID">
             <span className={mono} title={poi.id}>
               {poi.id}
             </span>
           </Fact>
-          <Fact label="Coordinates" wide>
+          <Fact label={t("Coordinates")} wide>
             <span className={mono}>{formatCoords(toMapPosition(poi.coordinates))}</span>
           </Fact>
         </Facts>

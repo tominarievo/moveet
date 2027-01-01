@@ -11,6 +11,7 @@ import {
 import { DEFAULT_INCIDENT_SETTINGS, type IncidentSettings } from "@/lib/incidents";
 import type { IncidentType } from "@/types";
 import { IncidentMenuItems } from "./IncidentMenuItems";
+import { t } from "@/i18n";
 
 interface MapContextMenuProps {
   state: DispatchState;
@@ -34,7 +35,7 @@ function IdentifyRoadItem({ onFindRoad }: { onFindRoad: () => void }) {
   return (
     <DropdownMenuItem onSelect={onFindRoad}>
       <LocateFixed />
-      Nearest road
+      {t("Nearest road")}
     </DropdownMenuItem>
   );
 }
@@ -61,8 +62,8 @@ export default function MapContextMenu({
             <Navigation />
             <span className="max-w-64 truncate">
               {selectedVehicleName
-                ? `Send ${selectedVehicleName} here`
-                : "Select a vehicle to send it here"}
+                ? t("Send {selectedVehicleName} here", { selectedVehicleName })
+                : t("Select a vehicle to send it here")}
             </span>
           </DropdownMenuItem>
           {vehicleCount > 1 && (
@@ -70,7 +71,7 @@ export default function MapContextMenu({
               <DropdownMenuSeparator />
               <DropdownMenuItem onSelect={onSendAll}>
                 <Send />
-                Send all {vehicleCount.toLocaleString("en-US")} vehicles here…
+                {t("Send all")} {vehicleCount.toLocaleString("en-US")} {t("vehicles here…")}
               </DropdownMenuItem>
             </>
           )}
@@ -78,7 +79,7 @@ export default function MapContextMenu({
           <DropdownMenuSub>
             <DropdownMenuSubTrigger>
               <TriangleAlert />
-              Create incident
+              {t("Create incident")}
             </DropdownMenuSubTrigger>
             <DropdownMenuPortal>
               <DropdownMenuSubContent>
@@ -100,7 +101,7 @@ export default function MapContextMenu({
           <DropdownMenuSeparator />
           <DropdownMenuItem disabled={!hasDispatchSelection} onSelect={onAddWaypoint}>
             <MapPinPlus />
-            Add waypoint here
+            {t("Add waypoint here")}
           </DropdownMenuItem>
         </>
       );

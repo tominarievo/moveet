@@ -7,6 +7,7 @@ import { loadFailure } from "@/lib/scenarioRuns";
 import type { RecordingFile, RecordingMetadata } from "@/types";
 import { watchReconnects } from "./useReconnect";
 import { useSnapshot } from "./useSnapshot";
+import { t } from "@/i18n";
 
 export function useRecording() {
   const [isRecording, setIsRecording] = useState(false);
@@ -51,10 +52,10 @@ export function useRecording() {
   const startRecording = useCallback(async () => {
     const res = await runMutation("useRecording: startRecording", setError, client.startRecording);
     if (res.error) {
-      toast.error(failureText("Failed to start recording: ", res));
+      toast.error(failureText(t("Failed to start recording: "), res));
     } else if (res.data) {
       setIsRecording(true);
-      toast.success("Recording started");
+      toast.success(t("Recording started"));
     }
   }, []);
 
@@ -62,11 +63,11 @@ export function useRecording() {
     const res = await runMutation("useRecording: stopRecording", setError, client.stopRecording);
     setIsRecording(false);
     if (res.error) {
-      toast.error(failureText("Failed to stop recording: ", res));
+      toast.error(failureText(t("Failed to stop recording: "), res));
       return undefined;
     }
     await refreshRecordings();
-    toast.success("Recording saved");
+    toast.success(t("Recording saved"));
     return res.data;
   }, [refreshRecordings]);
 

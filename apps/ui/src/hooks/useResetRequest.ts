@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef } from "react";
 import { onWorldChange } from "@/data/worldChange";
 import { resetSimulation } from "@/lib/transport";
 import type { ModeGuard } from "./useModeGuard";
+import { t } from "@/i18n";
 
 export interface RunState {
   running: boolean;
@@ -42,7 +43,7 @@ function useHasRun(run: RunState): () => boolean {
   }, []);
 }
 
-const counted = (n: number, one: string) => `${n} ${one}${n === 1 ? "" : "s"}`;
+const counted = (n: number, one: string) => `${n} ${t(n === 1 ? one : `${one}s`)}`;
 
 /**
  * The one way to reset from the UI: asks first when there is a run to lose.
@@ -61,8 +62,8 @@ export function useResetRequest(guard: ModeGuard, run: RunState): () => void {
       request(reset);
       return;
     }
-    const withJobs = jobs > 0 ? ` and its ${counted(jobs, "job")}` : "";
-    request(reset, { loses: `this run${withJobs}`, label: "Reset" });
+    const withJobs = jobs > 0 ? t(" and its {jobs}", { jobs: counted(jobs, "job") }) : "";
+    request(reset, { loses: t("this run{withJobs}", { withJobs }), label: t("Reset") });
   }, [request, hasRun, jobs]);
 }
 
@@ -93,7 +94,7 @@ export function useMapSwitchRequest(
   return useCallback(
     (activate: () => void) => {
       const lost = [
-        hasRun() && "this run",
+        hasRun() && t("this run"),
         jobs > 0 && counted(jobs, "job"),
         geofences > 0 && counted(geofences, "geofence"),
         heatZones > 0 && counted(heatZones, "heat zone"),
@@ -106,8 +107,9 @@ export function useMapSwitchRequest(
         return;
       }
       const last = lost.pop() as string;
-      const loses = lost.length > 0 ? `${lost.join(", ")} and ${last}` : last;
-      request(activate, { loses, label: "Switch map" });
+      const loses =
+        lost.length > 0 ? t("{lost} and {last}", { lost: lost.join(", "), last }) : last;
+      request(activate, { loses, label: t("Switch map") });
     },
     [request, hasRun, jobs, geofences, heatZones, incidents, startPoints, parking]
   );

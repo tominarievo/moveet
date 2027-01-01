@@ -4,6 +4,7 @@ import { cn } from "@/lib/utils";
 import { type ChartClock, formatTimeReadout, formatTimeTicks } from "./geometry";
 import { FACET_INSETS, TimeSeriesFacet, type FacetSeries } from "./TimeSeriesFacet";
 import { useElementWidth } from "./useElementWidth";
+import { t } from "@/i18n";
 
 export interface SmallMultiplesProps {
   /** Section label above the stack. */
@@ -64,7 +65,9 @@ export function SmallMultiples({
         >
           {readIndex != null
             ? formatTimeReadout(timestamps[readIndex], clock)
-            : `Latest, ${formatTimeReadout(timestamps[timestamps.length - 1], clock)}`}
+            : t("Latest, {timestamps}", {
+                timestamps: formatTimeReadout(timestamps[timestamps.length - 1], clock),
+              })}
         </span>
       </div>
 

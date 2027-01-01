@@ -1,6 +1,7 @@
 import { Eyebrow, LList, LRow, Tag } from "@/Dock/DockPanelKit";
 import type { ConfigResponse } from "./adapterClient";
 import ConfigForm from "./ConfigForm";
+import { t } from "@/i18n";
 
 interface RealismTabProps {
   config: ConfigResponse | null;
@@ -15,8 +16,8 @@ export default function RealismTab({ config, loading, onSetRealism }: RealismTab
       <LList>
         <LRow
           tone="idle"
-          primary="Realism unavailable"
-          secondary="The adapter does not report it"
+          primary={t("Realism unavailable")}
+          secondary={t("The adapter does not report it")}
         />
       </LList>
     );
@@ -36,9 +37,9 @@ export default function RealismTab({ config, loading, onSetRealism }: RealismTab
       <LList>
         <LRow
           tone={s.enabled ? "accent" : "idle"}
-          primary="Device realism"
-          secondary={"Dropouts, delays and noise, as real devices have them"}
-          meta={<Tag tone={s.enabled ? "ok" : "idle"}>{s.enabled ? "On" : "Off"}</Tag>}
+          primary={t("Device realism")}
+          secondary={t("Dropouts, delays and noise, as real devices have them")}
+          meta={<Tag tone={s.enabled ? "ok" : "idle"}>{s.enabled ? t("On") : t("Off")}</Tag>}
         />
         {rows.map(([key, value]) => (
           <LRow
@@ -50,12 +51,12 @@ export default function RealismTab({ config, loading, onSetRealism }: RealismTab
       </LList>
 
       <div className="flex flex-col gap-3 border-t border-border-soft px-4 py-3">
-        <Eyebrow>Configuration</Eyebrow>
+        <Eyebrow>{t("Configuration")}</Eyebrow>
         <ConfigForm
           key="realism"
           fields={realism.schema}
           initial={realism.config}
-          submitLabel="Save"
+          submitLabel={t("Save")}
           loading={loading}
           onSubmit={(values) => onSetRealism(values)}
         />

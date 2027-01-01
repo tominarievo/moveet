@@ -11,6 +11,7 @@ import JobsPanel, { type JobsPanelProps } from "@/Controls/JobsPanel";
 import { SuppressPanelHeader } from "@/Controls/PanelPrimitives";
 import { Hairline, PANEL_BODY_H, PanelScroll, StatusDot, mono } from "./DockPanelKit";
 import type { FleetTabId } from "./dockSections";
+import { t } from "@/i18n";
 
 export interface FleetPanelProps {
   /** Which of the Fleet dock's buttons is lit. */
@@ -61,12 +62,12 @@ function FleetSummary({
     <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 whitespace-nowrap px-4 py-2 text-meta text-muted-foreground">
       <span>
         <span className={cn(mono, "font-semibold text-foreground")}>{total.toLocaleString()}</span>{" "}
-        {total === 1 ? "vehicle" : "vehicles"}
+        {t(total === 1 ? "vehicle" : "vehicles")}
       </span>
       {counts.unknown > 0 ? (
         <span className="flex items-center gap-1.5">
           <StatusDot tone="idle" />
-          status unknown
+          {t("status unknown")}
         </span>
       ) : (
         shown.map((status) => (
@@ -75,7 +76,7 @@ function FleetSummary({
             <span className={cn(mono, "font-semibold text-foreground")}>
               {counts[status].toLocaleString()}
             </span>{" "}
-            {status}
+            {t(status)}
           </span>
         ))
       )}
@@ -83,7 +84,7 @@ function FleetSummary({
         <span className="flex items-center gap-1.5 text-status-warn">
           <StatusDot tone="warn" />
           <span className={cn(mono, "font-semibold")}>{alert}</span>{" "}
-          {alert === 1 ? "alert" : "alerts"}
+          {t(alert === 1 ? "alert" : "alerts")}
         </span>
       )}
       {jobs > 0 && (
@@ -92,12 +93,12 @@ function FleetSummary({
             "flex items-center gap-1",
             breached > 0 ? "text-status-error" : "text-muted-foreground"
           )}
-          title={`${count(jobs, "live job")}${breached > 0 ? `, ${breached} past SLA` : ""}`}
+          title={`${count(jobs, "live job")}${breached > 0 ? t(", {breached} past SLA", { breached }) : ""}`}
         >
-          <span className={cn(mono, "font-semibold")}>{jobs}</span> {jobs === 1 ? "job" : "jobs"}
+          <span className={cn(mono, "font-semibold")}>{jobs}</span> {t(jobs === 1 ? "job" : "jobs")}
           {breached > 0 && (
             <span>
-              (<span className={cn(mono, "font-semibold")}>{breached}</span> late)
+              (<span className={cn(mono, "font-semibold")}>{breached}</span> {t("late)")}
             </span>
           )}
         </span>

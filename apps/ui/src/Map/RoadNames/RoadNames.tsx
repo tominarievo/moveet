@@ -190,7 +190,6 @@ export default function RoadNames({ network }: { network: RoadNetwork }) {
         getText: (name) => name.text,
         fontWeight: NAME_FONT_WEIGHT,
         fontSettings: nameFontSettings,
-        characterSet: "auto",
         // Lies on the ground with the road. A building does not hide it.
         parameters: { depthCompare: "always", depthWriteEnabled: false },
         pickable: false,

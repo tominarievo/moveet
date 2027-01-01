@@ -10,6 +10,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import type { WeatherCondition } from "@/types";
+import { t, tc } from "@/i18n";
 
 /**
  * Human labels for the simulator's weather conditions.
@@ -18,13 +19,13 @@ import type { WeatherCondition } from "@/types";
  * for a protocol and wrong for a tooltip an operator reads at a glance.
  */
 export const WEATHER_CONDITION_LABEL: Record<WeatherCondition, string> = {
-  clear: "Clear",
-  light_rain: "Light rain",
-  rain: "Rain",
-  snow: "Snow",
-  ice: "Ice",
-  fog: "Fog",
-  wind: "Wind",
+  clear: tc("weather", "Clear"),
+  light_rain: t("Light rain"),
+  rain: t("Rain"),
+  snow: t("Snow"),
+  ice: t("Ice"),
+  fog: t("Fog"),
+  wind: t("Wind"),
 };
 
 /**

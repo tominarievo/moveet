@@ -2,6 +2,7 @@ import { CloseIcon } from "@/components/Icons";
 import { Tip } from "@/components/ui/tip";
 import { cn } from "@/lib/utils";
 import { onTabListKeyDown, tabStop } from "@/lib/rovingTabs";
+import { t } from "@/i18n";
 
 /**
  * Shared building blocks for dock panel contents, encoding the approved
@@ -115,7 +116,7 @@ export function PanelHeaderRow({
   children,
   right,
   onClose,
-  closeLabel = "Close panel",
+  closeLabel = t("Close panel"),
 }: {
   /** Section glyph, sized to the title. */
   icon?: React.ReactNode;

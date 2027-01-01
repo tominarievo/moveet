@@ -25,6 +25,7 @@
 import type { LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { LEGEND_CARD, LEGEND_SUBTITLE, LegendTitle } from "./LegendCard";
+import { t } from "@/i18n";
 
 /** `[r, g, b]` or `[r, g, b, a]`, 0-255 — deck.gl's colour array shape. */
 export type LegendColor = readonly number[];
@@ -65,15 +66,15 @@ function describeSteps(breaks: number[], formatValue: (value: number) => string)
   for (let step = 1; step <= total; step++) {
     const from = formatValue(breaks[step - 1]);
     const to = formatValue(breaks[step]);
-    const text = from === to ? from : `${from} to ${to}`;
+    const text = from === to ? from : t("{from} to {to}", { from, to });
     const previous = groups[groups.length - 1];
     if (previous?.text === text) previous.last = step;
     else groups.push({ first: step, last: step, text });
   }
   return groups.map(({ first, last, text }) =>
     first === last
-      ? `Step ${first} of ${total}: ${text}`
-      : `Steps ${first} to ${last} of ${total}: ${text}`
+      ? t("Step {first} of {total}: {text}", { first, total, text })
+      : t("Steps {first} to {last} of {total}: {text}", { first, last, total, text })
   );
 }
 
@@ -154,7 +155,7 @@ export default function ScaleLegend({
       */}
       {!breaks && (
         <span className="sr-only" data-testid={`${testId}-ramp-note`}>
-          Colour ramp, low to high
+          {t("Colour ramp, low to high")}
         </span>
       )}
 

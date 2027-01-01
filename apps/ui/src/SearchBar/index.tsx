@@ -254,12 +254,14 @@ export default function SearchBar({
   }, []);
 
   // Said on the button itself, so a disabled one explains what it is missing.
-  const place = selectedItem ? selectedItem.name || "this place" : null;
+  const place = selectedItem ? selectedItem.name || t("this place") : null;
   const sendLabel = !selectedVehicleName
-    ? `Select a vehicle to send it ${place ? `to ${place}` : "to a road or place"}`
+    ? t("Select a vehicle to send it {value}", {
+        value: place ? t("to {place}", { place }) : t("to a road or place"),
+      })
     : place
-      ? `Send ${selectedVehicleName} to ${place}`
-      : `Pick a road or place to send ${selectedVehicleName} there`;
+      ? t("Send {selectedVehicleName} to {place}", { selectedVehicleName, place })
+      : t("Pick a road or place to send {selectedVehicleName} there", { selectedVehicleName });
 
   let rowIndex = -1;
 
@@ -426,7 +428,9 @@ export default function SearchBar({
                       {/* A road says it is one in the heading above it. */}
                       {vehicle && (
                         <span className="shrink-0 text-meta tabular-nums text-muted-foreground">
-                          {speed === null ? VEHICLE_STATUS_LABEL[status] : `${speed} km/h`}
+                          {speed === null
+                            ? VEHICLE_STATUS_LABEL[status]
+                            : t("{speed} km/h", { speed })}
                         </span>
                       )}
                     </div>
@@ -442,7 +446,7 @@ export default function SearchBar({
           role="status"
           className={cn(RESULTS_CLASS, "px-4 py-6 text-center text-label text-muted-foreground")}
         >
-          No matches for “{q}”
+          {t("No matches for “{q}”", { q })}
         </p>
       )}
     </div>

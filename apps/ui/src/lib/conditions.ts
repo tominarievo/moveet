@@ -8,6 +8,7 @@ import type {
 import { formatClock, formatExactDuration } from "@/utils/duration";
 
 import { FAULT_PRESETS } from "./faultPresets";
+import { t } from "@/i18n";
 
 /**
  * Pure helpers for conditions: what a condition is doing right now, how to say
@@ -32,32 +33,35 @@ export function conditionPhase(condition: ConditionDTO, now: number): ConditionP
 export function conditionTiming(condition: ConditionDTO, now: number): string {
   switch (conditionPhase(condition, now)) {
     case "expired":
-      return "ended";
+      return t("ended");
     case "pending":
-      return "waits for the first tick";
+      return t("waits for the first tick");
     case "scheduled": {
       const startsIn = formatClock(Math.ceil(((condition.startsAt as number) - now) / 1000));
       return condition.durationMs !== undefined
-        ? `starts in ${startsIn} · runs ${formatExactDuration(condition.durationMs / 1000)}`
-        : `starts in ${startsIn}`;
+        ? t("starts in {startsIn} · runs {durationMs}", {
+            startsIn,
+            durationMs: formatExactDuration(condition.durationMs / 1000),
+          })
+        : t("starts in {startsIn}", { startsIn });
     }
     case "active":
       return condition.endsAt !== undefined
-        ? `${formatClock(Math.ceil((condition.endsAt - now) / 1000))} left`
-        : "until removed";
+        ? t("{endsAt} left", { endsAt: formatClock(Math.ceil((condition.endsAt - now) / 1000)) })
+        : t("until removed");
   }
 }
 
 /** Operator words for each fault group a condition can arm. */
 export const FAULT_GROUP_LABEL: Record<keyof DeviceFaultProfile, string> = {
-  frozenGps: "frozen GPS",
-  clockSkew: "clock skew",
+  frozenGps: t("frozen GPS"),
+  clockSkew: t("clock skew"),
   duplicate: "duplicates",
   outOfOrder: "reordered",
   battery: "battery",
   teleport: "spoofed",
-  gpsDrift: "GPS drift",
-  signal: "weak signal",
+  gpsDrift: t("GPS drift"),
+  signal: t("weak signal"),
   reporting: "cadence",
 };
 
@@ -100,24 +104,24 @@ const TYPE_PLURAL: Record<VehicleType, string> = {
 
 function listOrCount(ids: string[], names: ReadonlyMap<string, string> | undefined, noun: string) {
   if (ids.length <= 2) return ids.map((id) => names?.get(id) ?? id).join(", ");
-  return `${ids.length} ${noun}`;
+  return `${ids.length} ${t(noun)}`;
 }
 
 /** "All vehicles", "Unit 3, Unit 7", "fleet North + trucks · 30%". */
 export function describeTarget(target: ConditionTarget, names: TargetNames = {}): string {
   const parts: string[] = [];
-  if (target.all) parts.push("All vehicles");
+  if (target.all) parts.push(t("All vehicles"));
   if (target.vehicleIds?.length) {
     parts.push(listOrCount(target.vehicleIds, names.vehicles, "vehicles"));
   }
   if (target.fleetIds?.length) {
     const fleets = listOrCount(target.fleetIds, names.fleets, "fleets");
-    parts.push(target.fleetIds.length <= 2 ? `fleet ${fleets}` : fleets);
+    parts.push(target.fleetIds.length <= 2 ? t("fleet {fleets}", { fleets }) : fleets);
   }
   if (target.vehicleTypes?.length) {
-    parts.push(target.vehicleTypes.map((t) => TYPE_PLURAL[t] ?? t).join(", "));
+    parts.push(target.vehicleTypes.map((type) => t(TYPE_PLURAL[type] ?? type)).join(", "));
   }
-  const base = parts.length > 0 ? parts.join(" + ") : "nothing";
+  const base = parts.length > 0 ? parts.join(" + ") : t("nothing");
   return target.fraction !== undefined && target.fraction < 1
     ? `${base} · ${Math.round(target.fraction * 100)}%`
     : base;
@@ -201,27 +205,27 @@ export function buildConditionSpec(draft: ConditionDraft): ConditionSpec | { err
       target.all = true;
       break;
     case "vehicles":
-      if (draft.vehicleIds.length === 0) return { error: "Pick at least one vehicle" };
+      if (draft.vehicleIds.length === 0) return { error: t("Pick at least one vehicle") };
       target.vehicleIds = draft.vehicleIds;
       break;
     case "fleets":
-      if (draft.fleetIds.length === 0) return { error: "Pick at least one fleet" };
+      if (draft.fleetIds.length === 0) return { error: t("Pick at least one fleet") };
       target.fleetIds = draft.fleetIds;
       break;
     case "types":
-      if (draft.vehicleTypes.length === 0) return { error: "Pick at least one vehicle type" };
+      if (draft.vehicleTypes.length === 0) return { error: t("Pick at least one vehicle type") };
       target.vehicleTypes = draft.vehicleTypes;
       break;
   }
   const share = Math.round(draft.sharePercent);
   if (!Number.isFinite(share) || share < 1 || share > 100) {
-    return { error: "Share must be between 1 and 100%" };
+    return { error: t("Share must be between 1 and 100%") };
   }
   if (share < 100) target.fraction = share / 100;
 
   const faults = mergeProfiles(draft.profiles);
   const hasFaults = Object.keys(faults).length > 0;
-  if (!hasFaults && !draft.park) return { error: "Pick at least one effect" };
+  if (!hasFaults && !draft.park) return { error: t("Pick at least one effect") };
 
   const spec: ConditionSpec = { target };
   const label = draft.label.trim();
@@ -232,7 +236,7 @@ export function buildConditionSpec(draft: ConditionDraft): ConditionSpec | { err
     spec.delayMs = Math.round(draft.delaySeconds * 1000);
   }
   if (draft.durationMinutes != null) {
-    if (!(draft.durationMinutes > 0)) return { error: "Duration must be more than 0" };
+    if (!(draft.durationMinutes > 0)) return { error: t("Duration must be more than 0") };
     spec.durationMs = Math.max(1, Math.round(draft.durationMinutes * 60_000));
   }
   return spec;

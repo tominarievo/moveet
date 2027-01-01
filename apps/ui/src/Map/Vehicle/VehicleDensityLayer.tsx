@@ -13,6 +13,7 @@ import { densityGate } from "./densityGate";
 import { densityColorRange, hexRadiusMetersForZoom, shouldAggregate } from "./densityView";
 import { FleetCount } from "./fleetCount";
 import { GroundPlane } from "./hexCount";
+import { t } from "@/i18n";
 
 export const DENSITY_LAYER_ID = "vehicle-density";
 
@@ -46,8 +47,10 @@ interface Scale {
 /** Bin size, phrased for a human reading the legend. */
 function formatBinSize(radiusMeters: number): string {
   return radiusMeters >= 1000
-    ? `~${(radiusMeters / 1000).toFixed(radiusMeters >= 10000 ? 0 : 1)} km hexagons`
-    : `~${radiusMeters} m hexagons`;
+    ? t("~{radiusMeters} km hexagons", {
+        radiusMeters: (radiusMeters / 1000).toFixed(radiusMeters >= 10000 ? 0 : 1),
+      })
+    : t("~{radiusMeters} m hexagons", { radiusMeters });
 }
 
 /**
@@ -182,7 +185,7 @@ export default function VehicleDensityLayer(props: VehicleDensityLayerProps) {
     "density",
     <ScaleLegend
       testId="density-legend"
-      title="Vehicles per hexagon"
+      title={t("Vehicles per hexagon")}
       subtitle={formatBinSize(scale.radius)}
       icon={LayersIcon}
       colorRange={colorRange}

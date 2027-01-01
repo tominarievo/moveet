@@ -17,6 +17,7 @@ import { VEHICLE_TYPES } from "@/lib/conditions";
 import type { StartPointDraft, UseStartPoints } from "@/hooks/useStartPoints";
 import type { MapPickPurpose } from "@/hooks/useMapPick";
 import type { Position, VehicleType } from "@/types";
+import { t, tc } from "@/i18n";
 
 export interface StartPointsPanelProps {
   startPoints: UseStartPoints;
@@ -45,10 +46,10 @@ function describePoint(point: StartPointDraft, names: ReadonlyMap<string, string
   if (point.vehicleIds?.length) {
     return point.vehicleIds.length <= 2
       ? point.vehicleIds.map((id) => names.get(id) ?? id).join(", ")
-      : `${point.vehicleIds.length} vehicles`;
+      : t("{count} vehicles", { count: point.vehicleIds.length });
   }
-  if (point.vehicleTypes?.length) return point.vehicleTypes.join(", ");
-  return "All vehicles";
+  if (point.vehicleTypes?.length) return point.vehicleTypes.map((type) => t(type)).join(", ");
+  return t("All vehicles");
 }
 
 function numberOrUndefined(value: string): number | undefined {
@@ -71,7 +72,7 @@ export default function StartPointsPanel({ startPoints, pick, vehicles }: StartP
   const names = useMemo(() => new Map(vehicles.map((v) => [v.id, v.name])), [vehicles]);
 
   if (loading && draft.length === 0 && !error) {
-    return <PanelLoadingState>Reading start points…</PanelLoadingState>;
+    return <PanelLoadingState>{t("Reading start points…")}</PanelLoadingState>;
   }
 
   const adding = pick.purpose?.kind === "start-point";
@@ -81,9 +82,9 @@ export default function StartPointsPanel({ startPoints, pick, vehicles }: StartP
       <PanelToolbar
         summary={
           adding ? (
-            <span role="status">Click the map to place the start point. Esc cancels.</span>
+            <span role="status">{t("Click the map to place the start point. Esc cancels.")}</span>
           ) : draft.length === 0 ? (
-            "No start points"
+            t("No start points")
           ) : (
             count(draft.length, "start point")
           )
@@ -91,14 +92,14 @@ export default function StartPointsPanel({ startPoints, pick, vehicles }: StartP
       >
         {adding ? (
           <Button variant="outline" size="sm" onClick={pick.cancel}>
-            Cancel
+            {t("Cancel")}
           </Button>
         ) : (
           <CreateButton
             onClick={() => pick.start({ kind: "start-point" })}
-            title="Click the map where vehicles should start"
+            title={t("Click the map where vehicles should start")}
           >
-            Add on map
+            {t("Add on map")}
           </CreateButton>
         )}
       </PanelToolbar>
@@ -110,8 +111,8 @@ export default function StartPointsPanel({ startPoints, pick, vehicles }: StartP
       ) : null}
 
       {draft.length === 0 ? (
-        <PanelEmptyState icon={<FlagIcon />} title="No start points">
-          Vehicles spawn at random. Add a point on the map to choose where they enter.
+        <PanelEmptyState icon={<FlagIcon />} title={t("No start points")}>
+          {t("Vehicles spawn at random. Add a point on the map to choose where they enter.")}
         </PanelEmptyState>
       ) : (
         <LList>
@@ -132,16 +133,19 @@ export default function StartPointsPanel({ startPoints, pick, vehicles }: StartP
                   primary={describePoint(point, names)}
                   secondary={`${formatPosition(point.position)} · ±${point.spreadMeters ?? 0}m${
                     point.heading !== undefined ? ` · ${Math.round(point.heading)}°` : ""
-                  }${point.destination ? " · → destination" : ""}`}
+                  }${point.destination ? t(" · → destination") : ""}`}
                   meta={
                     <button
                       type="button"
                       aria-expanded={selected}
-                      aria-label={`${selected ? "Close" : "Edit"} start point ${index + 1}`}
+                      aria-label={t("{value} start point {index}", {
+                        value: selected ? t("Close") : t("Edit"),
+                        index: index + 1,
+                      })}
                       onClick={() => startPoints.select(selected ? null : point.key)}
                       className={linkClass}
                     >
-                      {selected ? "Done" : "Edit"}
+                      {selected ? t("Done") : t("Edit")}
                     </button>
                   }
                 />
@@ -166,7 +170,7 @@ export default function StartPointsPanel({ startPoints, pick, vehicles }: StartP
 
       <div className="flex items-center justify-between gap-2 border-t border-border-soft px-4 py-2.5">
         <span className="text-meta text-muted-foreground">
-          {dirty ? "Unsaved changes" : "Applies from the next reset"}
+          {dirty ? t("Unsaved changes") : t("Applies from the next reset")}
         </span>
         <div className="flex gap-1.5">
           <Button
@@ -175,7 +179,7 @@ export default function StartPointsPanel({ startPoints, pick, vehicles }: StartP
             onClick={startPoints.revert}
             disabled={!dirty || saving}
           >
-            Revert
+            {t("Revert")}
           </Button>
           <Button
             variant="default"
@@ -183,7 +187,7 @@ export default function StartPointsPanel({ startPoints, pick, vehicles }: StartP
             onClick={() => void startPoints.save()}
             disabled={!dirty || saving}
           >
-            {saving ? "Saving…" : "Save"}
+            {saving ? t("Saving…") : t("Save")}
           </Button>
         </div>
       </div>
@@ -220,13 +224,13 @@ function StartPointEditor({
   const available = vehicles.filter((v) => !point.vehicleIds?.includes(v.id));
 
   return (
-    <div className="flex flex-col gap-2 px-4 pb-3" role="group" aria-label="Edit start point">
+    <div className="flex flex-col gap-2 px-4 pb-3" role="group" aria-label={t("Edit start point")}>
       <div className="flex items-center justify-between gap-2">
-        <span className="text-meta text-muted-foreground">For</span>
-        <div className={CHIP_GROUP} role="group" aria-label="Start point target">
-          {(["all", "types", "vehicles"] as const).map((t) => (
-            <Chip key={t} pressed={target === t} onClick={() => setTarget(t)}>
-              {t === "all" ? "All" : t === "types" ? "Types" : "Vehicles"}
+        <span className="text-meta text-muted-foreground">{t("For")}</span>
+        <div className={CHIP_GROUP} role="group" aria-label={t("Start point target")}>
+          {(["all", "types", "vehicles"] as const).map((kind) => (
+            <Chip key={kind} pressed={target === kind} onClick={() => setTarget(kind)}>
+              {kind === "all" ? t("All") : kind === "types" ? t("Types") : t("Vehicles")}
             </Chip>
           ))}
         </div>
@@ -248,7 +252,7 @@ function StartPointEditor({
                   if (next.length > 0) onChange({ vehicleTypes: next });
                 }}
               >
-                {type}
+                {t(type)}
               </Chip>
             );
           })}
@@ -262,7 +266,7 @@ function StartPointEditor({
               <Chip
                 key={id}
                 pressed
-                title="Remove"
+                title={t("Remove")}
                 onClick={() => {
                   const next = (point.vehicleIds ?? []).filter((x) => x !== id);
                   if (next.length > 0) onChange({ vehicleIds: next });
@@ -275,14 +279,14 @@ function StartPointEditor({
           {available.length > 0 && (
             <NativeSelect
               value=""
-              aria-label="Add vehicle to start point"
+              aria-label={t("Add vehicle to start point")}
               onChange={(e) => {
                 if (e.target.value) {
                   onChange({ vehicleIds: [...(point.vehicleIds ?? []), e.target.value] });
                 }
               }}
             >
-              <option value="">Add vehicle…</option>
+              <option value="">{t("Add vehicle…")}</option>
               {available.map((v) => (
                 <option key={v.id} value={v.id}>
                   {v.name}
@@ -295,8 +299,8 @@ function StartPointEditor({
 
       <div className="grid grid-cols-2 gap-2">
         <label className="flex items-center justify-between gap-2 text-meta text-muted-foreground">
-          <span title="Matched vehicles scatter up to this far before snapping to a road">
-            Spread (m)
+          <span title={t("Matched vehicles scatter up to this far before snapping to a road")}>
+            {t("Spread (m)")}
           </span>
           <Input
             type="number"
@@ -304,20 +308,22 @@ function StartPointEditor({
             max={50000}
             value={point.spreadMeters ?? ""}
             placeholder="0"
-            aria-label="Spread radius in metres"
+            aria-label={t("Spread radius in metres")}
             onChange={(e) => onChange({ spreadMeters: numberOrUndefined(e.target.value) })}
             className={cn(mono, "h-7 w-20 text-meta")}
           />
         </label>
         <label className="flex items-center justify-between gap-2 text-meta text-muted-foreground">
-          <span title="Takes the road leaving the node closest to this bearing">Heading (°)</span>
+          <span title={t("Takes the road leaving the node closest to this bearing")}>
+            {t("Heading (°)")}
+          </span>
           <Input
             type="number"
             min={0}
             max={360}
             value={point.heading ?? ""}
-            placeholder="any"
-            aria-label="Heading in degrees"
+            placeholder={t("any")}
+            aria-label={t("Heading in degrees")}
             onChange={(e) => onChange({ heading: numberOrUndefined(e.target.value) })}
             className={cn(mono, "h-7 w-16 text-meta")}
           />
@@ -325,22 +331,22 @@ function StartPointEditor({
       </div>
 
       <div className="flex items-center justify-between gap-2 text-meta text-muted-foreground">
-        <span>Position</span>
+        <span>{t("Position")}</span>
         <span className="flex items-center gap-2">
           <span className={mono}>{formatPosition(point.position)}</span>
           <button type="button" className={linkClass} onClick={onMove}>
-            Move on map
+            {t("Move on map")}
           </button>
         </span>
       </div>
       <div className="flex items-center justify-between gap-2 text-meta text-muted-foreground">
-        <span>Destination</span>
+        <span>{t("Destination")}</span>
         <span className="flex items-center gap-2">
           <span className={mono}>
             {point.destination ? formatPosition(point.destination) : "random"}
           </span>
           <button type="button" className={linkClass} onClick={onPickDestination}>
-            {point.destination ? "Change" : "Set on map"}
+            {point.destination ? tc("edit", "Change") : t("Set on map")}
           </button>
           {point.destination && (
             <button
@@ -348,7 +354,7 @@ function StartPointEditor({
               className={linkClass}
               onClick={() => onChange({ destination: undefined })}
             >
-              Clear
+              {t("Clear")}
             </button>
           )}
         </span>
@@ -356,7 +362,7 @@ function StartPointEditor({
 
       <div className="flex justify-end">
         <Button variant="outline" size="sm" onClick={onRemove}>
-          Remove start point
+          {t("Remove start point")}
         </Button>
       </div>
     </div>

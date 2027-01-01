@@ -13,6 +13,7 @@ import {
   type SessionEvent,
   type SessionEventCategory,
 } from "./sessionEventStore";
+import { t } from "@/i18n";
 
 /**
  * Everything that happened this session: incidents, geofence crossings,
@@ -39,11 +40,11 @@ export interface EventsPanelProps {
 }
 
 const CATEGORY_NAME: Record<SessionEventCategory, string> = {
-  incident: "Incident",
-  "incident-over": "Cleared",
-  "geofence-enter": "Geofence in",
-  "geofence-exit": "Geofence out",
-  dispatch: "Dispatch",
+  incident: t("Incident"),
+  "incident-over": t("Cleared"),
+  "geofence-enter": t("Geofence in"),
+  "geofence-exit": t("Geofence out"),
+  dispatch: t("Dispatch"),
 };
 
 const CATEGORY_TONE: Record<SessionEventCategory, StatusTone> = {
@@ -54,7 +55,7 @@ const CATEGORY_TONE: Record<SessionEventCategory, StatusTone> = {
   dispatch: "ok",
 };
 
-export const EMPTY_COPY = "Incidents, geofence crossings and dispatches will appear here.";
+export const EMPTY_COPY = t("Incidents, geofence crossings and dispatches will appear here.");
 
 export default function EventsPanel({ replayStatus, onSeek, onSelectVehicle }: EventsPanelProps) {
   const events = useSessionEvents();
@@ -63,7 +64,7 @@ export default function EventsPanel({ replayStatus, onSeek, onSelectVehicle }: E
 
   if (events.length === 0) {
     return (
-      <PanelEmptyState icon={<ClockIcon />} title="No events yet">
+      <PanelEmptyState icon={<ClockIcon />} title={t("No events yet")}>
         {EMPTY_COPY}
       </PanelEmptyState>
     );
@@ -90,7 +91,10 @@ export default function EventsPanel({ replayStatus, onSeek, onSelectVehicle }: E
         // A bounded window that silently discards its own history is a log that
         // lies about its extent.
         <p className="shrink-0 border-t border-border-soft px-4 py-2 text-meta text-muted-foreground">
-          {`${evicted} earlier ${evicted === 1 ? "event" : "events"} dropped from the window.`}
+          {t("{evicted} earlier {value} dropped from the window.", {
+            evicted,
+            value: evicted === 1 ? "event" : "events",
+          })}
         </p>
       )}
     </div>
@@ -152,10 +156,10 @@ function EventRow({
         }}
         title={
           seekable
-            ? "Seek the recording here"
+            ? t("Seek the recording here")
             : selectable
-              ? "Show this vehicle"
-              : "Show this place on the map"
+              ? t("Show this vehicle")
+              : t("Show this place on the map")
         }
         className={cn(rowClass, ROW_ACTION, "cursor-pointer")}
       >

@@ -7,6 +7,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { t } from "@/i18n";
 
 export interface SendAllDialogProps {
   /** How many vehicles would move, or null while there is nothing to confirm. */
@@ -22,24 +23,25 @@ export interface SendAllDialogProps {
  */
 export default function SendAllDialog({ count, sending, onConfirm, onClose }: SendAllDialogProps) {
   if (count === null) return null;
-  const vehicles = `${count.toLocaleString("en-US")} vehicles`;
+  const vehicles = t("{count} vehicles", { count: count.toLocaleString("en-US") });
 
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
       <DialogContent className="sm:max-w-[25rem]">
         <DialogHeader>
-          <DialogTitle>Send all {vehicles} here?</DialogTitle>
+          <DialogTitle>{t("Send all {vehicles} here?", { vehicles })}</DialogTitle>
           <DialogDescription>
-            Every vehicle drops its current route and drives to this one point. This cannot be
-            undone.
+            {t(
+              "Every vehicle drops its current route and drives to this one point. This cannot be undone."
+            )}
           </DialogDescription>
         </DialogHeader>
         <DialogFooter>
           <Button type="button" size="sm" variant="outline" onClick={onClose}>
-            {sending ? "Close" : "Cancel"}
+            {sending ? t("Close") : t("Cancel")}
           </Button>
           <Button type="button" size="sm" onClick={onConfirm} disabled={sending}>
-            {sending ? "Sending…" : `Send ${vehicles}`}
+            {sending ? t("Sending…") : t("Send {vehicles}", { vehicles })}
           </Button>
         </DialogFooter>
       </DialogContent>

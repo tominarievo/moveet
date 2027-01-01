@@ -4,6 +4,7 @@ import { toast, toErrorMessage } from "@/lib/toast";
 import { closeRing, ringArea } from "@/utils/geometry/simplify";
 import type { Position } from "@/types";
 import type { HeatzonePolygon } from "@/utils/client/simulation";
+import { t } from "@/i18n";
 
 /** Intensity applied to a freshly drawn zone (0–1). */
 export const DEFAULT_HEATZONE_INTENSITY = 0.6;
@@ -125,14 +126,14 @@ export function useHeatzoneEditor(): HeatzoneEditor {
       geometry: toPolygon(coordinates),
       intensity: DEFAULT_HEATZONE_INTENSITY,
     });
-    if (res.error) toast.error(toErrorMessage(res.error, "Failed to create heat zone"));
+    if (res.error) toast.error(toErrorMessage(res.error, t("Failed to create heat zone")));
   }, []);
 
   const commitGeometry = useCallback(async (id: string, coordinates: Position[]) => {
     const res = await client.updateHeatzone(id, {
       geometry: toPolygon(coordinates),
     });
-    if (res.error) toast.error(toErrorMessage(res.error, "Failed to reshape heat zone"));
+    if (res.error) toast.error(toErrorMessage(res.error, t("Failed to reshape heat zone")));
     setDraftState((d) => (d && d.id === id ? null : d));
   }, []);
 
@@ -143,7 +144,7 @@ export function useHeatzoneEditor(): HeatzoneEditor {
     pendingIntensity.current = null;
     if (!pending) return;
     client.updateHeatzone(pending.id, { intensity: pending.intensity }).then((res) => {
-      if (res.error) toast.error(toErrorMessage(res.error, "Failed to update intensity"));
+      if (res.error) toast.error(toErrorMessage(res.error, t("Failed to update intensity")));
     });
   }, []);
 
@@ -165,7 +166,7 @@ export function useHeatzoneEditor(): HeatzoneEditor {
   const remove = useCallback(async (id: string) => {
     const res = await client.deleteHeatzone(id);
     if (res.error) {
-      toast.error(toErrorMessage(res.error, "Failed to delete heat zone"));
+      toast.error(toErrorMessage(res.error, t("Failed to delete heat zone")));
       return;
     }
     setSelectedId((sel) => (sel === id ? null : sel));
@@ -181,21 +182,21 @@ export function useHeatzoneEditor(): HeatzoneEditor {
   const clearAll = useCallback(async () => {
     const res = await client.clearHeatzones();
     if (res.error) {
-      toast.error(toErrorMessage(res.error, "Failed to clear heat zones"));
+      toast.error(toErrorMessage(res.error, t("Failed to clear heat zones")));
       return;
     }
     deselect();
-    toast.success("Cleared all heat zones");
+    toast.success(t("Cleared all heat zones"));
   }, [deselect]);
 
   const seed = useCallback(async (count?: number) => {
     const res = await client.seedHeatzones({ count });
     if (res.error) {
-      toast.error(toErrorMessage(res.error, "Failed to seed heat zones"));
+      toast.error(toErrorMessage(res.error, t("Failed to seed heat zones")));
       return;
     }
     const total = res.data?.length ?? 0;
-    toast.success(`Seeded random heat zones (${total} total)`);
+    toast.success(t("Seeded random heat zones ({total} total)", { total }));
     setSeedNonce((n) => n + 1);
   }, []);
 

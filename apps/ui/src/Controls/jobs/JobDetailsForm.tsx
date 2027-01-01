@@ -4,6 +4,7 @@ import { Input } from "@/components/ui/input";
 import { mono } from "@/Dock/DockPanelKit";
 import { NO_JOB_DETAILS, type JobDetails, type StopDetails } from "@/hooks/useJobDraft";
 import { cn } from "@/lib/utils";
+import { t } from "@/i18n";
 
 type StopKind = "pickup" | "dropoff";
 
@@ -18,21 +19,27 @@ const FIELDS: {
 }[] = [
   {
     key: "opensAfter",
-    label: "Opens after",
-    name: (stop) => `${stop === "pickup" ? "Pickup" : "Dropoff"} opens after, in minutes`,
-    placeholder: { pickup: "any", dropoff: "any" },
+    label: t("Opens after"),
+    name: (stop) =>
+      t("{value} opens after, in minutes", {
+        value: stop === "pickup" ? t("Pickup") : t("Dropoff"),
+      }),
+    placeholder: { pickup: t("any"), dropoff: t("any") },
   },
   {
     key: "closesAfter",
-    label: "Closes after",
-    name: (stop) => `${stop === "pickup" ? "Pickup" : "Dropoff"} closes after, in minutes`,
-    placeholder: { pickup: "any", dropoff: "any" },
+    label: t("Closes after"),
+    name: (stop) =>
+      t("{value} closes after, in minutes", {
+        value: stop === "pickup" ? t("Pickup") : t("Dropoff"),
+      }),
+    placeholder: { pickup: t("any"), dropoff: t("any") },
   },
   {
     key: "serviceMinutes",
-    label: "Service time",
-    name: (stop) => `Service time at the ${stop}, in minutes`,
-    placeholder: { pickup: "auto", dropoff: "0" },
+    label: t("Service time"),
+    name: (stop) => t("Service time at the {stop}, in minutes", { stop: t(stop) }),
+    placeholder: { pickup: t("auto"), dropoff: "0" },
   },
 ];
 
@@ -42,24 +49,27 @@ export function jobDetailsError(details: JobDetails): string | null {
     const { opensAfter = 0, closesAfter = Number.POSITIVE_INFINITY } = details[kind];
     return closesAfter < opensAfter;
   });
-  return stop ? `The ${stop} closes before it opens.` : null;
+  return stop ? t("The {stop} closes before it opens.", { stop: t(stop) }) : null;
 }
 
 function describeStop(kind: StopKind, stop: StopDetails): string | null {
   const { opensAfter, closesAfter, serviceMinutes } = stop;
-  const opens = opensAfter === undefined ? "" : `from ${opensAfter}`;
-  const closes = closesAfter === undefined ? "" : `${opens ? "to" : "by"} ${closesAfter}`;
+  const opens = opensAfter === undefined ? "" : t("from {opensAfter}", { opensAfter });
+  const closes =
+    closesAfter === undefined
+      ? ""
+      : t(opens ? "to {closesAfter}" : "by {closesAfter}", { closesAfter });
   const parts = [
-    opens || closes ? `${[opens, closes].filter(Boolean).join(" ")} min` : "",
-    serviceMinutes === undefined ? "" : `takes ${serviceMinutes} min`,
+    opens || closes ? t("{value} min", { value: [opens, closes].filter(Boolean).join(" ") }) : "",
+    serviceMinutes === undefined ? "" : t("takes {serviceMinutes} min", { serviceMinutes }),
   ].filter(Boolean);
-  return parts.length > 0 ? `${kind} ${parts.join(", ")}` : null;
+  return parts.length > 0 ? `${t(kind)} ${parts.join(", ")}` : null;
 }
 
 /** What differs from a plain job, in one line. Empty for a plain one. */
 export function describeJobDetails({ demand, pickup, dropoff }: JobDetails): string {
   return [
-    demand > 1 ? `Load ${demand}` : null,
+    demand > 1 ? t("Load {demand}", { demand }) : null,
     describeStop("pickup", pickup),
     describeStop("dropoff", dropoff),
   ]
@@ -118,7 +128,7 @@ export default function JobDetailsForm({
               !open && "-rotate-90"
             )}
           />
-          More options
+          {t("More options")}
         </button>
         {!open && summary && <span className="min-w-0 flex-1 text-foreground">{summary}</span>}
         {summary && (
@@ -127,7 +137,7 @@ export default function JobDetailsForm({
             onClick={() => onChange(NO_JOB_DETAILS)}
             className="ml-auto shrink-0 rounded-md px-1 py-0.5 hover:text-foreground focus-ring"
           >
-            Clear
+            {t("Clear")}
           </button>
         )}
       </div>
@@ -135,14 +145,14 @@ export default function JobDetailsForm({
       {open && (
         <div id={id} className="flex flex-col gap-2 text-meta text-muted-foreground">
           <div className="grid grid-cols-[minmax(0,1fr)_4.5rem_4.5rem] items-center gap-x-2 gap-y-1.5">
-            <label htmlFor={`${id}-load`}>Load</label>
+            <label htmlFor={`${id}-load`}>{t("Load")}</label>
             <Input
               id={`${id}-load`}
               type="number"
               min={1}
               step={1}
               value={details.demand}
-              title="Vehicle capacity the job takes up. A car carries 4, a truck 20."
+              title={t("Vehicle capacity the job takes up. A car carries 4, a truck 20.")}
               onChange={(e) => {
                 const demand = Math.round(Number(e.target.value));
                 if (e.target.value !== "" && demand >= 1) onChange({ ...details, demand });
@@ -151,9 +161,9 @@ export default function JobDetailsForm({
             />
             <span />
 
-            <span>In minutes</span>
-            <span aria-hidden="true">Pickup</span>
-            <span aria-hidden="true">Dropoff</span>
+            <span>{t("In minutes")}</span>
+            <span aria-hidden="true">{t("Pickup")}</span>
+            <span aria-hidden="true">{t("Dropoff")}</span>
             {FIELDS.map(({ key, label, name, placeholder }) => (
               <div key={key} className="contents">
                 <span aria-hidden="true">{label}</span>
@@ -174,7 +184,7 @@ export default function JobDetailsForm({
               </div>
             ))}
           </div>
-          <p>Opening times count from the moment the job is created.</p>
+          <p>{t("Opening times count from the moment the job is created.")}</p>
         </div>
       )}
       {error && (

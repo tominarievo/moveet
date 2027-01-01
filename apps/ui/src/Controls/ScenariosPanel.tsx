@@ -442,7 +442,10 @@ export default function ScenariosPanel({ pick, vehicles }: ScenariosPanelProps) 
                           mono,
                           "mt-0.5 flex flex-wrap gap-x-2 text-meta text-muted-foreground"
                         )}
-                        title={`${formatFileSize(file.fileSize)}, saved ${formatDate(file.modifiedAt)}`}
+                        title={t("{fileSize}, saved {modifiedAt}", {
+                          fileSize: formatFileSize(file.fileSize),
+                          modifiedAt: formatDate(file.modifiedAt),
+                        })}
                       >
                         <span className="truncate">{file.fileName}</span>
                         {file.duration !== undefined && (

@@ -15,6 +15,7 @@ import type { DispatchState } from "./useDispatchState";
 import { useDispatchState } from "./useDispatchState";
 import { toLatLng } from "@/utils/coordinates";
 import { failureText } from "@/utils/request";
+import { t } from "@/i18n";
 
 /** Geographic bounds of the road network in [lat, lng] space. */
 interface NetworkBounds {
@@ -201,7 +202,10 @@ export function useDispatchFlow({ active, onEnter, onExit }: DispatchFlowOptions
       );
       if (offNetwork.length > 0) {
         const names = offNetwork.map((a) => a.vehicleName).join(", ");
-        const message = `Some stops are outside the road network (${names}). Move or remove them, then dispatch again.`;
+        const message = t(
+          "Some stops are outside the road network ({names}). Move or remove them, then dispatch again.",
+          { names }
+        );
         setError(message);
         toast.error(message);
         return;
@@ -242,7 +246,7 @@ export function useDispatchFlow({ active, onEnter, onExit }: DispatchFlowOptions
       if (session !== sessionRef.current) return;
       if (response.error) {
         setError(response.error);
-        toast.error(failureText("Dispatch failed: ", response));
+        toast.error(failureText(t("Dispatch failed: "), response));
         return;
       }
       const results = response.data?.results ?? [];
@@ -252,17 +256,22 @@ export function useDispatchFlow({ active, onEnter, onExit }: DispatchFlowOptions
       if (failed > 0) {
         toast.error(
           succeeded > 0
-            ? `Dispatched ${succeeded}, ${failed} failed to route`
-            : `Dispatch failed for all ${failed} vehicles`
+            ? t("Dispatched {succeeded}, {failed} failed to route", { succeeded, failed })
+            : t("Dispatch failed for all {failed} vehicles", { failed })
         );
       } else {
-        toast.success(`Dispatched ${succeeded} ${succeeded === 1 ? "vehicle" : "vehicles"}`);
+        toast.success(
+          t("Dispatched {succeeded} {value}", {
+            succeeded,
+            value: succeeded === 1 ? "vehicle" : "vehicles",
+          })
+        );
       }
     } catch (err) {
       if (session !== sessionRef.current) return;
-      const message = toErrorMessage(err, "Dispatch failed");
+      const message = toErrorMessage(err, t("Dispatch failed"));
       setError(message);
-      toast.error(`Dispatch failed: ${message}`);
+      toast.error(t("Dispatch failed: {message}", { message }));
       console.error("Dispatch failed:", err);
     } finally {
       // Only clear the busy flag for the still-current session — resetFlow has

@@ -27,17 +27,18 @@ import {
   type MapsState,
 } from "./mapsStore";
 import NewMapDialog from "./NewMapDialog";
+import { t, tc } from "@/i18n";
 
 function sourceText(source: MapSource | undefined): string | null {
   switch (source?.type) {
     case "geofabrik":
       return `Geofabrik ${source.path}`;
     case "preset":
-      return `Preset ${source.name}`;
+      return t("Preset {name}", { name: source.name });
     case "import":
-      return "Imported";
+      return t("Imported");
     case "bundled":
-      return "Bundled";
+      return t("Bundled");
     default:
       return null;
   }
@@ -95,10 +96,12 @@ function Library({ state, onNewMap }: { state: MapsState; onNewMap: () => void }
         {switching && (
           <div className="flex flex-col gap-1.5 rounded-md bg-selected px-3 py-2">
             <span className="text-meta text-foreground">
-              {switching.label ? `Switching to ${switching.label}…` : "Switching maps…"}
+              {switching.label
+                ? t("Switching to {label}…", { label: switching.label })
+                : t("Switching maps…")}
             </span>
             <span className="text-meta text-muted-foreground">
-              The simulation is paused while the new road network loads.
+              {t("The simulation is paused while the new road network loads.")}
             </span>
             <div className="h-1 overflow-hidden rounded-full bg-foreground/[0.09]" aria-hidden>
               <div className="h-full w-1/3 animate-pulse bg-accent" />
@@ -116,10 +119,10 @@ function Library({ state, onNewMap }: { state: MapsState; onNewMap: () => void }
           <button
             type="button"
             onClick={dismissWarning}
-            aria-label="Dismiss warning"
+            aria-label={t("Dismiss warning")}
             className="rounded px-1 text-meta hover:text-foreground focus-ring"
           >
-            Dismiss
+            {t("Dismiss")}
           </button>
         </div>
       )}
@@ -128,10 +131,13 @@ function Library({ state, onNewMap }: { state: MapsState; onNewMap: () => void }
         className="border-t border-border-soft first-of-type:border-t-0"
         summary={
           <>
-            {library ? count(library.maps.length, "map") : "Library"}
+            {library ? count(library.maps.length, "map") : t("Library")}
             {limits?.diskQuotaBytes != null && limits.diskUsedBytes != null && (
               <>
-                , {formatBytes(limits.diskUsedBytes)} of {formatBytes(limits.diskQuotaBytes)}
+                {t(", {diskUsedBytes} of {diskQuotaBytes}", {
+                  diskUsedBytes: formatBytes(limits.diskUsedBytes),
+                  diskQuotaBytes: formatBytes(limits.diskQuotaBytes),
+                })}
               </>
             )}
           </>
@@ -139,7 +145,7 @@ function Library({ state, onNewMap }: { state: MapsState; onNewMap: () => void }
       >
         {buildSupport === "enabled" && (
           <CreateButton onClick={onNewMap} disabled={busy}>
-            New map
+            {t("New map")}
           </CreateButton>
         )}
       </PanelToolbar>
@@ -150,24 +156,29 @@ function Library({ state, onNewMap }: { state: MapsState; onNewMap: () => void }
 
       {buildSupport === "disabled" && (
         <p className="mx-4 rounded-control border border-border-soft px-3 py-2 text-meta text-muted-foreground">
-          Building new maps is turned off on this simulator (<code>ALLOW_MAP_BUILDS</code>). You can
-          still switch between the maps already in the library.
+          {t("Building new maps is turned off on this simulator (")}
+          <code>ALLOW_MAP_BUILDS</code>
+          {t("). You can still switch between the maps already in the library.")}
         </p>
       )}
 
-      {!library && state.loading && <PanelLoadingState>Reading the map library…</PanelLoadingState>}
+      {!library && state.loading && (
+        <PanelLoadingState>{t("Reading the map library…")}</PanelLoadingState>
+      )}
       {!library && !state.loading && state.error && (
         <PanelErrorState className="mx-4" onRetry={() => void refreshLibrary()}>
-          Could not read the map library: {state.error}
+          {t("Could not read the map library: {error}", { error: state.error })}
         </PanelErrorState>
       )}
 
       {library && library.maps.length === 0 && (
-        <PanelEmptyState title="The map library is empty">Build one with New map.</PanelEmptyState>
+        <PanelEmptyState title={t("The map library is empty")}>
+          {t("Build one with New map.")}
+        </PanelEmptyState>
       )}
 
       {library && library.maps.length > 0 && (
-        <ul aria-label="Map library" className="-mt-3 flex flex-col">
+        <ul aria-label={t("Map library")} className="-mt-3 flex flex-col">
           {library.maps.map((map) => (
             <MapRow
               key={map.id}
@@ -188,7 +199,7 @@ function Library({ state, onNewMap }: { state: MapsState; onNewMap: () => void }
 
       {buildSupport !== "unsupported" && jobs.length > 0 && (
         <div className="flex flex-col gap-1">
-          <Eyebrow className="px-4">Builds</Eyebrow>
+          <Eyebrow className="px-4">{t("Builds")}</Eyebrow>
           <MapJobs
             jobs={jobs}
             canCancel={buildSupport === "enabled"}
@@ -205,11 +216,14 @@ function DiskBar({ used, quota }: { used: number; quota: number }) {
   return (
     <div
       role="meter"
-      aria-label="Map library disk usage"
+      aria-label={t("Map library disk usage")}
       aria-valuemin={0}
       aria-valuemax={100}
       aria-valuenow={pct}
-      aria-valuetext={`${formatBytes(used)} of ${formatBytes(quota)}`}
+      aria-valuetext={t("{used} of {quota}", {
+        used: formatBytes(used),
+        quota: formatBytes(quota),
+      })}
       className="mx-4 mb-3 h-1 overflow-hidden rounded-full bg-foreground/[0.09]"
     >
       <div
@@ -270,9 +284,11 @@ function MapRow({
   const span = map.bbox ? bboxSpanKm(map.bbox) : null;
   const facts = [
     formatBytes(mapBytes(map)),
-    `${map.featureCount.toLocaleString()} roads`,
-    map.nodeCount != null ? `${map.nodeCount.toLocaleString()} nodes` : null,
-    map.hasBuildings ? "3D buildings" : null,
+    t("{featureCount} roads", { featureCount: map.featureCount.toLocaleString() }),
+    map.nodeCount != null
+      ? t("{nodeCount} nodes", { nodeCount: map.nodeCount.toLocaleString() })
+      : null,
+    map.hasBuildings ? t("3D buildings") : null,
   ].filter(Boolean);
   const source = sourceText(map.source);
 
@@ -289,7 +305,7 @@ function MapRow({
           <span className="truncate text-label font-medium text-foreground" title={map.id}>
             {map.label}
           </span>
-          {active && <Tag tone="accent">Active</Tag>}
+          {active && <Tag tone="accent">{tc("map", "Active")}</Tag>}
         </div>
         {map.bbox && span && (
           <div className={cn(mono, "mt-0.5 truncate text-meta text-muted-foreground")}>
@@ -308,10 +324,10 @@ function MapRow({
             size="xs"
             className="mt-1.5"
             onClick={() => void addLand(map.id)}
-            aria-label={`Add water and parks to ${map.label}`}
-            title="This map was built without water, parks and land use"
+            aria-label={t("Add water and parks to {label}", { label: map.label })}
+            title={t("This map was built without water, parks and land use")}
           >
-            Add water and parks
+            {t("Add water and parks")}
           </Button>
         )}
       </div>
@@ -327,12 +343,12 @@ function MapRow({
                 void remove(map.id);
               }}
               disabled={busy}
-              aria-label={`Confirm deleting ${map.label}`}
+              aria-label={t("Confirm deleting {label}", { label: map.label })}
             >
-              Delete
+              {t("Delete")}
             </Button>
             <Button variant="outline" size="xs" onClick={() => setConfirming(false)}>
-              Keep
+              {t("Keep")}
             </Button>
           </>
         ) : (
@@ -343,9 +359,9 @@ function MapRow({
                 size="xs"
                 onClick={() => switchMap(() => void activate(map.id))}
                 disabled={busy}
-                aria-label={`Activate ${map.label}`}
+                aria-label={t("Activate {label}", { label: map.label })}
               >
-                {switchingHere ? "Switching…" : "Activate"}
+                {switchingHere ? t("Switching…") : t("Activate")}
               </Button>
             )}
             <Button
@@ -354,8 +370,12 @@ function MapRow({
               variant="ghost"
               onClick={() => setConfirming(true)}
               disabled={busy || active}
-              aria-label={`Delete ${map.label}`}
-              title={active ? "The active map cannot be deleted" : `Delete ${map.label}`}
+              aria-label={t("Delete {label}", { label: map.label })}
+              title={
+                active
+                  ? t("The active map cannot be deleted")
+                  : t("Delete {label}", { label: map.label })
+              }
             >
               <TrashIcon />
             </Button>

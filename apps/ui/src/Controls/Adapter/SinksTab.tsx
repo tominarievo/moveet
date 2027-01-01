@@ -15,6 +15,7 @@ import type { HealthResponse, ConfigResponse } from "./adapterClient";
 import ConfigForm from "./ConfigForm";
 import PluginIcon from "./PluginIcon";
 import { pluginName } from "./pluginName";
+import { t } from "@/i18n";
 
 interface SinksTabProps {
   health: HealthResponse;
@@ -34,9 +35,9 @@ function formatConfigValue(value: unknown): string {
 
 /** One-line monospace digest of a sink's config for the row's secondary line. */
 function summarize(current: Record<string, unknown> | undefined): string {
-  if (!current) return "no config";
+  if (!current) return t("no config");
   const entries = Object.entries(current);
-  if (entries.length === 0) return "no config";
+  if (entries.length === 0) return t("no config");
   return entries.map(([k, v]) => `${k}=${formatConfigValue(v)}`).join(" · ");
 }
 
@@ -54,17 +55,19 @@ export default function SinksTab({ health, config, loading, onAdd, onRemove }: S
   return (
     <div>
       <PanelToolbar
-        summary={activeSinks.length === 0 ? "No sinks" : count(activeSinks.length, "active sink")}
+        summary={
+          activeSinks.length === 0 ? t("No sinks") : count(activeSinks.length, "active sink")
+        }
       >
         {availableToAdd.length > 0 && !showAdd && (
-          <CreateButton onClick={() => setShowAdd(true)}>Add sink</CreateButton>
+          <CreateButton onClick={() => setShowAdd(true)}>{t("Add sink")}</CreateButton>
         )}
       </PanelToolbar>
 
       <LList>
         {activeSinks.length === 0 && !showAdd && (
-          <PanelEmptyState className="my-2" title="No active sinks">
-            A sink receives the position reports. Add one to publish them.
+          <PanelEmptyState className="my-2" title={t("No active sinks")}>
+            {t("A sink receives the position reports. Add one to publish them.")}
           </PanelEmptyState>
         )}
 
@@ -84,22 +87,22 @@ export default function SinksTab({ health, config, loading, onAdd, onRemove }: S
                 secondary={summarize(current)}
                 meta={
                   <>
-                    <Tag tone={tone}>{sink.healthy ? "OK" : "Down"}</Tag>
+                    <Tag tone={tone}>{sink.healthy ? "OK" : t("Down")}</Tag>
                     {schema.length > 0 && (
                       <Button
                         variant="ghost"
                         size="xs"
                         onClick={() => setEditingType(isEditing ? null : sink.type)}
-                        aria-label={`${isEditing ? "Cancel editing" : "Edit"} ${name}`}
+                        aria-label={`${isEditing ? t("Cancel editing") : t("Edit")} ${name}`}
                       >
-                        {isEditing ? "Cancel" : "Edit"}
+                        {isEditing ? t("Cancel") : t("Edit")}
                       </Button>
                     )}
                     <Button
                       variant="ghost"
                       size="icon-xs"
                       onClick={() => onRemove(sink.type)}
-                      aria-label={`Remove ${name}`}
+                      aria-label={t("Remove {name}", { name })}
                     >
                       <TrashIcon />
                     </Button>
@@ -112,7 +115,7 @@ export default function SinksTab({ health, config, loading, onAdd, onRemove }: S
                     key={`edit-${sink.type}`}
                     fields={schema}
                     initial={current}
-                    submitLabel="Save"
+                    submitLabel={t("Save")}
                     loading={loading}
                     onSubmit={async (values) => {
                       const error = await onAdd(sink.type, values);
@@ -130,7 +133,7 @@ export default function SinksTab({ health, config, loading, onAdd, onRemove }: S
       {availableToAdd.length > 0 && showAdd && (
         <div className="flex flex-col gap-3 border-t border-border-soft px-4 py-3 first:border-t-0">
           <div className="flex items-center justify-between">
-            <Eyebrow>Add sink</Eyebrow>
+            <Eyebrow>{t("Add sink")}</Eyebrow>
             <Button
               variant="ghost"
               size="xs"
@@ -139,12 +142,12 @@ export default function SinksTab({ health, config, loading, onAdd, onRemove }: S
                 setAddingType("");
               }}
             >
-              Cancel
+              {t("Cancel")}
             </Button>
           </div>
           <Select value={addingType} onValueChange={(key) => setAddingType(String(key))}>
-            <SelectTrigger className="h-8 w-full" aria-label="Sink type">
-              <SelectValue placeholder="Pick a type" />
+            <SelectTrigger className="h-8 w-full" aria-label={t("Sink type")}>
+              <SelectValue placeholder={t("Pick a type")} />
             </SelectTrigger>
             <SelectContent>
               {availableToAdd.map((s) => (
@@ -161,7 +164,7 @@ export default function SinksTab({ health, config, loading, onAdd, onRemove }: S
               key={addingType}
               fields={addPlugin.configSchema}
               initial={config?.sinkConfig[addingType]}
-              submitLabel="Add"
+              submitLabel={t("Add")}
               loading={loading}
               onSubmit={async (values) => {
                 const error = await onAdd(addingType, values);
@@ -184,7 +187,7 @@ export default function SinksTab({ health, config, loading, onAdd, onRemove }: S
                 setShowAdd(false);
               }}
             >
-              {loading ? "Adding…" : "Add sink"}
+              {loading ? t("Adding…") : t("Add sink")}
             </Button>
           )}
         </div>

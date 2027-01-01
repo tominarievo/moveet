@@ -2,6 +2,7 @@ import { useLayoutEffect } from "react";
 import { FollowIcon, FollowingIcon } from "@/components/Icons";
 import { Tip } from "@/components/ui/tip";
 import { cn } from "@/lib/utils";
+import { t } from "@/i18n";
 
 export interface FollowKeyProps {
   /** The selected vehicle's name. */
@@ -32,7 +33,11 @@ export default function FollowKey({ name, on, onToggle, inBand = false }: Follow
 
   return (
     <div className="pointer-events-auto max-w-full rounded-surface border border-border bg-card sheen shadow-elevated">
-      <Tip label={on ? "Stop following" : "Keep the map on this vehicle"} keys="F" side="bottom">
+      <Tip
+        label={on ? t("Stop following") : t("Keep the map on this vehicle")}
+        keys="F"
+        side="bottom"
+      >
         <button
           type="button"
           aria-pressed={on}
@@ -45,7 +50,7 @@ export default function FollowKey({ name, on, onToggle, inBand = false }: Follow
           )}
         >
           {on ? <FollowingIcon /> : <FollowIcon />}
-          <span className="min-w-0 truncate">Follow {name}</span>
+          <span className="min-w-0 truncate">{t("Follow {name}", { name })}</span>
         </button>
       </Tip>
     </div>

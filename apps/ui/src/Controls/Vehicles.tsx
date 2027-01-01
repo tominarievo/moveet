@@ -28,6 +28,7 @@ import { CheckIcon, CloseIcon, Search } from "@/components/Icons";
 import { FAULT_KIND_LABEL } from "@/lib/faultPresets";
 import { Input } from "@/components/ui/input";
 import { usePhone } from "@/hooks/usePhone";
+import { t } from "@/i18n";
 
 // Row heights in rem, so a row grows with the text in it. The list places rows
 // by index, so these must match what is drawn.
@@ -75,7 +76,9 @@ interface VehicleListProps {
 }
 
 function formatRouteDistance(distance?: number) {
-  return distance === undefined ? "No route" : `Route ${distance.toFixed(1)} km`;
+  return distance === undefined
+    ? t("No route")
+    : t("Route {distance} km", { distance: distance.toFixed(1) });
 }
 
 const VEHICLE_TYPE_LABELS: Record<string, string> = {
@@ -89,7 +92,7 @@ function WaypointBadge({ assignment }: { assignment: DispatchAssignment }) {
   const count = assignment.waypoints.length;
   return (
     <span className="whitespace-nowrap text-meta font-medium text-accent-ink">
-      {count} {count === 1 ? "stop" : "stops"}
+      {t(count === 1 ? "{count} stop" : "{count} stops", { count })}
     </span>
   );
 }
@@ -97,7 +100,9 @@ function WaypointBadge({ assignment }: { assignment: DispatchAssignment }) {
 function ResultBadge({ result }: { result: DirectionResult }) {
   if (result.status === "error") {
     return (
-      <span className="whitespace-nowrap text-meta font-medium text-status-error">No route</span>
+      <span className="whitespace-nowrap text-meta font-medium text-status-error">
+        {t("No route")}
+      </span>
     );
   }
 
@@ -110,18 +115,21 @@ function ResultBadge({ result }: { result: DirectionResult }) {
       : (result.route?.distance ?? 0);
     return (
       <span className={okClass}>
-        {result.waypointCount} stops, {totalDistance.toFixed(1)} km
+        {t("{waypointCount} stops, {totalDistance} km", {
+          waypointCount: result.waypointCount,
+          totalDistance: totalDistance.toFixed(1),
+        })}
       </span>
     );
   }
 
   // Single-stop with ETA
   if (result.eta !== undefined) {
-    return <span className={okClass}>ETA {formatDuration(result.eta)}</span>;
+    return <span className={okClass}>{t("ETA {eta}", { eta: formatDuration(result.eta) })}</span>;
   }
 
   // OK without ETA
-  return <span className={okClass}>Dispatched</span>;
+  return <span className={okClass}>{t("Dispatched")}</span>;
 }
 
 /**
@@ -216,7 +224,7 @@ const VehicleRow = memo(function VehicleRow({
   const isSelected = !showCheckbox && !isResults && isRowSelected;
   const isDispatchSelected = showCheckbox && isChecked;
   const speed = shownSpeed(lastSpeed, status);
-  const speedText = speed === null ? "speed unknown" : `${speed} km/h`;
+  const speedText = speed === null ? "speed unknown" : t("{speed} km/h", { speed });
   const faultSummary = summarizeFaults(shownFaults(faults, status));
 
   const buttonRef = useRef<HTMLButtonElement>(null);
@@ -273,7 +281,7 @@ const VehicleRow = memo(function VehicleRow({
         aria-pressed={showCheckbox ? undefined : isRowSelected}
         aria-label={
           showCheckbox
-            ? `Select ${name}`
+            ? t("Select {name}", { name })
             : `${name}, ${speedText}, ${formatRouteDistance(routeDistance)}`
         }
         title={`${name} · ${statusText} · ${speedText} · ${formatRouteDistance(routeDistance)}`}
@@ -311,7 +319,7 @@ const VehicleRow = memo(function VehicleRow({
           {faultSummary && (
             <span
               className="min-w-0 shrink-[9999] truncate rounded-sm bg-status-warn/12 px-1 py-px text-micro font-medium text-status-warn"
-              title={`Device fault: ${faultSummary}`}
+              title={t("Device fault: {faultSummary}", { faultSummary })}
             >
               {faultSummary}
             </span>
@@ -322,7 +330,7 @@ const VehicleRow = memo(function VehicleRow({
         {jobReference ? (
           <span
             className={cn(mono, "flex min-w-0 items-center gap-1.5 truncate text-meta text-accent")}
-            title={`Carrying ${jobReference}`}
+            title={t("Carrying {jobReference}", { jobReference })}
           >
             <StatusDot tone="accent" />
             {jobReference}
@@ -561,11 +569,15 @@ export default function VehicleList({
   return (
     <>
       <PanelHeader
-        title="Vehicles"
+        title={t("Vehicles")}
         subtitle={
           filter
-            ? `Showing ${visibleVehicles.length} of ${vehicles.length} matching "${filter}"`
-            : `${vehicles.length} tracked units`
+            ? t('Showing {count} of {count2} matching "{filter}"', {
+                count: visibleVehicles.length,
+                count2: vehicles.length,
+                filter,
+              })
+            : t("{count} tracked units", { count: vehicles.length })
         }
         badge={<PanelBadge>{visibleVehicles.length}</PanelBadge>}
       />
@@ -584,16 +596,16 @@ export default function VehicleList({
             type="text"
             value={filter}
             onChange={(e) => onFilterChange(e.target.value)}
-            placeholder="Search vehicles…"
+            placeholder={t("Search vehicles…")}
             className="h-8 pl-8 pr-9"
-            aria-label="Search vehicles"
+            aria-label={t("Search vehicles")}
           />
           {filter && (
             <button
               type="button"
               onClick={() => onFilterChange("")}
               className="absolute right-1.5 flex size-5 shrink-0 items-center justify-center rounded-sm text-muted-foreground transition-colors duration-fast ease-standard hover:bg-press hover:text-foreground focus-ring"
-              aria-label="Clear search"
+              aria-label={t("Clear search")}
             >
               <CloseIcon className="size-3.5" />
             </button>
@@ -609,18 +621,20 @@ export default function VehicleList({
         {visibleVehicles.length > 0 && !stacked && (
           <div className="border-y border-border-soft bg-foreground/[0.02]" aria-hidden="true">
             <div className={cn(ROW_GRID, "h-7 px-4 text-meta text-muted-foreground")}>
-              <span>Unit</span>
-              <span>Status</span>
+              <span>{t("Unit")}</span>
+              <span>{t("Status")}</span>
               <span className="justify-self-end">km/h</span>
-              <span className="justify-self-end">Route</span>
+              <span className="justify-self-end">{t("Route")}</span>
             </div>
           </div>
         )}
         {/* Always drawn, because it is what gets measured. */}
         <div ref={listRef} className="min-h-0 flex-1">
           {visibleVehicles.length === 0 ? (
-            <PanelEmptyState title={filter ? `No vehicles match “${filter}”` : "No vehicles"}>
-              {filter && `Clear the search to see all ${vehicles.length}.`}
+            <PanelEmptyState
+              title={filter ? t("No vehicles match “{filter}”", { filter }) : t("No vehicles")}
+            >
+              {filter && t("Clear the search to see all {count}.", { count: vehicles.length })}
             </PanelEmptyState>
           ) : (
             <List

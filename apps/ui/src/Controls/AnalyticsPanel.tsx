@@ -39,11 +39,12 @@ import {
   PanelHeader,
   PanelLoadingState,
 } from "./PanelPrimitives";
+import { t } from "@/i18n";
 
 // ─── Formatting helpers ──────────────────────────────────────────────
 
 function formatSpeed(speed: number | null | undefined): string {
-  return speed == null ? "n/a" : speed.toFixed(1);
+  return speed == null ? t("n/a") : speed.toFixed(1);
 }
 
 function formatDistance(km: number): string {
@@ -53,7 +54,7 @@ function formatDistance(km: number): string {
 }
 
 function formatPercent(ratio: number | null): string {
-  return ratio === null ? "n/a" : `${axisPercent(ratio)}%`;
+  return ratio === null ? t("n/a") : `${axisPercent(ratio)}%`;
 }
 
 /** Axis-grade formatters: short enough for a 40px y gutter. */
@@ -65,9 +66,10 @@ const axisDistance = (v: number) =>
     : v >= 10
       ? Math.round(v).toLocaleString()
       : v.toFixed(1);
-const SPEED_HINT = "Mean speed of the vehicles on their way, those held up by traffic included.";
-const EFFICIENCY_HINT =
-  "Time all finished trips would take on empty roads against the time they took. Traffic, signals and detours lower it.";
+const SPEED_HINT = t("Mean speed of the vehicles on their way, those held up by traffic included.");
+const EFFICIENCY_HINT = t(
+  "Time all finished trips would take on empty roads against the time they took. Traffic, signals and detours lower it."
+);
 
 /** A share is never more than all of it. */
 const SHARE: [number, number] = [0, 1];
@@ -76,7 +78,7 @@ const NOT_NEGATIVE: [number, number] = [0, Number.POSITIVE_INFINITY];
 const axisPercent = (v: number) => (v * 100).toFixed(1).replace(/\.0$/, "");
 
 const RANGE_LABEL: Record<AnalyticsRange, string> = {
-  live: "Live",
+  live: t("Live"),
   "1h": "1h",
   "6h": "6h",
   "24h": "24h",
@@ -98,8 +100,13 @@ function truncationDetail(meta: AnalyticsHistoryMeta): string {
   const omitted = meta.omitted.toLocaleString();
   const start = meta.coveredFrom ? new Date(meta.coveredFrom).toLocaleString() : null;
   return [
-    `The stored window holds more than this query could read: ${omitted} older samples were left out.`,
-    start ? `The series starts at ${start} rather than at the start of the range.` : null,
+    t(
+      "The stored window holds more than this query could read: {omitted} older samples were left out.",
+      { omitted }
+    ),
+    start
+      ? t("The series starts at {start} rather than at the start of the range.", { start })
+      : null,
   ]
     .filter(Boolean)
     .join(" ");
@@ -158,7 +165,10 @@ function FleetCard({ fleetId, fleet, history }: FleetCardProps) {
           />
         }
         primary={fleet?.name ?? fleetId}
-        secondary={`${count(latest.vehicleCount, "vehicle")} · ${formatDistance(latest.totalDistance)} km`}
+        secondary={t("{count} · {totalDistance} km", {
+          count: count(latest.vehicleCount, "vehicle"),
+          totalDistance: formatDistance(latest.totalDistance),
+        })}
         meta={
           <>
             {speedHistory.length >= 2 && (
@@ -247,8 +257,8 @@ export default function AnalyticsPanel({
     () => [
       {
         id: "active",
-        label: "Active vehicles",
-        unit: "veh",
+        label: t("Active vehicles"),
+        unit: t("veh"),
         values: columns.active,
         format: axisCount,
         bounds: NOT_NEGATIVE,
@@ -257,7 +267,7 @@ export default function AnalyticsPanel({
       },
       {
         id: "speed",
-        label: "Speed",
+        label: t("Speed"),
         unit: "km/h",
         values: columns.speed,
         format: axisSpeed,
@@ -267,7 +277,7 @@ export default function AnalyticsPanel({
       },
       {
         id: "distance",
-        label: "Distance travelled",
+        label: t("Distance travelled"),
         unit: "km",
         values: columns.distance,
         format: axisDistance,
@@ -277,7 +287,7 @@ export default function AnalyticsPanel({
       },
       {
         id: "efficiency",
-        label: "Route efficiency",
+        label: t("Route efficiency"),
         unit: "%",
         values: columns.efficiency,
         format: axisPercent,
@@ -291,7 +301,9 @@ export default function AnalyticsPanel({
 
   const from = runStart(summaries);
   const sinceLabel =
-    from < summaries.length ? `since ${formatTimeTick(timestamps[from], clock)}` : "";
+    from < summaries.length
+      ? t("since {timestamps}", { timestamps: formatTimeTick(timestamps[from], clock) })
+      : "";
   const delta = (
     values: (number | null)[],
     format: (v: number) => string,
@@ -300,12 +312,15 @@ export default function AnalyticsPanel({
   const fleetIds = useMemo(() => Array.from(series.fleetHistory.keys()), [series.fleetHistory]);
 
   const subtitle = latest
-    ? `${axisCount(latest.activeVehicles)} of ${axisCount(latest.totalVehicles)} vehicles active`
+    ? t("{activeVehicles} of {totalVehicles} vehicles active", {
+        activeVehicles: axisCount(latest.activeVehicles),
+        totalVehicles: axisCount(latest.totalVehicles),
+      })
     : undefined;
 
   return (
     <>
-      <PanelHeader title="Analytics" subtitle={subtitle} />
+      <PanelHeader title={t("Analytics")} subtitle={subtitle} />
       <PanelBody className="gap-4">
         {/* One filter row, above everything it scopes: the range drives the
             stats, the charts and the table alike. */}
@@ -314,7 +329,7 @@ export default function AnalyticsPanel({
             tabs={RANGE_TABS}
             value={range}
             onChange={setRange}
-            ariaLabel="Analytics time range"
+            ariaLabel={t("Analytics time range")}
           />
           <div className="flex items-center justify-between gap-2">
             <div className="flex min-w-0 items-center gap-1.5">
@@ -322,14 +337,17 @@ export default function AnalyticsPanel({
                 className="truncate text-meta text-muted-foreground"
                 title={
                   bucket
-                    ? `Aggregated server-side into ${bucket.label} buckets from ${bucket.sampleCount.toLocaleString()} stored samples. Rates and counts are bucket means; cumulative totals keep the last value in each bucket.`
+                    ? t(
+                        "Aggregated server-side into {label} buckets from {sampleCount} stored samples. Rates and counts are bucket means; cumulative totals keep the last value in each bucket.",
+                        { label: bucket.label, sampleCount: bucket.sampleCount.toLocaleString() }
+                      )
                     : undefined
                 }
               >
-                {series.source === "live" ? "In-memory window" : "Stored history"}
+                {series.source === "live" ? t("In-memory window") : t("Stored history")}
                 {summaries.length > 0 ? ` · ${count(summaries.length, "sample")}` : ""}
-                {bucket ? ` · ${bucket.label} buckets` : ""}
-                {series.source === "live" ? "" : " · real time"}
+                {bucket ? t(" · {label} buckets", { label: bucket.label }) : ""}
+                {series.source === "live" ? "" : t(" · real time")}
               </span>
               {truncated && meta ? (
                 <span
@@ -337,12 +355,12 @@ export default function AnalyticsPanel({
                   data-testid="analytics-truncated"
                   title={truncationDetail(meta)}
                 >
-                  <Tag tone="warn">Clipped</Tag>
+                  <Tag tone="warn">{t("Clipped")}</Tag>
                 </span>
               ) : null}
             </div>
             <div className="flex items-center gap-1.5">
-              <div className={CHIP_GROUP} role="group" aria-label="Analytics view">
+              <div className={CHIP_GROUP} role="group" aria-label={t("Analytics view")}>
                 {(["chart", "table"] as const).map((v) => (
                   <Chip
                     key={v}
@@ -350,59 +368,65 @@ export default function AnalyticsPanel({
                     pressed={view === v}
                     onClick={() => setView(v)}
                   >
-                    {v}
+                    {t(v)}
                   </Chip>
                 ))}
               </div>
               <Button variant="outline" size="xs" onClick={handleReset} type="button">
-                Reset
+                {t("Reset")}
               </Button>
             </div>
           </div>
         </div>
 
         {status === "error" ? (
-          <PanelErrorState>{series.message ?? "Could not load analytics history."}</PanelErrorState>
+          <PanelErrorState>
+            {series.message ?? t("Could not load analytics history.")}
+          </PanelErrorState>
         ) : null}
 
         {status === "unavailable" ? (
           <PanelEmptyState>
-            {series.message} Switch to <strong className="font-medium">Live</strong> to read the
-            in-memory window instead.
+            {series.message} {t("Switch to")} <strong className="font-medium">{t("Live")}</strong>{" "}
+            {t("to read the in-memory window instead.")}
           </PanelEmptyState>
         ) : null}
 
         {status === "loading" ? (
-          <PanelLoadingState>{series.message ?? "Loading analytics…"}</PanelLoadingState>
+          <PanelLoadingState>{series.message ?? t("Loading analytics…")}</PanelLoadingState>
         ) : null}
 
         {latest ? (
           <div className="-mx-4 grid grid-cols-2 border-y border-border-soft [&>*:nth-child(even)]:border-l [&>*:nth-child(n+3)]:border-t [&>*]:border-border-soft">
             <StatTile
-              label="Vehicles"
+              label={t("Vehicles")}
               value={axisCount(latest.activeVehicles)}
               unit={`/ ${axisCount(latest.totalVehicles)}`}
               delta={delta(columns.active, axisCount, "neutral")}
             />
             <StatTile
-              label="Speed"
+              label={t("Speed")}
               hint={SPEED_HINT}
               value={formatSpeed(latest.currentSpeed)}
               unit="km/h"
               delta={delta(columns.speed, axisSpeed, "up-is-good")}
             />
             <StatTile
-              label="Distance"
+              label={t("Distance")}
               value={formatDistance(latest.totalDistanceTraveled)}
               unit="km"
               delta={delta(columns.distance, axisDistance, "neutral")}
             />
             <StatTile
-              label="Route efficiency"
+              label={t("Route efficiency")}
               hint={EFFICIENCY_HINT}
               value={formatPercent(latest.avgRouteEfficiency)}
-              note={latest.avgRouteEfficiency === null ? "No trip finished yet" : undefined}
-              delta={delta(columns.efficiency, (v) => `${axisPercent(v)} pp`, "up-is-good")}
+              note={latest.avgRouteEfficiency === null ? t("No trip finished yet") : undefined}
+              delta={delta(
+                columns.efficiency,
+                (v) => t("{v} pp", { v: axisPercent(v) }),
+                "up-is-good"
+              )}
             />
           </div>
         ) : null}
@@ -411,7 +435,7 @@ export default function AnalyticsPanel({
 
         {status === "ready" && view === "chart" ? (
           <SmallMultiples
-            title="Fleet over time"
+            title={t("Fleet over time")}
             timestamps={timestamps}
             series={facets}
             clock={clock}
@@ -420,19 +444,19 @@ export default function AnalyticsPanel({
 
         {status === "ready" && view === "table" ? (
           <section>
-            <Eyebrow className="mb-1">Fleet over time</Eyebrow>
+            <Eyebrow className="mb-1">{t("Fleet over time")}</Eyebrow>
             <SeriesTable
               timestamps={timestamps}
               series={facets}
               clock={clock}
-              caption="Fleet analytics samples over the selected range"
+              caption={t("Fleet analytics samples over the selected range")}
             />
           </section>
         ) : null}
 
         {fleetIds.length > 0 && (
           <div>
-            <Eyebrow className="mb-1">Fleets</Eyebrow>
+            <Eyebrow className="mb-1">{t("Fleets")}</Eyebrow>
             <div className="-mx-4 flex flex-col">
               {fleetIds.map((id) => (
                 <FleetCard

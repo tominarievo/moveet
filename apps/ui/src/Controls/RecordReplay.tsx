@@ -26,6 +26,7 @@ import {
   AdapterHttpError,
   type EmitStatus,
 } from "./Adapter/adapterClient";
+import { t } from "@/i18n";
 
 interface RecordReplayProps {
   recordings: RecordingFile[];
@@ -202,11 +203,14 @@ export default function RecordReplay({
   return (
     <>
       <PanelHeader
-        title="Recordings"
+        title={t("Recordings")}
         subtitle={
           playableRecordings.length === 0
-            ? "Capture and replay simulator sessions."
-            : `${playableRecordings.length} saved capture${playableRecordings.length === 1 ? "" : "s"} ready to replay`
+            ? t("Capture and replay simulator sessions.")
+            : t("{count} saved capture{value} ready to replay", {
+                count: playableRecordings.length,
+                value: playableRecordings.length === 1 ? "" : "s",
+              })
         }
         badge={<PanelBadge>{playableRecordings.length}</PanelBadge>}
       />
@@ -216,7 +220,7 @@ export default function RecordReplay({
         <PanelToolbar
           summary={
             playableRecordings.length === 0
-              ? "No recordings"
+              ? t("No recordings")
               : count(playableRecordings.length, "recording")
           }
         />
@@ -227,8 +231,8 @@ export default function RecordReplay({
           </PanelErrorState>
         )}
         {playableRecordings.length === 0 && !listError && (
-          <PanelEmptyState icon={<RecordCircleIcon />} title="No recordings yet">
-            Press the record key in the dock, or generate one below.
+          <PanelEmptyState icon={<RecordCircleIcon />} title={t("No recordings yet")}>
+            {t("Press the record key in the dock, or generate one below.")}
           </PanelEmptyState>
         )}
         {!adapterMissing && playableRecordings.some((file) => file.id == null) && (
@@ -236,10 +240,11 @@ export default function RecordReplay({
             id={noEmitId}
             className="-mx-4 -mt-4 border-b border-border-soft px-4 py-3 text-meta text-muted-foreground"
           >
-            Emit to sinks needs recordings kept in the simulator's database. Start the simulator
-            with
+            {t(
+              "Emit to sinks needs recordings kept in the simulator's database. Start the simulator with"
+            )}
             <code className="mx-1 font-mono text-foreground">PERSISTENCE_ENABLED=true</code>
-            and record again.
+            {t("and record again.")}
           </p>
         )}
         {playableRecordings.length > 0 && (
@@ -263,7 +268,7 @@ export default function RecordReplay({
                     )}
                     onClick={() => !isActive && onStartReplay(file.fileName, 1)}
                     disabled={isActive}
-                    aria-label={`Play recording ${formatLabel(file)}`}
+                    aria-label={t("Play recording {file}", { file: formatLabel(file) })}
                   >
                     <Play className="size-3.5 shrink-0 text-muted-foreground" />
                     <div className="min-w-0 flex-1">
@@ -281,9 +286,11 @@ export default function RecordReplay({
                       </div>
                     </div>
                     <div className="flex items-center gap-1">
-                      {file.generated && <Tag tone="idle">Generated</Tag>}
+                      {file.generated && <Tag tone="idle">{t("Generated")}</Tag>}
                       {isActive && (
-                        <Tag tone={isPaused ? "warn" : "ok"}>{isPaused ? "Paused" : "Playing"}</Tag>
+                        <Tag tone={isPaused ? "warn" : "ok"}>
+                          {isPaused ? t("Paused") : t("Playing")}
+                        </Tag>
                       )}
                     </div>
                   </button>
@@ -299,21 +306,21 @@ export default function RecordReplay({
 
         {/* ── Generate historical ── */}
         <div className="-mx-4 flex flex-col gap-3 border-t border-border-soft px-4 pt-4">
-          <PanelSectionLabel>Generate a past recording</PanelSectionLabel>
+          <PanelSectionLabel>{t("Generate a past recording")}</PanelSectionLabel>
           <label className={fieldClass}>
-            <span className={fieldLabelClass}>Start</span>
+            <span className={fieldLabelClass}>{t("Start")}</span>
             <Input
               type="datetime-local"
               className="h-7"
               value={startLocal}
               onChange={(e) => setStartLocal(e.target.value)}
               disabled={generating}
-              aria-label="Start date and time"
+              aria-label={t("Start date and time")}
             />
           </label>
           <div className="flex gap-3">
             <label className={fieldClass}>
-              <span className={fieldLabelClass}>Hours</span>
+              <span className={fieldLabelClass}>{t("Hours")}</span>
               <Input
                 type="number"
                 min={1}
@@ -321,11 +328,11 @@ export default function RecordReplay({
                 value={hours}
                 onChange={(e) => setHours(Number(e.target.value))}
                 disabled={generating}
-                aria-label="Duration in hours"
+                aria-label={t("Duration in hours")}
               />
             </label>
             <label className={fieldClass}>
-              <span className={fieldLabelClass}>Vehicles</span>
+              <span className={fieldLabelClass}>{t("Vehicles")}</span>
               <Input
                 type="number"
                 min={1}
@@ -333,13 +340,13 @@ export default function RecordReplay({
                 value={vehicleCount}
                 onChange={(e) => setVehicleCount(Number(e.target.value))}
                 disabled={generating}
-                aria-label="Vehicle count"
+                aria-label={t("Vehicle count")}
               />
             </label>
           </div>
           <div className="flex gap-3">
             <label className={fieldClass}>
-              <span className={fieldLabelClass}>Step (s)</span>
+              <span className={fieldLabelClass}>{t("Step (s)")}</span>
               <Input
                 type="number"
                 min={0.1}
@@ -348,19 +355,19 @@ export default function RecordReplay({
                 value={stepSeconds}
                 onChange={(e) => setStepSeconds(Number(e.target.value))}
                 disabled={generating}
-                aria-label="Step seconds"
+                aria-label={t("Step seconds")}
               />
             </label>
             <label className={fieldClass}>
-              <span className={fieldLabelClass}>Seed</span>
+              <span className={fieldLabelClass}>{t("Seed")}</span>
               <Input
                 type="number"
                 className="h-7"
                 value={seed}
                 onChange={(e) => setSeed(e.target.value)}
                 disabled={generating}
-                placeholder="random"
-                aria-label="Seed (optional)"
+                placeholder={t("random")}
+                aria-label={t("Seed (optional)")}
               />
             </label>
           </div>
@@ -370,16 +377,23 @@ export default function RecordReplay({
             className="self-end"
             onClick={handleGenerate}
             disabled={generating}
-            aria-label="Generate historical recording"
+            aria-label={t("Generate historical recording")}
           >
-            {generating ? "Generating…" : "Generate"}
+            {generating ? t("Generating…") : t("Generate")}
           </Button>
 
           {generating && (
             <PanelProgress
-              label="Generation progress"
+              label={t("Generation progress")}
               percent={genPct}
-              left={progress ? `Step ${progress.step} / ${progress.totalSteps}` : "Starting…"}
+              left={
+                progress
+                  ? t("Step {step} / {totalSteps}", {
+                      step: progress.step,
+                      totalSteps: progress.totalSteps,
+                    })
+                  : t("Starting…")
+              }
             />
           )}
 
@@ -469,43 +483,43 @@ function EmitControl({ recording, reasonId }: EmitControlProps) {
         size="xs"
         onClick={handleEmit}
         disabled={emitting || !canEmit}
-        aria-label={`Emit recording ${recording.fileName} to sinks`}
+        aria-label={t("Emit recording {fileName} to sinks", { fileName: recording.fileName })}
         aria-describedby={canEmit ? undefined : reasonId}
       >
-        {emitting ? "Emitting…" : "Emit to sinks"}
+        {emitting ? t("Emitting…") : t("Emit to sinks")}
       </Button>
       {canEmit && (
         <label
           className="ml-1 flex cursor-pointer items-center gap-1.5 text-meta text-muted-foreground"
-          title="Whether the sinks' realism settings apply to what is emitted"
+          title={t("Whether the sinks' realism settings apply to what is emitted")}
         >
           <Switch
             size="sm"
             checked={realism}
             onCheckedChange={setRealism}
             disabled={emitting}
-            aria-label="Realism"
+            aria-label={t("Realism")}
           />
-          Realism
+          {t("Realism")}
         </label>
       )}
 
       {emitting && (
         <PanelProgress
           className="basis-full"
-          label="Emit progress"
+          label={t("Emit progress")}
           percent={pct}
           left={
             status?.total != null
               ? `${status.emitted} / ${status.total}`
-              : `${status?.emitted ?? 0} emitted`
+              : t("{emitted} emitted", { emitted: status?.emitted ?? 0 })
           }
         />
       )}
 
       {status?.state === "done" && !emitting && (
         <div className="basis-full text-meta text-muted-foreground">
-          Emitted {status.emitted} fixes
+          {t("Emitted {emitted} fixes", { emitted: status.emitted })}
         </div>
       )}
       {error && <div className="basis-full text-meta text-status-error">{error}</div>}

@@ -8,6 +8,7 @@ import type { ResetPayload } from "@/utils/wsTypes";
 import { anchorSimulatedTime } from "@/lib/simulatedTime";
 import { analyticsStore } from "./analyticsStore";
 import type { AnalyticsSnapshot } from "./analyticsStore";
+import { t } from "@/i18n";
 
 /** Long enough to read what is gone. */
 const NEW_RUN_NOTICE_MS = 12_000;
@@ -81,8 +82,12 @@ export function useSimulationConnection({ setVehicles, onReset }: UseSimulationC
       startOver();
       toast.info(
         same
-          ? "The simulation was reset while this page was disconnected. The last run and its jobs are gone."
-          : "The simulator restarted. The last run and its jobs are gone, and so are the heat zones and incidents it had not saved.",
+          ? t(
+              "The simulation was reset while this page was disconnected. The last run and its jobs are gone."
+            )
+          : t(
+              "The simulator restarted. The last run and its jobs are gone, and so are the heat zones and incidents it had not saved."
+            ),
         { duration: NEW_RUN_NOTICE_MS }
       );
     };

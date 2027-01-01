@@ -7,6 +7,7 @@ import { paced } from "@/utils/paced";
 import { failureText } from "@/utils/request";
 import { useFallingEdge } from "./useFallingEdge";
 import type { GeoFence, GeoFenceEvent, CreateGeoFenceRequest } from "@moveet/shared-types";
+import { t } from "@/i18n";
 
 /** Cap on retained geofence alert events (newest first). The panel says so. */
 export const MAX_GEOFENCE_ALERTS = 200;
@@ -146,7 +147,7 @@ export function useGeofenceManager({
     async (id: string) => {
       const prev = fences;
       setFences((f) => f.map((x) => (x.id === id ? { ...x, active: !x.active } : x)));
-      let failure = "Failed to toggle geofence";
+      let failure = t("Failed to toggle geofence");
       try {
         const res = await client.toggleGeofence(id);
         if (res.unconfirmed && res.error) failure = res.error;
@@ -165,7 +166,7 @@ export function useGeofenceManager({
       const prev = fences;
       setFences((f) => f.filter((x) => x.id !== id));
       setSelectedFenceId((sel) => (sel === id ? undefined : sel));
-      let failure = "Failed to delete geofence";
+      let failure = t("Failed to delete geofence");
       try {
         const res = await client.deleteGeofence(id);
         if (res.unconfirmed && res.error) failure = res.error;
@@ -226,12 +227,12 @@ export function useGeofenceManager({
   const onCreateZone = useCallback((req: CreateGeoFenceRequest) => {
     client.createGeofence(req).then((response) => {
       if (response.error) {
-        toast.error(failureText("Failed to create geofence: ", response));
+        toast.error(failureText(t("Failed to create geofence: "), response));
       } else if (response.data) {
         const created = response.data;
         // The simulator's list may have brought it already.
         setFences((prev) => (prev.some((f) => f.id === created.id) ? prev : [...prev, created]));
-        toast.success(`Geofence "${created.name}" created`);
+        toast.success(t('Geofence "{name}" created', { name: created.name }));
       }
       setPendingPolygon(null);
     });

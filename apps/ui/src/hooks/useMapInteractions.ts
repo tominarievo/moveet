@@ -9,6 +9,7 @@ import { picksVehicles } from "@/Map/modeCursor";
 import { isRoad } from "@/utils/typeGuards";
 import { toLatLng, toMapPosition } from "@/utils/coordinates";
 import type { IncidentType, POI, Position, Road, Vehicle } from "@/types";
+import { t } from "@/i18n";
 
 interface UseMapInteractionsOptions {
   dispatch: DispatchFlow;
@@ -177,14 +178,14 @@ export function useMapInteractions({
       position = toMapPosition(selectedItem.coordinates);
     }
     if (!position) return;
-    const sent = await send(position, [targetId], selectedItem.name || "this point", targetName);
+    const sent = await send(position, [targetId], selectedItem.name || t("this point"), targetName);
     if (sent) setSelectedItem(null);
   }, [selectedItem, targetId, targetName, send]);
 
   const onPointDestinationSingleClick = useCallback(async () => {
     closeContextMenu();
     if (!destination || !targetId) return;
-    await send(destination, [targetId], "this point", targetName);
+    await send(destination, [targetId], t("this point"), targetName);
   }, [destination, targetId, targetName, send, closeContextMenu]);
 
   // ─── The whole fleet, behind a confirmation ─────────────────────
@@ -202,7 +203,7 @@ export function useMapInteractions({
 
   const confirmSendAll = useCallback(async () => {
     if (!sendAll) return;
-    const sent = await send(sendAll.position, sendAll.vehicleIds, "this point");
+    const sent = await send(sendAll.position, sendAll.vehicleIds, t("this point"));
     if (sent) setSendAll(null);
   }, [sendAll, send]);
 
@@ -211,7 +212,10 @@ export function useMapInteractions({
     if (!destination) return;
     const road = await client.findRoad(destination);
     if (road.data) setSelectedItem(road.data);
-    else toast.error(`Could not find the nearest road: ${road.error ?? "no answer"}`);
+    else
+      toast.error(
+        t("Could not find the nearest road: {error}", { error: road.error ?? t("no answer") })
+      );
   }, [destination, closeContextMenu]);
 
   const onMapContextClick = useCallback(

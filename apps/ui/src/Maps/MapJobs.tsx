@@ -4,23 +4,24 @@ import { cn } from "@/lib/utils";
 import { formatBytes } from "./bbox";
 import { isJobActive } from "./mapsStore";
 import type { MapJob } from "./mapsClient";
+import { t } from "@/i18n";
 
 /** Finished builds kept on screen under the running ones. */
 const RECENT_FINISHED = 3;
 
 const STEP_LABEL: Record<string, string> = {
-  queued: "Waiting in queue",
-  download: "Downloading extract",
-  extract: "Cutting out the area",
-  filter: "Filtering roads",
-  export: "Exporting the road network",
-  prune: "Pruning disconnected roads",
-  validate: "Validating",
-  heights: "Adding road heights",
-  land: "Adding water and parks",
-  buildings: "Building 3D footprints",
-  finalize: "Finishing",
-  activate: "Switching to the new map",
+  queued: t("Waiting in queue"),
+  download: t("Downloading extract"),
+  extract: t("Cutting out the area"),
+  filter: t("Filtering roads"),
+  export: t("Exporting the road network"),
+  prune: t("Pruning disconnected roads"),
+  validate: t("Validating"),
+  heights: t("Adding road heights"),
+  land: t("Adding water and parks"),
+  buildings: t("Building 3D footprints"),
+  finalize: t("Finishing"),
+  activate: t("Switching to the new map"),
 };
 
 const STATUS_TONE: Record<MapJob["status"], SevTone> = {
@@ -36,8 +37,8 @@ export function stepLabel(step: string): string {
 }
 
 function jobTitle(job: MapJob): string {
-  const map = job.label || job.mapId || "New map";
-  return job.kind === "land" ? `${map}: water and parks` : map;
+  const map = job.label || job.mapId || t("New map");
+  return job.kind === "land" ? t("{map}: water and parks", { map }) : map;
 }
 
 /** The jobs worth showing: every running one, then the latest few that finished. */
@@ -68,11 +69,16 @@ export function MapJobs({
   const running = shown.find((j) => j.status === "running") ?? shown.find(isJobActive);
 
   return (
-    <section aria-label="Map builds" className="flex flex-col">
+    <section aria-label={t("Map builds")} className="flex flex-col">
       {/* Announces step changes, not every percent: a screen reader reading
           "41%, 42%, 43%" is noise, "Building Lisbon: filtering roads" is news. */}
       <div role="status" aria-live="polite" className="sr-only">
-        {running ? `Building ${jobTitle(running)}: ${stepLabel(running.step)}` : ""}
+        {running
+          ? t("Building {running}: {step}", {
+              running: jobTitle(running),
+              step: stepLabel(running.step),
+            })
+          : ""}
       </div>
       <ul className="flex flex-col">
         {shown.map((job) => {
@@ -92,9 +98,9 @@ export function MapJobs({
                     size="xs"
                     onClick={() => onCancel(job.id)}
                     disabled={!canCancel}
-                    aria-label={`Cancel building ${jobTitle(job)}`}
+                    aria-label={t("Cancel building {job}", { job: jobTitle(job) })}
                   >
-                    Cancel
+                    {t("Cancel")}
                   </Button>
                 )}
               </div>
@@ -105,14 +111,17 @@ export function MapJobs({
                     <span className={cn(mono, "shrink-0")}>
                       {job.bytesDownloaded != null && job.step === "download"
                         ? job.totalBytes
-                          ? `${formatBytes(job.bytesDownloaded)} of ${formatBytes(job.totalBytes)}`
+                          ? t("{bytesDownloaded} of {totalBytes}", {
+                              bytesDownloaded: formatBytes(job.bytesDownloaded),
+                              totalBytes: formatBytes(job.totalBytes),
+                            })
                           : formatBytes(job.bytesDownloaded)
                         : `${pct}%`}
                     </span>
                   </div>
                   <div
                     role="progressbar"
-                    aria-label={`${jobTitle(job)} build progress`}
+                    aria-label={t("{job} build progress", { job: jobTitle(job) })}
                     aria-valuemin={0}
                     aria-valuemax={100}
                     aria-valuenow={pct}

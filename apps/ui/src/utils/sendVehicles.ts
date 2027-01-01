@@ -1,6 +1,7 @@
 import client from "@/utils/client";
 import type { Position } from "@/types";
 import { failureText } from "./request";
+import { t } from "@/i18n";
 
 /** The most directions `POST /direction` takes in one request. */
 const MAX_PER_REQUEST = 100;
@@ -26,7 +27,7 @@ export async function sendVehicles(position: Position, vehicleIds: string[]): Pr
 
   const node = await client.findNode(position);
   if (!node.data) {
-    fail(vehicleIds, node.error ?? "No road near this point");
+    fail(vehicleIds, node.error ?? t("No road near this point"));
     return outcome;
   }
   const [lng, lat] = node.data;
@@ -35,12 +36,12 @@ export async function sendVehicles(position: Position, vehicleIds: string[]): Pr
     const ids = vehicleIds.slice(i, i + MAX_PER_REQUEST);
     const response = await client.batchDirection(ids.map((id) => ({ id, lat, lng })));
     if (!response.data) {
-      fail(ids, response.error ?? "No answer from the simulator", response.unconfirmed);
+      fail(ids, response.error ?? t("No answer from the simulator"), response.unconfirmed);
       continue;
     }
     for (const { vehicleId, status, error } of response.data.results) {
       if (status === "ok") outcome.sent.push(vehicleId);
-      else fail([vehicleId], error ?? "No route found");
+      else fail([vehicleId], error ?? t("No route found"));
     }
   }
   return outcome;
@@ -62,18 +63,25 @@ export function describeSendOutcome(
     return {
       ok,
       message: ok
-        ? `${vehicleName} sent to ${place}`
-        : failureText(`Could not send ${vehicleName} to ${place}: `, {
+        ? t("{vehicleName} sent to {place}", { vehicleName, place })
+        : failureText(t("Could not send {vehicleName} to {place}: ", { vehicleName, place }), {
             error: reason,
             unconfirmed,
           }),
     };
   }
   const count = sent.length.toLocaleString("en-US");
-  if (ok) return { ok, message: `${count} vehicles sent to ${place}` };
+  if (ok) return { ok, message: t("{count} vehicles sent to {place}", { count, place }) };
   const total = (sent.length + failed.length).toLocaleString("en-US");
   return {
     ok,
-    message: `${count} of ${total} vehicles sent to ${place}. ${failed.length.toLocaleString("en-US")} ${unconfirmed ? "not confirmed" : "failed"}: ${reason}`,
+    message: t("{count} of {total} vehicles sent to {place}. {count2} {value}: {reason}", {
+      count,
+      total,
+      place,
+      count2: failed.length.toLocaleString("en-US"),
+      value: unconfirmed ? t("not confirmed") : t("failed"),
+      reason: reason ?? "",
+    }),
   };
 }

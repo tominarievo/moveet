@@ -29,6 +29,7 @@ import {
   unprojectPx,
   viewForBbox,
 } from "./geometry";
+import { t } from "@/i18n";
 
 /**
  * The New map area picker's world map: its own deck.gl view, independent of
@@ -105,9 +106,9 @@ interface Sketch {
 
 export type OverlayId = "presets" | "library" | "regions";
 const OVERLAYS: { id: OverlayId; label: string; token: string }[] = [
-  { id: "presets", label: "Presets", token: TOKENS.preset },
-  { id: "library", label: "Library maps", token: TOKENS.library },
-  { id: "regions", label: "Geofabrik regions", token: TOKENS.region },
+  { id: "presets", label: t("Presets"), token: TOKENS.preset },
+  { id: "library", label: t("Library maps"), token: TOKENS.library },
+  { id: "regions", label: t("Geofabrik regions"), token: TOKENS.region },
 ];
 
 interface PolygonDatum {
@@ -394,7 +395,6 @@ export default function PickerMap({
         getText: (c) => c.properties.name,
         getPosition: (c) => c.properties.label,
         getColor: resolveMapColor(LABEL_TOKEN, 170),
-        characterSet: "auto",
         pickable: false,
       }),
     ];
@@ -471,13 +471,12 @@ export default function PickerMap({
         ...mapLabelProps(10),
         id: "picker-library-labels",
         data,
-        getText: (d) => (d.active ? `${d.label} (active)` : d.label),
+        getText: (d) => (d.active ? t("{label} (active)", { label: d.label }) : d.label),
         getPosition: (d) => [d.bbox[0], d.bbox[3]],
         getTextAnchor: "start",
         getAlignmentBaseline: "bottom",
         getPixelOffset: [2, -2],
         getColor: (d) => resolveMapColor(TOKENS.library, d.active ? 255 : 200),
-        characterSet: "auto",
         pickable: false,
       }),
     ];
@@ -521,7 +520,6 @@ export default function PickerMap({
         getText: (p) => p.label,
         getPosition: (p) => [(p.bbox[0] + p.bbox[2]) / 2, (p.bbox[1] + p.bbox[3]) / 2],
         getColor: resolveMapColor(TOKENS.preset, 255),
-        characterSet: "auto",
         pickable: false,
       }),
     ];
@@ -608,7 +606,10 @@ export default function PickerMap({
       return { text: object.name, style: TOOLTIP_STYLE };
     }
     if (info.layer?.id === "picker-presets" && object.label) {
-      return { text: `${object.label}: click to use this area`, style: TOOLTIP_STYLE };
+      return {
+        text: t("{label}: click to use this area", { label: object.label }),
+        style: TOOLTIP_STYLE,
+      };
     }
     return null;
   }, []);
@@ -659,8 +660,8 @@ export default function PickerMap({
         <div data-testid="picker-box-editor" className="pointer-events-none absolute inset-0">
           <button
             type="button"
-            aria-label="Move the area"
-            title="Drag to move the area"
+            aria-label={t("Move the area")}
+            title={t("Drag to move the area")}
             data-testid="picker-move"
             className="pointer-events-auto absolute size-6 -translate-x-1/2 -translate-y-1/2 cursor-move touch-none rounded-full border-2 border-[var(--color-overlay-draw)] bg-background/80 shadow-elevated"
             style={{
@@ -674,7 +675,7 @@ export default function PickerMap({
             <button
               key={h}
               type="button"
-              aria-label={`Resize the area (${h})`}
+              aria-label={t("Resize the area ({h})", { h })}
               data-testid={`picker-handle-${h}`}
               className="pointer-events-auto absolute size-3 -translate-x-1/2 -translate-y-1/2 touch-none rounded-sm border-2 border-[var(--color-overlay-draw)] bg-background"
               style={handleStyle(h, screenBox)}
@@ -707,19 +708,21 @@ export default function PickerMap({
         aria-live="polite"
         className="pointer-events-none absolute top-2 left-2 z-20 flex flex-col gap-1 text-micro"
       >
-        {basemap.status === "loading" && <PickerNote>Loading the world map…</PickerNote>}
+        {basemap.status === "loading" && <PickerNote>{t("Loading the world map…")}</PickerNote>}
         {basemap.status === "error" && <PickerNote tone="error">{basemap.error}</PickerNote>}
         {regionsUnavailable && (
           <PickerNote tone="warn">
-            Geofabrik extracts are unavailable; showing countries only.
+            {t("Geofabrik extracts are unavailable; showing countries only.")}
           </PickerNote>
         )}
-        {drawing && <PickerNote>Drag on the map to draw the area. Esc cancels.</PickerNote>}
+        {drawing && <PickerNote>{t("Drag on the map to draw the area. Esc cancels.")}</PickerNote>}
         {drawing && capped && maxAreaKm2 !== null && (
-          <PickerNote tone="warn">Capped at the {formatArea(maxAreaKm2)} area limit.</PickerNote>
+          <PickerNote tone="warn">
+            {t("Capped at the {maxAreaKm2} area limit.", { maxAreaKm2: formatArea(maxAreaKm2) })}
+          </PickerNote>
         )}
         {!bbox && !preview && !drawing && (
-          <PickerNote>Search a place, or draw an area on the map.</PickerNote>
+          <PickerNote>{t("Search a place, or draw an area on the map.")}</PickerNote>
         )}
       </div>
 
@@ -735,12 +738,12 @@ export default function PickerMap({
           )}
           onClick={() => (drawing ? stopDrawing() : setDrawing(true))}
         >
-          {drawing ? "Cancel drawing" : bbox ? "Draw new area" : "Draw area"}
+          {drawing ? t("Cancel drawing") : bbox ? t("Draw new area") : t("Draw area")}
         </Button>
       </div>
 
       <fieldset
-        aria-label="Map overlays"
+        aria-label={t("Map overlays")}
         className="absolute bottom-2 left-2 z-20 flex flex-col rounded-md border border-border bg-card px-2 py-0.5 text-meta text-muted-foreground shadow-elevated"
       >
         {OVERLAYS.map((o) => {
@@ -753,7 +756,7 @@ export default function PickerMap({
                 "flex min-h-6 cursor-pointer items-center gap-1.5",
                 disabled && "cursor-not-allowed opacity-50"
               )}
-              title={disabled ? "Geofabrik regions could not be loaded" : undefined}
+              title={disabled ? t("Geofabrik regions could not be loaded") : undefined}
             >
               <input
                 type="checkbox"

@@ -4,6 +4,7 @@ import * as api from "./adapterClient";
 import { pluginName } from "./pluginName";
 import client from "@/utils/client";
 import { toast, toErrorMessage } from "@/lib/toast";
+import { t } from "@/i18n";
 
 export type AdapterStatus = "healthy" | "unhealthy" | "unreachable";
 
@@ -67,7 +68,7 @@ export function useAdapterConfig(isOpen: boolean) {
     } catch {
       failures.current += 1;
       const missing = !seen.current;
-      const error = missing ? null : "The adapter does not answer.";
+      const error = missing ? null : t("The adapter does not answer.");
       setState((prev) =>
         prev.health === null && prev.error === error && prev.missing === missing
           ? prev
@@ -91,7 +92,7 @@ export function useAdapterConfig(isOpen: boolean) {
       setState((prev) => ({
         ...prev,
         loading: false,
-        error: "The adapter's settings could not be read.",
+        error: t("The adapter's settings could not be read."),
       }));
     }
   }, []);
@@ -132,9 +133,13 @@ export function useAdapterConfig(isOpen: boolean) {
         await fetchConfig();
         // Reset simulator so it re-fetches vehicles from the new source
         await client.reset();
-        toast.success(`Source set to ${pluginName(res.status.availableSources, type)}`);
+        toast.success(
+          t("Source set to {availableSources}", {
+            availableSources: pluginName(res.status.availableSources, type),
+          })
+        );
       } catch (e) {
-        const message = toErrorMessage(e, "Failed to set source");
+        const message = toErrorMessage(e, t("Failed to set source"));
         setState((prev) => ({ ...prev, loading: false, error: message }));
         toast.error(message);
         return message;
@@ -151,9 +156,13 @@ export function useAdapterConfig(isOpen: boolean) {
         const res = await api.addSink(type, config);
         setState((prev) => ({ ...prev, health: res.status, loading: false }));
         await fetchConfig();
-        toast.success(`${pluginName(res.status.availableSinks, type)} sink added`);
+        toast.success(
+          t("{availableSinks} sink added", {
+            availableSinks: pluginName(res.status.availableSinks, type),
+          })
+        );
       } catch (e) {
-        const message = toErrorMessage(e, "Failed to add sink");
+        const message = toErrorMessage(e, t("Failed to add sink"));
         setState((prev) => ({ ...prev, loading: false, error: message }));
         toast.error(message);
         return message;
@@ -169,9 +178,13 @@ export function useAdapterConfig(isOpen: boolean) {
         const res = await api.removeSink(type);
         setState((prev) => ({ ...prev, health: res.status, loading: false }));
         await fetchConfig();
-        toast.success(`${pluginName(res.status.availableSinks, type)} sink removed`);
+        toast.success(
+          t("{availableSinks} sink removed", {
+            availableSinks: pluginName(res.status.availableSinks, type),
+          })
+        );
       } catch (e) {
-        const message = toErrorMessage(e, "Failed to remove sink");
+        const message = toErrorMessage(e, t("Failed to remove sink"));
         setState((prev) => ({ ...prev, loading: false, error: message }));
         toast.error(message);
       }
@@ -186,9 +199,9 @@ export function useAdapterConfig(isOpen: boolean) {
         await api.setRealism(realismConfig);
         await fetchConfig();
         setState((prev) => ({ ...prev, loading: false }));
-        toast.success("Realism settings updated");
+        toast.success(t("Realism settings updated"));
       } catch (e) {
-        const message = toErrorMessage(e, "Failed to set realism");
+        const message = toErrorMessage(e, t("Failed to set realism"));
         setState((prev) => ({ ...prev, loading: false, error: message }));
         toast.error(message);
       }

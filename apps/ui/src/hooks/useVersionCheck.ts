@@ -7,6 +7,7 @@ import {
   shouldNotifyUpdate,
   VERSION_POLL_INTERVAL_MS,
 } from "@/lib/versionCheck";
+import { t } from "@/i18n";
 
 export interface UseVersionCheckOptions {
   /** Poll period in ms. Defaults to 5 minutes. */
@@ -67,7 +68,7 @@ export function useVersionCheck({
       stop();
       toast.info(NEW_VERSION_MESSAGE, {
         duration: Number.POSITIVE_INFINITY,
-        action: { label: "Reload", onClick: () => window.location.reload() },
+        action: { label: t("Reload"), onClick: () => window.location.reload() },
       });
     }
 

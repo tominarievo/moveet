@@ -5,6 +5,7 @@ import { onWorldChange } from "@/data/worldChange";
 import { toast } from "@/lib/toast";
 import type { Position, StartPoint } from "@moveet/shared-types";
 import { useSnapshot } from "./useSnapshot";
+import { t } from "@/i18n";
 
 /** Spread a new point starts with: enough to keep vehicles off one node. */
 export const DEFAULT_SPREAD_METERS = 200;
@@ -129,7 +130,7 @@ export function useStartPoints(): UseStartPoints {
     if (!mounted.current) return false;
     setSaving(false);
     if (res.error || !res.data) {
-      const message = res.error ?? "Failed to save start points";
+      const message = res.error ?? t("Failed to save start points");
       setError(message);
       toast.error(message);
       return false;
@@ -142,8 +143,11 @@ export function useStartPoints(): UseStartPoints {
     const n = res.data.startPoints.length;
     toast.success(
       n === 0
-        ? "Start points cleared: vehicles spawn at random again"
-        : `${n} start point${n === 1 ? "" : "s"} saved; they apply from the next reset`
+        ? t("Start points cleared: vehicles spawn at random again")
+        : t("{n} start point{value} saved; they apply from the next reset", {
+            n,
+            value: n === 1 ? "" : "s",
+          })
     );
     return true;
   }, []);

@@ -1,3 +1,5 @@
+import { t } from "@/i18n";
+
 /**
  * Every keyboard shortcut, as the shortcuts dialog lists them and the tooltips
  * print them. `press` is the `KeyboardEvent.key` the one dispatcher
@@ -18,46 +20,46 @@ export interface ShortcutGroup {
 
 export const SHORTCUT_GROUPS: ShortcutGroup[] = [
   {
-    title: "Simulation",
+    title: t("Simulation"),
     shortcuts: [
-      { keys: ["Space"], label: "Start or pause, also a replay", press: " " },
-      { keys: ["["], label: "Slower tempo", press: "[" },
-      { keys: ["]"], label: "Faster tempo", press: "]" },
-      { keys: ["R"], label: "Start or stop recording", press: "r" },
-      { keys: ["Shift", "R"], label: "Reset the run", press: "R" },
+      { keys: ["Space"], label: t("Start or pause, also a replay"), press: " " },
+      { keys: ["["], label: t("Slower tempo"), press: "[" },
+      { keys: ["]"], label: t("Faster tempo"), press: "]" },
+      { keys: ["R"], label: t("Start or stop recording"), press: "r" },
+      { keys: ["Shift", "R"], label: t("Reset the run"), press: "R" },
     ],
   },
   {
-    title: "Find",
+    title: t("Find"),
     shortcuts: [
-      { keys: ["/"], label: "Search the map", press: "/" },
-      { keys: ["⌘ or Ctrl", "K"], label: "Search everything, with actions" },
-      { keys: ["?"], label: "Show this list", press: "?" },
+      { keys: ["/"], label: t("Search the map"), press: "/" },
+      { keys: ["⌘ or Ctrl", "K"], label: t("Search everything, with actions") },
+      { keys: ["?"], label: t("Show this list"), press: "?" },
     ],
   },
   {
-    title: "Map tools",
+    title: t("Map tools"),
     shortcuts: [
-      { keys: ["D"], label: "Dispatch vehicles", press: "d" },
-      { keys: ["J"], label: "Place a job", press: "j" },
-      { keys: ["G"], label: "Draw a geofence", press: "g" },
-      { keys: ["H"], label: "Draw a heat zone", press: "h" },
-      { keys: ["Enter"], label: "Confirm the active tool" },
+      { keys: ["D"], label: t("Dispatch vehicles"), press: "d" },
+      { keys: ["J"], label: t("Place a job"), press: "j" },
+      { keys: ["G"], label: t("Draw a geofence"), press: "g" },
+      { keys: ["H"], label: t("Draw a heat zone"), press: "h" },
+      { keys: ["Enter"], label: t("Confirm the active tool") },
       {
         keys: ["Esc"],
-        label: "Leave the tool, then the selection, then the panel",
+        label: t("Leave the tool, then the selection, then the panel"),
         press: "Escape",
       },
     ],
   },
   {
-    title: "Camera",
+    title: t("Camera"),
     shortcuts: [
-      { keys: ["+"], label: "Zoom in", press: "+" },
-      { keys: ["-"], label: "Zoom out", press: "-" },
-      { keys: ["0"], label: "Fit the network", press: "0" },
-      { keys: ["T"], label: "Tilt", press: "t" },
-      { keys: ["F"], label: "Follow the selected vehicle", press: "f" },
+      { keys: ["+"], label: t("Zoom in"), press: "+" },
+      { keys: ["-"], label: t("Zoom out"), press: "-" },
+      { keys: ["0"], label: t("Fit the network"), press: "0" },
+      { keys: ["T"], label: t("Tilt"), press: "t" },
+      { keys: ["F"], label: t("Follow the selected vehicle"), press: "f" },
     ],
   },
 ];

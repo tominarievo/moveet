@@ -3,6 +3,7 @@ import { cn } from "@/lib/utils";
 import type { Fleet } from "@/types";
 import { LEGEND_CARD, LegendTitle } from "./LegendCard";
 import { renderInSlot, useLegendSlot, type LegendSlot } from "./LegendStack";
+import { t } from "@/i18n";
 
 interface FleetLegendProps {
   fleets: Fleet[];
@@ -43,7 +44,7 @@ export default function FleetLegend({
         "legend-line:max-h-14 legend-line:flex-row legend-line:flex-wrap legend-line:gap-0"
       )}
     >
-      <LegendTitle className="legend-line:hidden">Fleets</LegendTitle>
+      <LegendTitle className="legend-line:hidden">{t("Fleets")}</LegendTitle>
       {fleets.map((fleet, i) => {
         const hidden = hiddenFleetIds.has(fleet.id);
         return (
@@ -58,7 +59,11 @@ export default function FleetLegend({
               firstPaint && "animate-fade-up"
             )}
             style={firstPaint ? { animationDelay: `${Math.min(i, 6) * 30}ms` } : undefined}
-            title={hidden ? `Show ${fleet.name}` : `Hide ${fleet.name}`}
+            title={
+              hidden
+                ? t("Show {name}", { name: fleet.name })
+                : t("Hide {name}", { name: fleet.name })
+            }
           >
             <span
               aria-hidden="true"

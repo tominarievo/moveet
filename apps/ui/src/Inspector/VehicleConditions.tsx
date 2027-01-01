@@ -12,13 +12,14 @@ import {
   isSoleVehicleCondition,
 } from "@/lib/conditions";
 import type { ConditionDTO } from "@moveet/shared-types";
+import { t } from "@/i18n";
 
 /** How long "Park here" holds, offered as a short list. */
 export const PARK_DURATIONS: { label: string; ms?: number }[] = [
-  { label: "until resumed" },
-  { label: "5 min", ms: 5 * 60_000 },
-  { label: "15 min", ms: 15 * 60_000 },
-  { label: "1 hour", ms: 60 * 60_000 },
+  { label: t("until resumed") },
+  { label: t("5 min"), ms: 5 * 60_000 },
+  { label: t("15 min"), ms: 15 * 60_000 },
+  { label: t("1 hour"), ms: 60 * 60_000 },
 ];
 
 export interface VehicleConditionsProps {
@@ -78,10 +79,13 @@ export default function VehicleConditions({
   const resumable = conditions.some((c) => c.park && isSoleVehicleCondition(c, vehicleId));
 
   return (
-    <section aria-label="Vehicle conditions" className="shrink-0 border-t border-border-soft py-3">
+    <section
+      aria-label={t("Vehicle conditions")}
+      className="shrink-0 border-t border-border-soft py-3"
+    >
       <div className="flex items-center justify-between gap-2 px-4 pb-2">
-        <Eyebrow>Conditions</Eyebrow>
-        {parked && <Tag tone="warn">Parked</Tag>}
+        <Eyebrow>{t("Conditions")}</Eyebrow>
+        {parked && <Tag tone="warn">{t("Parked")}</Tag>}
       </div>
 
       <div className="flex flex-wrap items-center gap-1.5 px-4">
@@ -93,11 +97,11 @@ export default function VehicleConditions({
             disabled={!resumable}
             title={
               resumable
-                ? "End the park conditions holding only this vehicle"
-                : "Parked by a shared condition: end it in Monitor › Conditions"
+                ? t("End the park conditions holding only this vehicle")
+                : t("Parked by a shared condition: end it in Monitor › Conditions")
             }
           >
-            Resume
+            {t("Resume")}
           </Button>
         ) : (
           <span className="flex items-center gap-1">
@@ -105,13 +109,13 @@ export default function VehicleConditions({
               variant="outline"
               size="sm"
               onClick={() => onPark(PARK_DURATIONS[parkFor]?.ms)}
-              title="Hold this vehicle where it is: speed 0, its route kept"
+              title={t("Hold this vehicle where it is: speed 0, its route kept")}
             >
-              Park here
+              {t("Park here")}
             </Button>
             <NativeSelect
               value={parkFor}
-              aria-label="Park duration"
+              aria-label={t("Park duration")}
               onChange={(e) => setParkFor(Number(e.target.value))}
             >
               {PARK_DURATIONS.map((d, i) => (
@@ -124,7 +128,7 @@ export default function VehicleConditions({
         )}
         {relocating ? (
           <Button variant="outline" size="sm" onClick={onCancelRelocate}>
-            Cancel relocate
+            {t("Cancel relocate")}
           </Button>
         ) : (
           <Button
@@ -134,11 +138,11 @@ export default function VehicleConditions({
             disabled={onJob}
             title={
               onJob
-                ? "On a job: cancel the job before relocating"
-                : "Pick a point on the map to move this vehicle to"
+                ? t("On a job: cancel the job before relocating")
+                : t("Pick a point on the map to move this vehicle to")
             }
           >
-            Relocate
+            {t("Relocate")}
           </Button>
         )}
       </div>
@@ -148,7 +152,7 @@ export default function VehicleConditions({
           role="status"
           className="mx-4 mt-2 rounded-md bg-selected px-3 py-2 text-meta text-foreground"
         >
-          Click the map where this vehicle should be. Esc cancels.
+          {t("Click the map where this vehicle should be. Esc cancels.")}
         </p>
       )}
 
@@ -158,11 +162,12 @@ export default function VehicleConditions({
           className="mx-4 mt-2 flex items-start justify-between gap-2 rounded-md bg-status-error/10 px-3 py-2 text-meta text-foreground"
         >
           <span>
-            <span className="font-medium text-status-error">Relocate refused.</span> {relocateError}
+            <span className="font-medium text-status-error">{t("Relocate refused.")}</span>{" "}
+            {relocateError}
           </span>
           <button
             type="button"
-            aria-label="Dismiss"
+            aria-label={t("Dismiss")}
             onClick={onDismissError}
             className="-mr-1 rounded-sm p-0.5 text-muted-foreground hover:bg-press hover:text-foreground focus-ring"
           >
@@ -172,7 +177,9 @@ export default function VehicleConditions({
       )}
 
       {conditions.length === 0 ? (
-        <p className="px-4 pt-2 text-meta text-muted-foreground">No conditions on this vehicle</p>
+        <p className="px-4 pt-2 text-meta text-muted-foreground">
+          {t("No conditions on this vehicle")}
+        </p>
       ) : (
         <ul className="mt-2 flex flex-col border-t border-border-soft">
           {conditions.map((condition) => {
@@ -187,7 +194,7 @@ export default function VehicleConditions({
                         {effect}
                       </Tag>
                     ))}
-                    {!sole && <Tag tone="idle">shared</Tag>}
+                    {!sole && <Tag tone="idle">{t("shared")}</Tag>}
                   </div>
                   <div className={cn(mono, "mt-0.5 truncate text-meta text-muted-foreground")}>
                     {condition.label ? `${condition.label} · ` : ""}
@@ -200,8 +207,8 @@ export default function VehicleConditions({
                     icon={<CloseIcon />}
                     variant="ghost"
                     tone="danger"
-                    aria-label={`End condition ${condition.id}`}
-                    title="End it now"
+                    aria-label={t("End condition {id}", { id: condition.id })}
+                    title={t("End it now")}
                     onClick={() => onRemove(condition.id)}
                   />
                 )}

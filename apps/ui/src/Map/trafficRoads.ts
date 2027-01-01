@@ -5,13 +5,14 @@
 import type { TrafficLevel, TrafficRoad, TrafficSnapshot } from "@moveet/shared-types";
 import { isOneWay, roadWidthMeters } from "@/components/Map/components/roadStyle";
 import type { RoadNetwork } from "@/types";
+import { t } from "@/i18n";
 
 /** The levels that are drawn, best first. The legend lists the same. */
 export const TRAFFIC_LEVELS = [
-  { level: 1, label: "Free flow", token: "var(--color-traffic-free)" },
-  { level: 2, label: "Slow", token: "var(--color-traffic-slow)" },
-  { level: 3, label: "Heavy", token: "var(--color-traffic-heavy)" },
-  { level: 4, label: "Jammed", token: "var(--color-traffic-jam)" },
+  { level: 1, label: t("Free flow"), token: "var(--color-traffic-free)" },
+  { level: 2, label: t("Slow"), token: "var(--color-traffic-slow)" },
+  { level: 3, label: t("Heavy"), token: "var(--color-traffic-heavy)" },
+  { level: 4, label: t("Jammed"), token: "var(--color-traffic-jam)" },
 ] as const satisfies ReadonlyArray<{
   level: TrafficLevel;
   label: string;
@@ -21,7 +22,7 @@ export const TRAFFIC_LEVELS = [
 /** A road an incident closes: bands of two colours, like a barrier. The legend has it last. */
 export const TRAFFIC_CLOSED = {
   level: 5,
-  label: "Closed",
+  label: t("Closed"),
   token: "var(--color-traffic-closed)",
   gapToken: "var(--color-traffic-closed-gap)",
 } as const satisfies { level: TrafficLevel; label: string; token: string; gapToken: string };

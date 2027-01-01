@@ -30,6 +30,7 @@ import { DeckOverlayProvider } from "../providers/OverlayContextProvider";
 import { networkBounds } from "@/utils/coordinates";
 import { minorRoadZoom } from "./roadCulling";
 import { useRoadLayers } from "./useRoadLayers";
+import { t } from "@/i18n";
 
 interface DeckGLMapProps {
   data: RoadNetwork;
@@ -222,7 +223,7 @@ export const DeckGLMap: React.FC<DeckGLMapProps> = ({
   const handleLoad = useCallback(() => {
     const root = deckContainerRef.current?.querySelector(".deck-events-root");
     root?.setAttribute("role", "region");
-    root?.setAttribute("aria-label", "Map");
+    root?.setAttribute("aria-label", t("Map"));
   }, []);
 
   // No key handler here: zoom, fit, tilt and Escape all belong to the app's
@@ -256,7 +257,7 @@ export const DeckGLMap: React.FC<DeckGLMapProps> = ({
   if (mapError) {
     return (
       <div style={{ width: "100%", height: "100%", position: "relative" }}>
-        <SectionErrorFallback section="Map" />
+        <SectionErrorFallback section={t("Map")} />
       </div>
     );
   }

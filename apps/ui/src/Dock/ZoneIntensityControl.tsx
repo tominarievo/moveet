@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Slider } from "@/components/ui/slider";
+import { t } from "@/i18n";
 
 export interface ZoneIntensityControlProps {
   /** The selected zone's committed intensity, 0–1. */
@@ -25,14 +26,14 @@ export default function ZoneIntensityControl({ value, onChange }: ZoneIntensityC
 
   return (
     <div className="flex shrink-0 items-center gap-2">
-      <span className="text-meta text-muted-foreground">Intensity</span>
+      <span className="text-meta text-muted-foreground">{t("Intensity")}</span>
       <Slider
         className="w-24"
         value={[pct]}
         min={0}
         max={100}
         step={1}
-        aria-label="Intensity"
+        aria-label={t("Intensity")}
         onValueChange={([v]) => {
           setPct(v);
           onChange(v / 100);

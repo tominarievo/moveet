@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { CloseIcon, Play } from "@/components/Icons";
 import { presenceClass, usePresence } from "@/shell/usePresence";
-import { useT } from "@/i18n";
+import { useT, t } from "@/i18n";
 
 export interface StartHintProps {
   /** The simulation's `running` flag (from the sim status feed). */
@@ -97,7 +97,7 @@ export default function StartHint({ running, ready, onStart, className }: StartH
     >
       <div className="flex min-w-0 flex-col @max-[30rem]/shell:pr-8">
         <span className="text-label font-semibold text-foreground">
-          {tx("Simulation is paused")}
+          {tx(t("Simulation is paused"))}
         </span>
         <span className="text-meta text-muted-foreground">
           {tx("Start it to get the vehicles moving.")}

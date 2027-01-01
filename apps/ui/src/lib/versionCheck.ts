@@ -1,3 +1,5 @@
+import { t } from "@/i18n";
+
 /**
  * Build-version detection for the deployed SPA.
  *
@@ -23,7 +25,7 @@ export const VERSION_FILE = "version.json";
 /** 5 minutes: often enough to catch a deploy, rare enough to be invisible. */
 export const VERSION_POLL_INTERVAL_MS = 5 * 60 * 1000;
 
-export const NEW_VERSION_MESSAGE = "A new version of Moveet is available";
+export const NEW_VERSION_MESSAGE = t("A new version of Moveet is available");
 
 /** The build id baked into the bundle currently executing. */
 export function currentBuildId(): string {

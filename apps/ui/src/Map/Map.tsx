@@ -42,6 +42,7 @@ import POIMarker from "./POI/POI";
 import GeofenceLayer from "./Geofence/GeofenceLayer";
 import GeofenceDrawTool from "./Geofence/GeofenceDrawTool";
 import { ViewportBboxReporter } from "./ViewportBboxReporter";
+import { t } from "@/i18n";
 
 // The two layers that show the hovered vehicle read it themselves, so that moving
 // the pointer over the map re-renders them and nothing else.
@@ -70,7 +71,7 @@ function escapeHtml(value: string): string {
 /** Marks the tooltip's line that says what a click on the vehicle does. */
 const PICK_HINT = "data-pick-hint";
 function pickHint(vehicleId: string, dispatchIds?: ReadonlySet<string>): string {
-  return dispatchIds?.has(vehicleId) ? "Click to remove" : "Click to add";
+  return dispatchIds?.has(vehicleId) ? t("Click to remove") : t("Click to add");
 }
 
 const Heatmap = lazy(() => import("./Heat/Heatmap"));
@@ -236,7 +237,7 @@ export default function Map({
       return {
         html: `<div class="rounded-md border border-border bg-card px-2.5 py-1.5 text-xs shadow-elevated">
           <div class="font-medium text-foreground">${escapeHtml(vehicle.name)}</div>
-          <div class="text-muted-foreground">${escapeHtml(fleet?.name ?? vehicle.type)} · ${isSilentDevice(vehicle.faults) ? "offline" : `${Math.round(vehicle.speed)} km/h`}</div>
+          <div class="text-muted-foreground">${escapeHtml(fleet?.name ?? vehicle.type)} · ${isSilentDevice(vehicle.faults) ? "offline" : t("{speed} km/h", { speed: Math.round(vehicle.speed) })}</div>
           ${picking ? `<div class="text-accent-ink" ${PICK_HINT}="${escapeHtml(vehicle.id)}">${pickHint(vehicle.id, dispatchIds)}</div>` : ""}
         </div>`,
         style: {

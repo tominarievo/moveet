@@ -6,6 +6,7 @@ import { fitNetwork } from "@/Zoom/fitNetwork";
 import { MAP_SEARCH_ID } from "@/SearchBar/searchId";
 import { stepTempo } from "@/Dock/tempoStep";
 import type { MapPickKind } from "./useMapPick";
+import { t } from "@/i18n";
 
 /**
  * The map's interaction mode — exactly one is active at a time. This is the
@@ -97,12 +98,12 @@ export function useInteractionMode({
   );
 
   const enterDispatch = useCallback(
-    () => enter(DISPATCH, "Dispatch is unavailable during replay"),
+    () => enter(DISPATCH, t("Dispatch is unavailable during replay")),
     [enter]
   );
 
   const enterDrawGeofence = useCallback(
-    () => enter(DRAW_GEOFENCE, "Geofences cannot be drawn during a replay"),
+    () => enter(DRAW_GEOFENCE, t("Geofences cannot be drawn during a replay")),
     [enter]
   );
 

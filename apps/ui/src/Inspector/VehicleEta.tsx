@@ -4,6 +4,7 @@ import type { EtaBreakdown } from "@/types";
 import { useDirectionContext } from "@/data/useData";
 import { Eyebrow, Hairline, Tag, mono } from "@/Dock/DockPanelKit";
 import { formatArrivalTime, formatDuration } from "@/utils/duration";
+import { t, tc } from "@/i18n";
 
 /**
  * The selected vehicle's ETA, and the reasons it is what it is.
@@ -35,22 +36,22 @@ export interface VehicleEtaProps {
 const PARTS = [
   {
     key: "drivingSeconds",
-    label: "Driving",
-    hint: "Moving along the route, at learned or free-flow edge speeds",
+    label: t("Driving"),
+    hint: t("Moving along the route, at learned or free-flow edge speeds"),
     bar: "bg-status-ok",
     dot: "bg-status-ok",
   },
   {
     key: "nodeDelaySeconds",
-    label: "Stops",
-    hint: "Waiting at signals, stop signs, give-ways and crossings",
+    label: tc("wait", "Stops"),
+    hint: t("Waiting at signals, stop signs, give-ways and crossings"),
     bar: "bg-status-warn",
     dot: "bg-status-warn",
   },
   {
     key: "turnSeconds",
-    label: "Turns",
-    hint: "Turn manoeuvres between consecutive road segments",
+    label: t("Turns"),
+    hint: t("Turn manoeuvres between consecutive road segments"),
     bar: "bg-primary",
     dot: "bg-primary",
   },
@@ -65,7 +66,7 @@ const PARTS = [
 /** Weather factor → a short phrase, because "0.82" alone says nothing. */
 function weatherLabel(factor: number): string {
   const slowdown = Math.round((1 - factor) * 100);
-  return slowdown <= 0 ? "No effect" : `${slowdown}% slower`;
+  return slowdown <= 0 ? t("No effect") : t("{slowdown}% slower", { slowdown });
 }
 
 export default function VehicleEta({ vehicleId, etaSeconds }: VehicleEtaProps) {
@@ -88,11 +89,11 @@ export default function VehicleEta({ vehicleId, etaSeconds }: VehicleEtaProps) {
       <div className="shrink-0">
         <Hairline />
         <div className="px-4 py-3">
-          <Eyebrow>ETA</Eyebrow>
+          <Eyebrow>{t("ETA")}</Eyebrow>
           {/* Deliberately not the Directions section's "No active route." —
               two sections repeating the same sentence reads as a rendering
               bug rather than as two honest empty states. */}
-          <div className="mt-1 text-meta text-muted-foreground">No route assigned.</div>
+          <div className="mt-1 text-meta text-muted-foreground">{t("No route assigned.")}</div>
         </div>
       </div>
     );
@@ -105,12 +106,12 @@ export default function VehicleEta({ vehicleId, etaSeconds }: VehicleEtaProps) {
     <div className="shrink-0">
       <Hairline />
       <div className="flex items-baseline justify-between gap-3 px-4 pb-2 pt-3">
-        <Eyebrow>ETA</Eyebrow>
+        <Eyebrow>{t("ETA")}</Eyebrow>
         {breakdown && (
           // The confidence signal: how much of this route's distance was priced
           // from observed traversals rather than from OSM speed limits.
           <Tag tone={learnedPct >= 50 ? "ok" : learnedPct > 0 ? "warn" : "idle"}>
-            {learnedPct > 0 ? `${learnedPct}% learned` : "Free-flow only"}
+            {learnedPct > 0 ? t("{learnedPct}% learned", { learnedPct }) : t("Free-flow only")}
           </Tag>
         )}
       </div>
@@ -121,7 +122,8 @@ export default function VehicleEta({ vehicleId, etaSeconds }: VehicleEtaProps) {
           {formatArrivalTime(etaSeconds)}
         </span>
         <span className={cn(mono, "text-meta text-muted-foreground")}>
-          in <span className="font-semibold text-foreground">{formatDuration(etaSeconds)}</span>
+          {t("in")}{" "}
+          <span className="font-semibold text-foreground">{formatDuration(etaSeconds)}</span>
         </span>
       </div>
 
@@ -131,9 +133,11 @@ export default function VehicleEta({ vehicleId, etaSeconds }: VehicleEtaProps) {
           <div
             className="mx-4 mb-2 flex h-1.5 gap-0.5 overflow-hidden rounded-full"
             role="img"
-            aria-label={`Route time composition: ${segments
-              .map((s) => `${s.label} ${formatDuration(s.seconds, "none")}`)
-              .join(", ")}`}
+            aria-label={t("Route time composition: {segments}", {
+              segments: segments
+                .map((s) => `${s.label} ${formatDuration(s.seconds, "none")}`)
+                .join(", "),
+            })}
           >
             {segments.map((segment) => (
               <span
@@ -146,7 +150,7 @@ export default function VehicleEta({ vehicleId, etaSeconds }: VehicleEtaProps) {
 
           <dl className="px-4 pb-3">
             <div className="flex items-baseline justify-between gap-3 pb-0.5">
-              <dt className="text-meta text-muted-foreground">Whole route</dt>
+              <dt className="text-meta text-muted-foreground">{t("Whole route")}</dt>
               <dd className={cn(mono, "text-meta text-muted-foreground")}>
                 {formatDuration(direction.eta)}
               </dd>
@@ -168,11 +172,11 @@ export default function VehicleEta({ vehicleId, etaSeconds }: VehicleEtaProps) {
             ))}
             <div
               className="flex items-baseline justify-between gap-3 py-0.5"
-              title="Global weather speed multiplier applied to driving time"
+              title={t("Global weather speed multiplier applied to driving time")}
             >
               <dt className="flex items-center gap-1.5 text-meta text-foreground/90">
                 <span className="size-1.5 shrink-0 rounded-full bg-muted-foreground/50" />
-                Weather
+                {t("Weather")}
               </dt>
               <dd
                 className={cn(

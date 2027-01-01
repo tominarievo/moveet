@@ -1,5 +1,6 @@
 import type { MapMeta } from "@moveet/shared-types";
 import type { Bbox } from "./mapsClient";
+import { t } from "@/i18n";
 
 const EARTH_RADIUS_KM = 6371.0088;
 const RAD = Math.PI / 180;
@@ -26,16 +27,16 @@ export function bboxSpanKm([w, s, e, n]: Bbox): { widthKm: number; heightKm: num
 /** Why `bbox` cannot be built, or null when it is usable. */
 export function bboxProblem(bbox: Bbox): string | null {
   const [w, s, e, n] = bbox;
-  if (!bbox.every(Number.isFinite)) return "The area has invalid coordinates.";
-  if (w < -180 || e > 180 || s < -90 || n > 90) return "The area is outside the world.";
-  if (w >= e || s >= n) return "The area is empty.";
+  if (!bbox.every(Number.isFinite)) return t("The area has invalid coordinates.");
+  if (w < -180 || e > 180 || s < -90 || n > 90) return t("The area is outside the world.");
+  if (w >= e || s >= n) return t("The area is empty.");
   return null;
 }
 
 /** Typed bounds, as the text of the W, S, E and N fields. */
 export type BoundsText = [string, string, string, string];
 
-export const BOUND_NAMES = ["West", "South", "East", "North"] as const;
+export const BOUND_NAMES = [t("West"), t("South"), t("East"), t("North")] as const;
 
 /**
  * Typed W/S/E/N bounds (decimal degrees) as a box, or why they are not one:
@@ -50,21 +51,34 @@ export function parseBounds(
   for (let i = 0; i < 4; i++) {
     const raw = text[i].trim();
     const v = raw === "" ? Number.NaN : Number(raw);
-    if (!Number.isFinite(v)) return { ok: false, error: `${BOUND_NAMES[i]} is not a number.` };
+    if (!Number.isFinite(v))
+      return {
+        ok: false,
+        error: t("{BOUND_NAMES} is not a number.", { BOUND_NAMES: BOUND_NAMES[i] }),
+      };
     const limit = i % 2 === 0 ? 180 : 90;
     if (v < -limit || v > limit) {
-      return { ok: false, error: `${BOUND_NAMES[i]} must be between -${limit} and ${limit}.` };
+      return {
+        ok: false,
+        error: t("{BOUND_NAMES} must be between -{limit} and {limit}.", {
+          BOUND_NAMES: BOUND_NAMES[i],
+          limit,
+        }),
+      };
     }
     values.push(v);
   }
   const bbox = values as Bbox;
   const [w, s, e, n] = bbox;
-  if (w >= e) return { ok: false, error: "West must be less than East." };
-  if (s >= n) return { ok: false, error: "South must be less than North." };
+  if (w >= e) return { ok: false, error: t("West must be less than East.") };
+  if (s >= n) return { ok: false, error: t("South must be less than North.") };
   if (maxKm2 !== null && bboxAreaKm2(bbox) > maxKm2) {
     return {
       ok: false,
-      error: `That area is ${formatArea(bboxAreaKm2(bbox))}, over the ${formatArea(maxKm2)} limit.`,
+      error: t("That area is {bbox}, over the {maxKm2} limit.", {
+        bbox: formatArea(bboxAreaKm2(bbox)),
+        maxKm2: formatArea(maxKm2),
+      }),
     };
   }
   return { ok: true, bbox };

@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { CarIcon, ChartIcon, Gear, InspectIcon, RecordCircleIcon } from "@/components/Icons";
+import { t } from "@/i18n";
 
 /**
  * The dock's sections and the buttons each one expands into.
@@ -42,51 +43,51 @@ export interface DockSection {
 export const DOCK_SECTIONS: DockSection[] = [
   {
     id: "fleet",
-    label: "Fleet",
+    label: t("Fleet"),
     icon: <CarIcon />,
     tabs: [
-      { id: "list", label: "List" },
-      { id: "groups", label: "Groups" },
-      { id: "dispatch", label: "Dispatch" },
-      { id: "jobs", label: "Jobs" },
+      { id: "list", label: t("List") },
+      { id: "groups", label: t("Groups") },
+      { id: "dispatch", label: t("Dispatch") },
+      { id: "jobs", label: t("Jobs") },
     ],
   },
   {
     id: "monitor",
-    label: "Monitor",
+    label: t("Monitor"),
     icon: <ChartIcon />,
     tabs: [
-      { id: "incidents", label: "Incidents" },
-      { id: "events", label: "Events" },
-      { id: "analytics", label: "Analytics" },
-      { id: "geofences", label: "Geofences" },
-      { id: "heatzones", label: "Heat zones" },
-      { id: "conditions", label: "Conditions" },
+      { id: "incidents", label: t("Incidents") },
+      { id: "events", label: t("Events") },
+      { id: "analytics", label: t("Analytics") },
+      { id: "geofences", label: t("Geofences") },
+      { id: "heatzones", label: t("Heat zones") },
+      { id: "conditions", label: t("Conditions") },
     ],
   },
   {
     id: "session",
-    label: "Session",
+    label: t("Session"),
     icon: <RecordCircleIcon />,
     tabs: [
-      { id: "recordings", label: "Recordings" },
-      { id: "scenarios", label: "Scenarios" },
-      { id: "runs", label: "Runs" },
-      { id: "maps", label: "Maps" },
-      { id: "start-points", label: "Start points" },
+      { id: "recordings", label: t("Recordings") },
+      { id: "scenarios", label: t("Scenarios") },
+      { id: "runs", label: t("Runs") },
+      { id: "maps", label: t("Maps") },
+      { id: "start-points", label: t("Start points") },
     ],
   },
   {
     id: "settings",
-    label: "Settings",
+    label: t("Settings"),
     icon: <Gear />,
     // Layer visibility is not here: it lives on the map's own left rail as icon
     // keys (see Map/VisibilityRail), where it is one press from what it changes.
     tabs: [
-      { id: "source", label: "Source" },
-      { id: "sinks", label: "Sinks" },
-      { id: "realism", label: "Realism" },
-      { id: "advanced", label: "Advanced" },
+      { id: "source", label: t("Source") },
+      { id: "sinks", label: t("Sinks") },
+      { id: "realism", label: t("Realism") },
+      { id: "advanced", label: t("Advanced") },
     ],
   },
 ];
@@ -106,9 +107,9 @@ export const DOCK_SECTIONS: DockSection[] = [
  */
 export const INSPECT_SECTION: DockSection = {
   id: "inspect",
-  label: "Inspect",
+  label: t("Inspect"),
   icon: <InspectIcon />,
-  tabs: [{ id: "detail", label: "Detail" }],
+  tabs: [{ id: "detail", label: t("Detail") }],
 };
 
 /** Every section the console can show — the wing's four, plus Inspect. */

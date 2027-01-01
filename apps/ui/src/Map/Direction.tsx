@@ -21,6 +21,7 @@ import {
   useVisibleLabels,
   type LabelItem,
 } from "@/lib/mapLabels";
+import { t } from "@/i18n";
 
 type RGBA = [number, number, number, number];
 type LngLat = [number, number];
@@ -392,7 +393,7 @@ export default function DirectionMap({ selected, hovered }: DirectionProps) {
           label: String(i + 1),
           stopsLeftLabel:
             i === waypoints.length - 1 && remaining > 0
-              ? `${remaining} stop${remaining === 1 ? "" : "s"} left`
+              ? t("{remaining} stop{value} left", { remaining, value: remaining === 1 ? "" : "s" })
               : undefined,
           progress: lastWaypointIdx === 0 ? 1 : i / lastWaypointIdx,
         });
@@ -564,7 +565,9 @@ export default function DirectionMap({ selected, hovered }: DirectionProps) {
         .map((d) => ({
           id: d.id,
           position: d.path[d.path.length - 1],
-          text: d.preview ? `${d.direction.route.distance.toFixed(1)} km` : `${kmLeft} km left`,
+          text: d.preview
+            ? `${d.direction.route.distance.toFixed(1)} km`
+            : t("{kmLeft} km left", { kmLeft }),
           color: d.color,
         })),
       ...built.stopLabels,

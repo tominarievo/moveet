@@ -2,6 +2,7 @@ import client from "@/utils/client";
 import { runWithToast } from "@/lib/transport";
 import { Play } from "@/components/Icons";
 import type { PaletteAction } from "./types";
+import { t } from "@/i18n";
 
 /**
  * One palette entry per scenario file that can run, looked up when the palette
@@ -15,18 +16,18 @@ export async function loadScenarioActions(onRun: () => void): Promise<PaletteAct
       const name = file.name || file.fileName;
       return {
         id: `scenario-${file.fileName}`,
-        label: `Run scenario: ${name}`,
+        label: t("Run scenario: {name}", { name }),
         keywords: `play test lab ${file.fileName}`,
-        hint: "Scenario",
+        hint: t("Scenario"),
         icon: <Play />,
         run: async () => {
           const loaded = await runWithToast(() => client.loadScenarioByName(file.fileName), {
-            failure: `Could not load ${name}`,
+            failure: t("Could not load {name}", { name }),
           });
           if (!loaded) return;
           const started = await runWithToast(() => client.startScenario(), {
-            success: `Running ${name}`,
-            failure: `Could not start ${name}`,
+            success: t("Running {name}", { name }),
+            failure: t("Could not start {name}", { name }),
           });
           if (started) onRun();
         },

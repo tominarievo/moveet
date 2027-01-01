@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from "react";
 import type { RepeatableRunOptions, ScenarioRunStrategy, ScenarioStartOptions } from "@/types";
+import { t } from "@/i18n";
 
 /** What the start form holds, as typed. An empty text means "leave it". */
 export interface StartForm {
@@ -57,7 +58,7 @@ function wholeNumberProblem(text: string, max: number): string | undefined {
   const n = Number(text);
   return Number.isInteger(n) && n >= 0 && n <= max
     ? undefined
-    : `Use a whole number from 0 to ${max.toLocaleString("en")}`;
+    : t("Use a whole number from 0 to {max}", { max: max.toLocaleString("en") });
 }
 
 /** What has to be corrected before a run can start, by field. */

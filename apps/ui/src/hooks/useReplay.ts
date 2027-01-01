@@ -6,6 +6,7 @@ import { runMutation } from "@/utils/runMutation";
 import { toast } from "@/lib/toast";
 import type { ReplayStatus } from "@/types";
 import { useSnapshot } from "./useSnapshot";
+import { t } from "@/i18n";
 
 /**
  * The simulator carries on with the run it stopped for the replay. When there
@@ -13,7 +14,7 @@ import { useSnapshot } from "./useSnapshot";
  */
 async function sayIfPaused(): Promise<void> {
   const { data } = await client.getStatus();
-  if (data && !data.running) toast.info("Replay ended. The simulation is paused.");
+  if (data && !data.running) toast.info(t("Replay ended. The simulation is paused."));
 }
 
 export function useReplay() {
@@ -49,7 +50,7 @@ export function useReplay() {
     const res = await runMutation("useReplay: startReplay", setError, () =>
       client.startReplay(file, speed)
     );
-    if (res.error) toast.error(failureText("Could not start the replay. ", res));
+    if (res.error) toast.error(failureText(t("Could not start the replay. "), res));
   }, []);
 
   const pauseReplay = useCallback(async () => {

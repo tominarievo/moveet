@@ -6,6 +6,7 @@ import { simulatedNow } from "@/lib/simulatedTime";
 import type { DirectionResult, IncidentDTO, ReplayStatus } from "@/types";
 import type { GeoFenceEvent, IncidentClearedPayload } from "@moveet/shared-types";
 import { LIVE_TIMELINE, sessionEventStore, type TimelineKey } from "./sessionEventStore";
+import { t } from "@/i18n";
 
 /**
  * Fills `sessionEventStore` from the three things the strip marks: incidents,
@@ -104,7 +105,7 @@ export function useSessionEventCapture({
         category: "incident",
         at: simulatedNow(),
         replayTime: replayTime(),
-        label: `${incident.type.replace(/_/g, " ")} incident`,
+        label: t("{type} incident", { type: t(incident.type.replace(/_/g, " ")) }),
         position: incident.position,
       });
     };
@@ -114,7 +115,9 @@ export function useSessionEventCapture({
         category: "incident-over",
         at: simulatedNow(),
         replayTime: replayTime(),
-        label: `${type ?? "incident"} ${reason === "expired" ? "ended" : "removed"}`,
+        label: t(reason === "expired" ? "{type} ended" : "{type} removed", {
+          type: t(type ?? "incident"),
+        }),
         position,
       });
     };
@@ -126,9 +129,10 @@ export function useSessionEventCapture({
         category: entered ? "geofence-enter" : "geofence-exit",
         at: Number.isNaN(parsed) ? simulatedNow() : parsed,
         replayTime: replayTime(),
-        label: `${event.vehicleName || event.vehicleId} ${entered ? "entered" : "left"} ${
-          event.fenceName
-        }`,
+        label: t(entered ? "{vehicle} entered {fence}" : "{vehicle} left {fence}", {
+          vehicle: event.vehicleName || event.vehicleId,
+          fence: event.fenceName,
+        }),
         vehicleId: event.vehicleId,
       });
     };
@@ -163,10 +167,10 @@ export function useSessionEventCapture({
       const ok = result.status === "ok";
       const name = vehicleStore.get(result.vehicleId)?.name;
       const label = name
-        ? `${name} ${ok ? "dispatched" : "could not be dispatched"}`
+        ? t(ok ? "{name} dispatched" : "{name} could not be dispatched", { name })
         : ok
-          ? "Vehicle dispatched"
-          : "Dispatch failed";
+          ? t("Vehicle dispatched")
+          : t("Dispatch failed");
       sessionEventStore.record({
         category: "dispatch",
         at,

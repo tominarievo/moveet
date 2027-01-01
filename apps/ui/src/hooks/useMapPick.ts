@@ -3,6 +3,7 @@ import client from "@/utils/client";
 import { toast } from "@/lib/toast";
 import { toLatLng } from "@/utils/coordinates";
 import type { IncidentType, Position } from "@/types";
+import { t } from "@/i18n";
 
 /**
  * What the next map click is for. One tool, six answers:
@@ -107,16 +108,18 @@ export function useMapPick({
     setBusy(false);
     if (!res.error) {
       setPurpose(null);
-      toast.success(`${name} relocated`);
+      toast.success(t("{name} relocated", { name }));
       return;
     }
     setRelocateError({ vehicleId, message: res.error, status: res.status });
     if (res.status === 400) {
-      toast.error(`Outside the road network. Pick another point for ${name}.`);
+      toast.error(t("Outside the road network. Pick another point for {name}.", { name }));
       return;
     }
     setPurpose(null);
-    toast.error(res.status === 409 ? `${name} is on a job; cancel the job first` : res.error);
+    toast.error(
+      res.status === 409 ? t("{name} is on a job; cancel the job first", { name }) : res.error
+    );
   }, []);
 
   const handleMapClick = useCallback(
