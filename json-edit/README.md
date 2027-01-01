@@ -181,7 +181,7 @@ UI devサーバー起動中に次を開きます。
 
 ```bash
 python -m unittest discover -s json-edit/tests -p "test_*.py"
-node --test json-edit/tests/js/history.test.mjs json-edit/tests/js/contract.test.mjs json-edit/tests/js/geometry.test.mjs
+node --test json-edit/tests/js/history.test.mjs json-edit/tests/js/contract.test.mjs json-edit/tests/js/geometry.test.mjs json-edit/tests/js/runner.test.mjs json-edit/tests/js/summary.test.mjs
 node json-edit/tests/e2e/browser-smoke.mjs
 npm run test:api -w @moveet/ui
 ```

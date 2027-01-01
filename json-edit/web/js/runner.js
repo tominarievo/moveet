@@ -8,9 +8,10 @@ let liveResultTimer = null;
 async function latestRun() {
   const list = await api("/scenarios/runs?limit=5");
   const runs = list.runs || [];
-  return (
-    runs.find((r) => loadedScenario && r.scenario.name === loadedScenario.name) || runs[0] || null
-  );
+  const run =
+    runs.find((r) => loadedScenario && r.scenario.name === loadedScenario.name) || runs[0];
+  // The list leaves out the metrics, so get the run itself.
+  return run ? api("/scenarios/runs/" + encodeURIComponent(run.id)) : null;
 }
 export async function showRunResult(runId) {
   try {
