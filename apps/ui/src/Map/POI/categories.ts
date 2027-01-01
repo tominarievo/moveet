@@ -1,3 +1,5 @@
+import { t } from "@/i18n";
+
 /**
  * POI semantic groups.
  *
@@ -232,18 +234,23 @@ export const GROUP_META: Record<
   PoiGroup,
   { label: string; token: string; minZoom: number; priority: number }
 > = {
-  transit: { label: "Transit", token: "var(--color-poi-transit)", minZoom: 13, priority: 8 },
-  shop: { label: "Shops & services", token: "var(--color-poi-shop)", minZoom: 14.5, priority: 3 },
-  food: { label: "Food & drink", token: "var(--color-poi-food)", minZoom: 14.5, priority: 2 },
-  health: { label: "Health", token: "var(--color-poi-health)", minZoom: 12.5, priority: 9 },
+  transit: { label: t("Transit"), token: "var(--color-poi-transit)", minZoom: 13, priority: 8 },
+  shop: {
+    label: t("Shops & services"),
+    token: "var(--color-poi-shop)",
+    minZoom: 14.5,
+    priority: 3,
+  },
+  food: { label: t("Food & drink"), token: "var(--color-poi-food)", minZoom: 14.5, priority: 2 },
+  health: { label: t("Health"), token: "var(--color-poi-health)", minZoom: 12.5, priority: 9 },
   education: {
-    label: "Education",
+    label: t("Education"),
     token: "var(--color-poi-education)",
     minZoom: 14,
     priority: 5,
   },
-  civic: { label: "Civic", token: "var(--color-poi-civic)", minZoom: 13.5, priority: 6 },
-  worship: { label: "Worship", token: "var(--color-poi-worship)", minZoom: 14, priority: 4 },
-  leisure: { label: "Leisure", token: "var(--color-poi-leisure)", minZoom: 14.5, priority: 1 },
-  fuel: { label: "Fuel", token: "var(--color-poi-fuel)", minZoom: 12.5, priority: 7 },
+  civic: { label: t("Civic"), token: "var(--color-poi-civic)", minZoom: 13.5, priority: 6 },
+  worship: { label: t("Worship"), token: "var(--color-poi-worship)", minZoom: 14, priority: 4 },
+  leisure: { label: t("Leisure"), token: "var(--color-poi-leisure)", minZoom: 14.5, priority: 1 },
+  fuel: { label: t("Fuel"), token: "var(--color-poi-fuel)", minZoom: 12.5, priority: 7 },
 };

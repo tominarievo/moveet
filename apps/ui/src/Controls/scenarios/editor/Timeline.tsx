@@ -3,6 +3,7 @@ import { cn } from "@/lib/utils";
 import { mono } from "@/Dock/DockPanelKit";
 import { humanize } from "@/lib/scenarioRuns";
 import { formatClock } from "@/utils/duration";
+import { t } from "@/i18n";
 
 export interface TimelineEvent {
   /** Position in the document, which is its identity here. */
@@ -85,7 +86,7 @@ export default function Timeline({ events, duration, selected, onSelect, onMove 
                 key={index}
                 type="button"
                 role="slider"
-                aria-label={`${humanize(type)}, event time`}
+                aria-label={t("{type}, event time", { type: humanize(type) })}
                 aria-valuemin={0}
                 aria-valuemax={span}
                 aria-valuenow={at}

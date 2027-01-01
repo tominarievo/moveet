@@ -20,6 +20,7 @@ import {
   type MapPreset,
   type MapsResponse,
 } from "./mapsClient";
+import { t } from "@/i18n";
 
 /**
  * The map library as the UI knows it, kept outside the panel so that a build
@@ -122,20 +123,25 @@ function noteJob(job: MapJob): void {
   if (prev !== "queued" && prev !== "running") return;
   if (job.status === "done") {
     toast.success(
-      job.kind === "land" ? `Added water and parks to ${jobName(job)}` : `Built ${jobName(job)}`
+      job.kind === "land"
+        ? t("Added water and parks to {job}", { job: jobName(job) })
+        : t("Built {job}", { job: jobName(job) })
     );
     if (job.warning) toast.info(`${jobName(job)}: ${job.warning}`);
     // Built, but `activate: true` could not switch to it.
-    if (job.error) toast.info(`${jobName(job)} was built but not switched to: ${job.error}`);
+    if (job.error)
+      toast.info(
+        t("{job} was built but not switched to: {error}", { job: jobName(job), error: job.error })
+      );
     void refreshLibrary();
   } else if (job.status === "failed") {
     const what =
       job.kind === "land"
-        ? `Adding water and parks to ${jobName(job)}`
-        : `Building ${jobName(job)}`;
-    toast.error(`${what} failed${job.error ? `: ${job.error}` : ""}`);
+        ? t("Adding water and parks to {job}", { job: jobName(job) })
+        : t("Building {job}", { job: jobName(job) });
+    toast.error(t("{what} failed{value}", { what, value: job.error ? `: ${job.error}` : "" }));
   } else if (job.status === "cancelled") {
-    toast.info(`Cancelled ${jobName(job)}`);
+    toast.info(t("Cancelled {job}", { job: jobName(job) }));
   }
 }
 
@@ -174,7 +180,7 @@ export async function startBuild(req: MapBuildRequest): Promise<MapsResponse<Map
   const res = await buildMap(req);
   if (res.ok) {
     addJob(res.data);
-    toast.info("Map build started");
+    toast.info(t("Map build started"));
   }
   return res;
 }
@@ -191,12 +197,15 @@ function addJob(job: MapJob): void {
 export async function addLand(id: string): Promise<void> {
   const res = await addMapLand(id);
   if (res.ok) addJob(res.data);
-  else toast.error(failureText(`Could not add water and parks to ${labelOf(id)}: `, res));
+  else
+    toast.error(
+      failureText(t("Could not add water and parks to {id}: ", { id: labelOf(id) }), res)
+    );
 }
 
 export async function cancelJob(id: string): Promise<void> {
   const res = await cancelMapJob(id);
-  if (!res.ok) toast.error(failureText("Could not cancel the build: ", res));
+  if (!res.ok) toast.error(failureText(t("Could not cancel the build: "), res));
   await refreshJobs();
 }
 
@@ -258,14 +267,14 @@ export async function activate(id: string): Promise<void> {
   localSwitch = false;
   update({ pending: null, switching: null });
   if (res.ok) {
-    if (res.data.changed) toast.success(`Switched to ${res.data.map.label}`);
-    else toast.info(`${res.data.map.label} is already active`);
+    if (res.data.changed) toast.success(t("Switched to {label}", { label: res.data.map.label }));
+    else toast.info(t("{label} is already active", { label: res.data.map.label }));
     if (res.data.warning) {
       update({ warning: res.data.warning });
       toast.info(res.data.warning, { duration: 10_000 });
     }
   } else {
-    toast.error(failureText(`Could not switch to ${labelOf(id)}: `, res));
+    toast.error(failureText(t("Could not switch to {id}: ", { id: labelOf(id) }), res));
   }
   await refreshLibrary();
 }
@@ -276,8 +285,8 @@ export async function remove(id: string): Promise<void> {
   update({ pending: id });
   const res = await deleteMap(id);
   update({ pending: null });
-  if (res.ok) toast.success(`Deleted ${label}`);
-  else toast.error(failureText(`Could not delete ${label}: `, res));
+  if (res.ok) toast.success(t("Deleted {label}", { label }));
+  else toast.error(failureText(t("Could not delete {label}: ", { label }), res));
   await refreshLibrary();
 }
 
@@ -296,10 +305,15 @@ export function handleMapFrame(payload: MapStatusPayload): void {
   if (!localSwitch) {
     update({ switching: null });
     if (payload.status === "active" && was && map) {
-      toast.success(`Switched to ${map.label}`);
+      toast.success(t("Switched to {label}", { label: map.label }));
     } else if (payload.status === "error") {
-      const target = was?.label || "the new map";
-      toast.error(`Could not switch to ${target}${payload.error ? `: ${payload.error}` : ""}`);
+      const target = was?.label || t("the new map");
+      toast.error(
+        t("Could not switch to {target}{value}", {
+          target,
+          value: payload.error ? `: ${payload.error}` : "",
+        })
+      );
     }
   }
   if (payload.status === "active" && state.library && state.library.activeId !== map?.id) {

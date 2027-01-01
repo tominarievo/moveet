@@ -2,6 +2,7 @@ import { TrafficIcon } from "@/components/Icons";
 import { cn } from "@/lib/utils";
 import { LEGEND_CARD, LEGEND_ENTRY, LEGEND_LIST, LEGEND_SUBTITLE, LegendTitle } from "./LegendCard";
 import { TRAFFIC_CLOSED, TRAFFIC_LEVELS } from "./trafficRoads";
+import { t } from "@/i18n";
 
 const CLOSED_BANDS = `repeating-linear-gradient(90deg, ${TRAFFIC_CLOSED.token} 0 4px, ${TRAFFIC_CLOSED.gapToken} 4px 8px)`;
 
@@ -12,14 +13,14 @@ const CLOSED_BANDS = `repeating-linear-gradient(90deg, ${TRAFFIC_CLOSED.token} 0
 export default function TrafficLegend() {
   return (
     <figure
-      aria-label="Traffic"
+      aria-label={t("Traffic")}
       data-testid="traffic-legend"
       className={cn("pointer-events-none animate-fade-up", LEGEND_CARD)}
     >
       <LegendTitle icon={TrafficIcon} className="legend-line:hidden">
-        Traffic
+        {t("Traffic")}
       </LegendTitle>
-      <figcaption className={LEGEND_SUBTITLE}>Speed against an empty road</figcaption>
+      <figcaption className={LEGEND_SUBTITLE}>{t("Speed against an empty road")}</figcaption>
       <ul className={LEGEND_LIST}>
         {TRAFFIC_LEVELS.map(({ level, label, token }) => (
           <li key={level} className={LEGEND_ENTRY}>

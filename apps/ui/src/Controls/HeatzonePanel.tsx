@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { LList, LRow, Tag, mono } from "@/Dock/DockPanelKit";
 import { count } from "@/lib/plural";
 import { CreateButton, PanelBody, PanelEmptyState, PanelToolbar } from "./PanelPrimitives";
+import { t, tc } from "@/i18n";
 
 /**
  * Heat Zones section (a Monitor tab). Authoring lives here rather than in the
@@ -33,7 +34,7 @@ export default function HeatzonePanel({
 
   const handleClear = useCallback(() => {
     if (zones.length === 0) return;
-    if (window.confirm("Remove all heat zones? This cannot be undone.")) editor.clearAll();
+    if (window.confirm(t("Remove all heat zones? This cannot be undone."))) editor.clearAll();
   }, [zones.length, editor]);
 
   return (
@@ -41,37 +42,42 @@ export default function HeatzonePanel({
       <PanelToolbar
         summary={
           editor.isDrawing
-            ? "Drag on the map to draw one"
+            ? t("Drag on the map to draw one")
             : zones.length === 0
-              ? "No heat zones"
+              ? t("No heat zones")
               : count(zones.length, "heat zone")
         }
       >
         {editor.isDrawing ? (
-          <Button variant="outline" size="sm" onClick={editor.stopDraw} title="Stop drawing">
-            Done
+          <Button variant="outline" size="sm" onClick={editor.stopDraw} title={t("Stop drawing")}>
+            {t("Done")}
           </Button>
         ) : (
           <>
             {zones.length > 0 && (
-              <Button size="sm" variant="ghost" onClick={handleClear} title="Remove all heat zones">
-                Clear all
+              <Button
+                size="sm"
+                variant="ghost"
+                onClick={handleClear}
+                title={t("Remove all heat zones")}
+              >
+                {tc("delete", "Clear all")}
               </Button>
             )}
             <Button
               variant="outline"
               size="sm"
               onClick={() => editor.seed()}
-              title="Append randomly generated heat zones"
+              title={t("Append randomly generated heat zones")}
             >
-              Seed random
+              {t("Seed random")}
             </Button>
             <CreateButton
               id="draw-heat-zone"
               onClick={() => modeEntry.start("draw-heatzone")}
-              title="Draw a heat zone on the map (freehand lasso)"
+              title={t("Draw a heat zone on the map (freehand lasso)")}
             >
-              Draw heat zone
+              {t("Draw heat zone")}
             </CreateButton>
           </>
         )}
@@ -79,41 +85,43 @@ export default function HeatzonePanel({
 
       {hidden && zones.length > 0 && !editor.isDrawing && (
         <div className="flex items-center justify-between gap-2 text-meta text-muted-foreground">
-          Not drawn on the map: the layer is off
+          {t("Not drawn on the map: the layer is off")}
           <Button size="sm" variant="ghost" onClick={onShow}>
-            Show on map
+            {t("Show on map")}
           </Button>
         </div>
       )}
 
       {/* Zone list */}
       {zones.length === 0 ? (
-        <PanelEmptyState icon={<HeatZoneIcon />} title="No heat zones">
-          Vehicles slow down inside one. Draw it on the map, or seed a few at random.
+        <PanelEmptyState icon={<HeatZoneIcon />} title={t("No heat zones")}>
+          {t("Vehicles slow down inside one. Draw it on the map, or seed a few at random.")}
         </PanelEmptyState>
       ) : (
         <LList className="-mt-3">
           {zones.map((z, i) => {
             const selected = z.properties.id === editor.selectedId;
-            const name = `Heat zone ${i + 1}`;
+            const name = t("Heat zone {i}", { i: i + 1 });
             return (
               <LRow
                 key={z.properties.id}
                 selected={selected}
                 onSelect={() => editor.select(z.properties.id)}
                 primary={name}
-                badge={selected && <Tag tone="accent">Editing</Tag>}
+                badge={selected && <Tag tone="accent">{t("Editing")}</Tag>}
                 meta={
                   <>
                     <span className={cn(mono, "text-meta text-muted-foreground")}>
-                      {Math.round(z.properties.intensity * 100)}% intensity
+                      {t("{intensity}% intensity", {
+                        intensity: Math.round(z.properties.intensity * 100),
+                      })}
                     </span>
                     <SquaredButton
                       icon={<TrashIcon />}
                       variant="ghost"
                       tone="danger"
-                      aria-label={`Delete heat zone ${i + 1}`}
-                      title={`Delete heat zone ${i + 1}`}
+                      aria-label={t("Delete heat zone {i}", { i: i + 1 })}
+                      title={t("Delete heat zone {i}", { i: i + 1 })}
                       onClick={() => editor.remove(z.properties.id)}
                     />
                   </>

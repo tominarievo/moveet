@@ -34,7 +34,7 @@ import { preloadable } from "@/utils/preloadable";
 import { whenIdle } from "@/utils/whenIdle";
 import type { Fleet as FleetType, JobDTO, POI, Road } from "@/types";
 import ErrorBoundary, { SectionErrorFallback } from "@/components/ErrorBoundary";
-import { useT } from "@/i18n";
+import { useT, t } from "@/i18n";
 import Console from "./Console";
 
 // Loaded after the map, before anybody asks for them: see the effect below.
@@ -58,7 +58,7 @@ function PanelLoading() {
       role="status"
       className="animate-fade-in-fast p-4 text-sm text-muted-foreground [animation-delay:300ms]"
     >
-      {tx("Loading…")}
+      {tx(t("Loading…"))}
     </p>
   );
 }

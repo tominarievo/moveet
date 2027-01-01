@@ -3,6 +3,7 @@ import { cn } from "@/lib/utils";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import DockSurface from "./DockSurface";
 import { toneTextClass, type StatusTone } from "./DockPanelKit";
+import { t } from "@/i18n";
 
 export interface StatusLed {
   key: string;
@@ -70,7 +71,7 @@ export default function StatusLeds({ leds, className }: StatusLedsProps) {
           className
         )}
         role="status"
-        aria-label="Run health"
+        aria-label={t("Run health")}
       >
         {leds.map(({ key, icon: Icon, tone, text, title }) => (
           <Tooltip key={key}>

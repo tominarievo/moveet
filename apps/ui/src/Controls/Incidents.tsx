@@ -34,6 +34,7 @@ import {
   PanelHeader,
   PanelToolbar,
 } from "./PanelPrimitives";
+import { t } from "@/i18n";
 
 interface IncidentsProps {
   incidents: IncidentDTO[];
@@ -66,7 +67,7 @@ function formatSeverity(severity: number): string {
 }
 
 function formatTimeRemaining(expiresAt: number | null): string {
-  if (expiresAt === null) return "until removed";
+  if (expiresAt === null) return t("until removed");
   if (!Number.isFinite(expiresAt)) return "—";
   return formatClock((expiresAt - simulatedNow()) / 1000);
 }
@@ -115,33 +116,33 @@ export default function Incidents({
   return (
     <>
       <PanelHeader
-        title="Incidents"
+        title={t("Incidents")}
         subtitle={
           incidents.length === 0
-            ? "Monitor closures, accidents, and construction events."
-            : `${count(incidents.length, "active disruption")} on the network`
+            ? t("Monitor closures, accidents, and construction events.")
+            : t("{count} on the network", { count: count(incidents.length, "active disruption") })
         }
         badge={<PanelBadge>{incidents.length}</PanelBadge>}
       />
 
       <PanelBody className="gap-3">
         <PanelToolbar
-          summary={incidents.length === 0 ? "No incidents" : count(incidents.length, "incident")}
+          summary={incidents.length === 0 ? t("No incidents") : count(incidents.length, "incident")}
         >
           <label
             className="mr-1.5 inline-flex cursor-pointer items-center gap-2"
-            title="A random incident every 15 to 30 seconds, while this panel is open"
+            title={t("A random incident every 15 to 30 seconds, while this panel is open")}
           >
-            <span className="text-meta text-muted-foreground">Auto</span>
+            <span className="text-meta text-muted-foreground">{t("Auto")}</span>
             <Switch
               checked={autoGenerate}
               onCheckedChange={toggleAutoGenerate}
-              aria-label="Auto-generate incidents"
+              aria-label={t("Auto-generate incidents")}
             />
           </label>
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <CreateButton>Create incident</CreateButton>
+              <CreateButton>{t("Create incident")}</CreateButton>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
               <IncidentMenuItems
@@ -152,15 +153,15 @@ export default function Incidents({
               <DropdownMenuSeparator />
               <DropdownMenuItem onSelect={() => void createRandom()}>
                 <Shuffle />
-                Random incident
+                {t("Random incident")}
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
         </PanelToolbar>
         {error ? <PanelErrorState onRetry={onRetry}>{error}</PanelErrorState> : null}
         {incidents.length === 0 && !error ? (
-          <PanelEmptyState icon={<AlertIcon />} title="No active incidents">
-            Create one, or turn on Auto to get a random one every 15 to 30 seconds.
+          <PanelEmptyState icon={<AlertIcon />} title={t("No active incidents")}>
+            {t("Create one, or turn on Auto to get a random one every 15 to 30 seconds.")}
           </PanelEmptyState>
         ) : null}
 
@@ -172,17 +173,24 @@ export default function Incidents({
             return (
               <LRow
                 key={incident.id}
-                primary={<span className="capitalize">{incident.type}</span>}
+                primary={<span className="capitalize">{t(incident.type)}</span>}
                 secondary={where}
                 onSelect={() => showOnMap(incident.position)}
-                selectLabel={`Show ${incident.type} at ${where} on the map`}
+                selectLabel={t("Show {type} at {where} on the map", {
+                  type: t(incident.type),
+                  where,
+                })}
                 badge={
                   !graded ? (
                     // Closed is closed: its severity changes nothing in the simulation.
-                    <Tag tone="error">Road closed</Tag>
+                    <Tag tone="error">{t("Road closed")}</Tag>
                   ) : (
                     <Tag tone={tone}>
-                      <span title={`Severity ${formatSeverity(incident.severity)}`}>
+                      <span
+                        title={t("Severity {severity}", {
+                          severity: formatSeverity(incident.severity),
+                        })}
+                      >
                         {severityName(incident.severity)}
                       </span>
                     </Tag>
@@ -198,8 +206,8 @@ export default function Incidents({
                       icon={<TrashIcon />}
                       variant="ghost"
                       tone="danger"
-                      aria-label={`Remove ${incident.type} at ${where}`}
-                      title="Remove incident"
+                      aria-label={t("Remove {type} at {where}", { type: t(incident.type), where })}
+                      title={t("Remove incident")}
                       onClick={() => remove(incident.id)}
                     />
                   </>

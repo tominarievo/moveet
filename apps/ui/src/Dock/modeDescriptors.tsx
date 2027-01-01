@@ -147,10 +147,16 @@ function describeDispatch(ctx: ModeContext["dispatch"]): ModeDescriptor {
       return {
         ...base,
         status: routed
-          ? `${ctx.assignmentCount} vehicle${ctx.assignmentCount === 1 ? "" : "s"} · ${
-              ctx.stopCount
-            } stop${ctx.stopCount === 1 ? "" : "s"}${waiting > 0 ? ` · ${waiting} without a stop` : ""}`
-          : `${ctx.selectedCount} selected · click the map for a stop`,
+          ? t("{assignmentCount} vehicle{value} · {stopCount} stop{value2}{value3}", {
+              assignmentCount: ctx.assignmentCount,
+              value: ctx.assignmentCount === 1 ? "" : "s",
+              stopCount: ctx.stopCount,
+              value2: ctx.stopCount === 1 ? "" : "s",
+              value3: waiting > 0 ? t(" · {waiting} without a stop", { waiting }) : "",
+            })
+          : t("{selectedCount} selected · click the map for a stop", {
+              selectedCount: ctx.selectedCount,
+            }),
         actions: [{ label: t("Clear"), run: ctx.onClear, enabled: true }],
         primary: {
           label: t("Dispatch"),
@@ -160,8 +166,14 @@ function describeDispatch(ctx: ModeContext["dispatch"]): ModeDescriptor {
         exitLabel: t("Exit"),
         busy: false,
         dirty: routed
-          ? `${ctx.assignmentCount} pending assignment${ctx.assignmentCount === 1 ? "" : "s"}`
-          : `${ctx.selectedCount} selected vehicle${ctx.selectedCount === 1 ? "" : "s"}`,
+          ? t("{assignmentCount} pending assignment{value}", {
+              assignmentCount: ctx.assignmentCount,
+              value: ctx.assignmentCount === 1 ? "" : "s",
+            })
+          : t("{selectedCount} selected vehicle{value}", {
+              selectedCount: ctx.selectedCount,
+              value: ctx.selectedCount === 1 ? "" : "s",
+            }),
       };
     }
 
@@ -171,15 +183,19 @@ function describeDispatch(ctx: ModeContext["dispatch"]): ModeDescriptor {
         status: null,
         exitLabel: t("Exit"),
         busy: true,
-        dirty: "dispatch in flight",
+        dirty: t("dispatch in flight"),
       };
 
     case DispatchState.RESULTS:
       return {
         ...base,
-        status: `${ctx.successCount} sent${
-          ctx.failureCount > 0 ? ` · ${ctx.failureCount} failed` : ""
-        }`,
+        status: t("{successCount} sent{value}", {
+          successCount: ctx.successCount,
+          value:
+            ctx.failureCount > 0
+              ? t(" · {failureCount} failed", { failureCount: ctx.failureCount })
+              : "",
+        }),
         tone: ctx.failureCount > 0 ? "warn" : "ok",
         primary:
           ctx.failureCount > 0
@@ -196,7 +212,10 @@ function describeDispatch(ctx: ModeContext["dispatch"]): ModeDescriptor {
         ...base,
         // With nothing picked the rail has no reading to show, and nothing else on
         // screen says how to begin.
-        status: ctx.selectedCount > 0 ? `${ctx.selectedCount} selected` : "Click vehicles",
+        status:
+          ctx.selectedCount > 0
+            ? t("{selectedCount} selected", { selectedCount: ctx.selectedCount })
+            : "Click vehicles",
         // Nothing picked yet: offer the bulk pick. Something picked: offer the
         // undo of it. One key either way — the dock never grows a third.
         actions:
@@ -215,7 +234,10 @@ function describeDispatch(ctx: ModeContext["dispatch"]): ModeDescriptor {
         busy: false,
         dirty:
           ctx.selectedCount > 0
-            ? `${ctx.selectedCount} selected vehicle${ctx.selectedCount === 1 ? "" : "s"}`
+            ? t("{selectedCount} selected vehicle{value}", {
+                selectedCount: ctx.selectedCount,
+                value: ctx.selectedCount === 1 ? "" : "s",
+              })
             : null,
       };
   }
@@ -228,7 +250,10 @@ function describeGeofence(ctx: ModeContext["geofence"]): ModeDescriptor {
     label: "Draw geofence",
     icon: <GeofenceIcon />,
     tone: "accent",
-    status: `${ctx.vertexCount} point${ctx.vertexCount === 1 ? "" : "s"}`,
+    status: t("{vertexCount} point{value}", {
+      vertexCount: ctx.vertexCount,
+      value: ctx.vertexCount === 1 ? "" : "s",
+    }),
     // Drawing is the one activity where a mis-click is normal, so undo is on the
     // bar. It disables itself at zero points rather than disappearing, so the
     // key set keeps its shape for the whole draw.
@@ -237,7 +262,10 @@ function describeGeofence(ctx: ModeContext["geofence"]): ModeDescriptor {
     exit: ctx.onCancel,
     exitLabel: t("Cancel"),
     busy: false,
-    dirty: ctx.vertexCount > 0 ? `the ${ctx.vertexCount}-point geofence` : null,
+    dirty:
+      ctx.vertexCount > 0
+        ? t("the {vertexCount}-point geofence", { vertexCount: ctx.vertexCount })
+        : null,
     locksPan: false,
   };
 }
@@ -255,7 +283,7 @@ function describeJob(ctx: ModeContext["job"]): ModeDescriptor {
     exit: ctx.onCancel,
     exitLabel: t("Cancel"),
     busy: false,
-    dirty: atDropoff ? "half-placed job" : null,
+    dirty: atDropoff ? t("half-placed job") : null,
     locksPan: false,
   };
 }
@@ -317,7 +345,7 @@ function describePick(ctx: ModeContext["pick"]): ModeDescriptor {
     kind: "pick-point",
     label:
       purpose?.kind === "incident"
-        ? t("Place {type}", { type: purpose.incidentType })
+        ? t("Place {type}", { type: t(purpose.incidentType) })
         : purpose
           ? t(PICK_LABEL[purpose.kind])
           : t("Pick a point"),

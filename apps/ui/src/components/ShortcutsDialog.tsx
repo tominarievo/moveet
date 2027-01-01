@@ -1,5 +1,6 @@
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { SHORTCUT_GROUPS } from "@/lib/shortcuts";
+import { t } from "@/i18n";
 
 export interface ShortcutsDialogProps {
   open: boolean;
@@ -12,9 +13,9 @@ export default function ShortcutsDialog({ open, onOpenChange }: ShortcutsDialogP
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-h-[calc(100dvh-2rem)] gap-0 overflow-y-auto p-0 sm:max-w-2xl">
         <div className="border-b border-border-soft px-5 py-4 pr-12">
-          <DialogTitle>Keyboard shortcuts</DialogTitle>
+          <DialogTitle>{t("Keyboard shortcuts")}</DialogTitle>
           <DialogDescription className="mt-0.5">
-            They stand down while you type in a field.
+            {t("They stand down while you type in a field.")}
           </DialogDescription>
         </div>
         <div className="grid gap-x-8 gap-y-5 px-5 py-4 sm:grid-cols-2">

@@ -4,6 +4,7 @@ import { DispatchState } from "@/hooks/useDispatchState";
 import type { DispatchFlow } from "@/hooks/useDispatchFlow";
 import type { DockBadges } from "./dockSections";
 import type { UseFaults } from "@/hooks/useFaults";
+import { t } from "@/i18n";
 
 /**
  * The live counts pinned to the dock's keys and the console's tabs.
@@ -36,7 +37,7 @@ export function buildDockBadges({
     dispatch.dispatchState !== DispatchState.BROWSE ? dispatch.selectedForDispatch.length : 0;
   const faultyDevices = countMisbehavingDevices(faults.config, faults.status);
 
-  const inForce = `${count(activeConditions, "condition")} in force`;
+  const inForce = t("{count} in force", { count: count(activeConditions, "condition") });
 
   return {
     dispatch:
@@ -44,12 +45,16 @@ export function buildDockBadges({
         ? {
             count: dispatchCount,
             tone: "accent",
-            label: `${count(dispatchCount, "vehicle")} selected for dispatch`,
+            label: t("{count} selected for dispatch", { count: count(dispatchCount, "vehicle") }),
           }
         : undefined,
     jobs:
       breachedJobs > 0
-        ? { count: breachedJobs, tone: "error", label: `${count(breachedJobs, "job")} past SLA` }
+        ? {
+            count: breachedJobs,
+            tone: "error",
+            label: t("{count} past SLA", { count: count(breachedJobs, "job") }),
+          }
         : undefined,
     incidents:
       openIncidents > 0
@@ -71,7 +76,7 @@ export function buildDockBadges({
           ? { count: activeConditions, tone: "accent", label: inForce }
           : undefined,
     recordings: isRecording
-      ? { count: 1, tone: "error", label: "Recording in progress" }
+      ? { count: 1, tone: "error", label: t("Recording in progress") }
       : undefined,
   };
 }

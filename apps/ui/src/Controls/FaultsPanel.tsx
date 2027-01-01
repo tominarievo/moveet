@@ -11,6 +11,7 @@ import { FAULT_KIND_LABEL, FAULT_PRESETS, describeProfile, matchPreset } from "@
 import { profileEffects } from "@/lib/conditions";
 import type { UseFaults } from "@/hooks/useFaults";
 import type { DeviceFaultKind, DeviceFaultStatus } from "@/types";
+import { t } from "@/i18n";
 
 /** The counters worth a headline; the rest read as per-kind trigger totals. */
 const LIVE_METRICS: { key: keyof DeviceFaultStatus; label: string; tone: SevTone }[] = [
@@ -63,33 +64,33 @@ export default function FaultsPanel({ faults, vehicles, selectedVehicleId }: Fau
   const nothingArmed = enabled && !config?.default && vehicleProfiles.length === 0;
 
   if (loading && !config)
-    return <PanelLoadingState>Reading fault configuration…</PanelLoadingState>;
+    return <PanelLoadingState>{t("Reading fault configuration…")}</PanelLoadingState>;
 
   return (
     <div className="flex flex-col">
       <div className="flex flex-col gap-2.5 px-4 pb-4 pt-1">
         <div className="flex items-center justify-between gap-2">
-          <Eyebrow>Fault layer</Eyebrow>
+          <Eyebrow>{t("Fault layer")}</Eyebrow>
           <label className="flex items-center gap-2 text-meta text-muted-foreground">
-            <span>{enabled ? "Armed" : "Off"}</span>
+            <span>{enabled ? t("Armed") : t("Off")}</span>
             <Switch
               checked={enabled}
               onCheckedChange={(next) => void faults.configure({ enabled: next })}
-              aria-label="Enable device fault injection"
+              aria-label={t("Enable device fault injection")}
             />
           </label>
         </div>
 
         <div className="flex items-center gap-2">
           <label className="flex flex-1 items-center gap-2 text-meta text-muted-foreground">
-            <span className="whitespace-nowrap" title="Seeded runs are reproducible">
-              Seed
+            <span className="whitespace-nowrap" title={t("Seeded runs are reproducible")}>
+              {t("Seed")}
             </span>
             <Input
               type="number"
               value={seedDraft ?? (config?.seed != null ? String(config.seed) : "")}
-              placeholder="unseeded"
-              aria-label="Fault RNG seed"
+              placeholder={t("unseeded")}
+              aria-label={t("Fault RNG seed")}
               onChange={(e) => setSeedDraft(e.target.value)}
               onBlur={() => {
                 if (seedDraft === null) return;
@@ -106,15 +107,19 @@ export default function FaultsPanel({ faults, vehicles, selectedVehicleId }: Fau
             variant="outline"
             size="sm"
             onClick={() => void faults.reset()}
-            title="Clear dead batteries, frozen windows and withheld samples. Keeps the configuration."
+            title={t(
+              "Clear dead batteries, frozen windows and withheld samples. Keeps the configuration."
+            )}
           >
-            Clear state
+            {t("Clear state")}
           </Button>
         </div>
 
         {nothingArmed && (
           <p className="rounded-md bg-status-warn/10 px-3 py-2 text-meta text-foreground">
-            Armed, but no profile is set. Pick an effect for every vehicle, or for one device below.
+            {t(
+              "Armed, but no profile is set. Pick an effect for every vehicle, or for one device below."
+            )}
           </p>
         )}
       </div>
@@ -127,7 +132,7 @@ export default function FaultsPanel({ faults, vehicles, selectedVehicleId }: Fau
 
       {/* ── Live device state ─────────────────────────────────────── */}
       <div className="flex flex-col gap-2 px-4 pb-3">
-        <Eyebrow>Live</Eyebrow>
+        <Eyebrow>{t("Live")}</Eyebrow>
         <div className="grid grid-cols-3 gap-x-4 gap-y-2.5 rounded-control border border-border-soft px-3 py-2.5">
           {LIVE_METRICS.map(({ key, label, tone }) => {
             const value = (status?.[key] as number | undefined) ?? 0;
@@ -161,14 +166,14 @@ export default function FaultsPanel({ faults, vehicles, selectedVehicleId }: Fau
       {/* ── Fleet-wide profile ────────────────────────────────────── */}
       <div className="flex flex-col gap-2 px-4 pb-3">
         <div className="flex items-center justify-between gap-2">
-          <Eyebrow>On every vehicle</Eyebrow>
+          <Eyebrow>{t("On every vehicle")}</Eyebrow>
           {config?.default && (
             <button
               type="button"
               className="rounded-sm text-meta text-muted-foreground underline-offset-2 focus-ring hover:text-foreground hover:underline"
               onClick={() => void faults.configure({ default: null })}
             >
-              Clear
+              {t("Clear")}
             </button>
           )}
         </div>
@@ -188,21 +193,21 @@ export default function FaultsPanel({ faults, vehicles, selectedVehicleId }: Fau
           })}
         </div>
         <p className={cn(mono, "text-meta text-muted-foreground")}>
-          {config?.default ? describeProfile(config.default) : "No effect on every vehicle"}
+          {config?.default ? describeProfile(config.default) : t("No effect on every vehicle")}
         </p>
       </div>
 
       {/* ── Per-device profiles ───────────────────────────────────── */}
       <div className="flex flex-col gap-2 px-4 pb-2">
-        <Eyebrow>On one vehicle</Eyebrow>
+        <Eyebrow>{t("On one vehicle")}</Eyebrow>
         <div className="flex items-center gap-1.5">
           <NativeSelect
             value={target}
-            aria-label="Vehicle to arm"
+            aria-label={t("Vehicle to arm")}
             onChange={(e) => setTargetId(e.target.value)}
             className="flex-1"
           >
-            {vehicles.length === 0 && <option value="">No vehicles</option>}
+            {vehicles.length === 0 && <option value="">{t("No vehicles")}</option>}
             {vehicles.map((v) => (
               <option key={v.id} value={v.id}>
                 {v.name}
@@ -211,7 +216,7 @@ export default function FaultsPanel({ faults, vehicles, selectedVehicleId }: Fau
           </NativeSelect>
           <NativeSelect
             defaultValue=""
-            aria-label="Fault preset to arm"
+            aria-label={t("Fault preset to arm")}
             disabled={!target}
             onChange={(e) => {
               const preset = FAULT_PRESETS.find((p) => p.id === e.target.value);
@@ -220,7 +225,7 @@ export default function FaultsPanel({ faults, vehicles, selectedVehicleId }: Fau
               e.target.value = "";
             }}
           >
-            <option value="">Pick an effect…</option>
+            <option value="">{t("Pick an effect…")}</option>
             {FAULT_PRESETS.map((preset) => (
               <option key={preset.id} value={preset.id}>
                 {preset.label}
@@ -232,7 +237,7 @@ export default function FaultsPanel({ faults, vehicles, selectedVehicleId }: Fau
 
       {vehicleProfiles.length === 0 ? (
         <p className="px-4 pb-4 text-meta text-muted-foreground">
-          No vehicle has effects of its own
+          {t("No vehicle has effects of its own")}
         </p>
       ) : (
         <LList className="border-t border-border-soft pb-2">
@@ -248,8 +253,10 @@ export default function FaultsPanel({ faults, vehicles, selectedVehicleId }: Fau
                   icon={<CloseIcon />}
                   variant="ghost"
                   tone="danger"
-                  aria-label={`Clear fault profile for ${nameById.get(vehicleId) ?? vehicleId}`}
-                  title="Clear this device's profile"
+                  aria-label={t("Clear fault profile for {nameById}", {
+                    nameById: nameById.get(vehicleId) ?? vehicleId,
+                  })}
+                  title={t("Clear this device's profile")}
                   onClick={() => void faults.clearVehicleProfile(vehicleId)}
                 />
               }
@@ -265,7 +272,7 @@ export default function FaultsPanel({ faults, vehicles, selectedVehicleId }: Fau
 function TriggerCounts({ counts }: { counts: Record<DeviceFaultKind, number> }) {
   const fired = (Object.entries(counts) as [DeviceFaultKind, number][]).filter(([, n]) => n > 0);
   if (fired.length === 0) {
-    return <p className="text-meta text-muted-foreground">No faults injected yet</p>;
+    return <p className="text-meta text-muted-foreground">{t("No faults injected yet")}</p>;
   }
   return (
     <div className="flex flex-wrap gap-1">

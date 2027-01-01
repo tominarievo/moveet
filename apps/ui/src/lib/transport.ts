@@ -2,6 +2,7 @@ import client from "@/utils/client";
 import { toast, toErrorMessage } from "@/lib/toast";
 import { failureText } from "@/utils/request";
 import type { StartOptions } from "@/types";
+import { t, tc } from "@/i18n";
 
 /**
  * The run's transport, as the dock's keys, the keyboard and the command palette
@@ -30,19 +31,19 @@ export async function runWithToast(
 
 export const startSimulation = (options: StartOptions) =>
   runWithToast(() => client.start(options), {
-    success: "Simulation started",
-    failure: "Failed to start simulation",
+    success: t("Simulation started"),
+    failure: t("Failed to start simulation"),
   });
 
 export const pauseSimulation = () =>
   runWithToast(() => client.stop(), {
-    success: "Simulation paused",
-    failure: "Failed to pause simulation",
+    success: tc("done", "Simulation paused"),
+    failure: t("Failed to pause simulation"),
   });
 
 /** Discards the run. Go through `useResetRequest`, which asks first. */
 export const resetSimulation = () =>
   runWithToast(() => client.reset(), {
-    success: "Simulation reset",
-    failure: "Failed to reset simulation",
+    success: t("Simulation reset"),
+    failure: t("Failed to reset simulation"),
   });

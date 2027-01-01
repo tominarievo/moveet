@@ -13,6 +13,7 @@ import {
 } from "@/components/ui/select";
 import { cn } from "@/lib/utils";
 import type { AdvancedGroup, ConfigField } from "./adapterClient";
+import { t } from "@/i18n";
 
 interface ConfigFormProps {
   fields: ConfigField[];
@@ -24,10 +25,10 @@ interface ConfigFormProps {
 }
 
 const GROUPS: Array<[AdvancedGroup, string]> = [
-  ["connection", "Connection"],
-  ["delivery", "Delivery"],
-  ["payload", "Payload"],
-  ["vehicles", "Vehicles"],
+  ["connection", t("Connection")],
+  ["delivery", t("Delivery")],
+  ["payload", t("Payload")],
+  ["vehicles", t("Vehicles")],
   ["tls", "TLS"],
 ];
 
@@ -158,8 +159,10 @@ export default function ConfigForm({
                 !showAdvanced && "-rotate-90"
               )}
             />
-            Advanced
-            {changed > 0 && <span className="font-normal">· {changed} changed</span>}
+            {t("Advanced")}
+            {changed > 0 && (
+              <span className="font-normal">{t("· {changed} changed", { changed })}</span>
+            )}
           </button>
           {/* Stays in the page while closed, so that the browser still checks its fields. */}
           <div
@@ -207,7 +210,7 @@ function renderInput(
       return (
         <span className="flex items-center justify-between gap-2">
           <span className="text-meta text-muted-foreground">
-            {value === true ? "Enabled" : "Disabled"}
+            {value === true ? t("Enabled") : t("Disabled")}
           </span>
           <Switch
             checked={Boolean(value)}

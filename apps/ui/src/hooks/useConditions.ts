@@ -6,6 +6,7 @@ import { nextBoundary } from "@/lib/conditions";
 import { onSimulatedTimeAnchor, realDelay, simulatedNow } from "@/lib/simulatedTime";
 import type { ConditionDTO, ConditionSpec } from "@moveet/shared-types";
 import { useSnapshot } from "./useSnapshot";
+import { t } from "@/i18n";
 
 /** Slack after a boundary so the phase check lands on the far side of it. */
 const BOUNDARY_SLACK_MS = 50;
@@ -99,7 +100,7 @@ export function useConditions(): UseConditions {
   const create = useCallback(async (spec: ConditionSpec) => {
     const res = await client.createCondition(spec);
     if (res.error || !res.data) {
-      const message = res.error ?? "Failed to create condition";
+      const message = res.error ?? t("Failed to create condition");
       setError(message);
       toast.error(message);
       return null;
@@ -135,7 +136,9 @@ export function useConditions(): UseConditions {
     setError(null);
     setConditions([]);
     const removed = res.data?.removed ?? 0;
-    toast.success(`Cleared ${removed} condition${removed === 1 ? "" : "s"}`);
+    toast.success(
+      t("Cleared {removed} condition{value}", { removed, value: removed === 1 ? "" : "s" })
+    );
   }, []);
 
   return { conditions, loading, error, clock, create, remove, clear };

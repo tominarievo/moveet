@@ -54,7 +54,7 @@ function formatStart(iso: string): string {
 
 const setupLine = (run: ScenarioRunSummary) => describeSetup(run).join(", ");
 const whenLine = (run: ScenarioRunSummary) =>
-  `${formatStart(run.startedAt)}, ${run.map ?? "unknown map"}`;
+  `${formatStart(run.startedAt)}, ${run.map ?? t("unknown map")}`;
 
 /**
  * Finished scenario runs. One opens in full; two are compared side by side.
@@ -166,9 +166,9 @@ function RunList({
     <>
       {!list.persistent && (
         <p className="text-meta text-muted-foreground">
-          Kept in memory: the last 50 runs, until the simulator restarts. Set
+          {t("Kept in memory: the last 50 runs, until the simulator restarts. Set")}
           <code className="mx-1 font-mono text-foreground">PERSISTENCE_ENABLED=true</code>
-          to keep them.
+          {t("to keep them.")}
         </p>
       )}
       {list.runs.length === 0 ? (
@@ -212,7 +212,10 @@ function RunList({
           </LList>
           {list.total > list.runs.length && (
             <p className="text-meta text-muted-foreground">
-              Showing the newest {list.runs.length} of {list.total} runs.
+              {t("Showing the newest {count} of {total} runs.", {
+                count: list.runs.length,
+                total: list.total,
+              })}
             </p>
           )}
         </>
@@ -246,14 +249,14 @@ function RunRow({
           checked={checked}
           disabled={!checked && !canCheck}
           onChange={(e) => onCheck(e.target.checked)}
-          aria-label={`Compare ${name}`}
+          aria-label={t("Compare {name}", { name })}
           className="size-3.5 focus-ring disabled:opacity-40"
         />
       </label>
       <button
         type="button"
         onClick={onOpen}
-        aria-label={`Open run ${name}: ${verdict.label}`}
+        aria-label={t("Open run {name}: {label}", { name, label: verdict.label })}
         className={cn(
           "grid min-w-0 flex-1 grid-cols-[1fr_auto] items-center gap-2.5 py-2 pl-1 pr-4 text-left",
           ROW_ACTION
@@ -395,13 +398,16 @@ function RunComparison({
       </div>
       {setups.length > 0 && (
         <p className="rounded-md bg-status-warn/10 px-3 py-2 text-meta text-foreground" role="note">
-          These runs differ in {setups.join(", ")}, which can explain the differences below.
+          {t("These runs differ in {setups}, which can explain the differences below.", {
+            setups: setups.join(", "),
+          })}
         </p>
       )}
       {setups.length === 0 && a.setup?.mode === "live" && (
         <p className="text-meta text-muted-foreground" role="note">
-          Two live runs differ a little even when started alike, because real time paces them.
-          Repeatable runs with one seed do not.
+          {t(
+            "Two live runs differ a little even when started alike, because real time paces them. Repeatable runs with one seed do not."
+          )}
         </p>
       )}
 
@@ -411,7 +417,7 @@ function RunComparison({
           {onlyDifferences ? t("No differences.") : t("Neither run has assertions.")}
         </p>
       ) : (
-        <ul className="flex flex-col" aria-label="Assertions compared">
+        <ul className="flex flex-col" aria-label={t("Assertions compared")}>
           {assertions.map((row) => (
             <li key={row.key} className="border-t border-border-soft py-2 first:border-t-0">
               <div className="flex items-start justify-between gap-2">
@@ -424,7 +430,7 @@ function RunComparison({
                     key={i === 0 ? "a" : "b"}
                     className={cn(mono, "min-w-0 text-meta text-muted-foreground")}
                   >
-                    <span className="sr-only">{i === 0 ? "Run A: " : "Run B: "}</span>
+                    <span className="sr-only">{i === 0 ? t("Run A: ") : t("Run B: ")}</span>
                     {result ? (
                       <>
                         <span className={cn(result.state === "failed" && "text-status-error")}>
@@ -433,7 +439,7 @@ function RunComparison({
                         <span className="block break-words">{result.actual}</span>
                       </>
                     ) : (
-                      "not asserted"
+                      t("not asserted")
                     )}
                   </div>
                 ))}
@@ -445,13 +451,13 @@ function RunComparison({
 
       <Eyebrow>{t("Metrics")}</Eyebrow>
       {metrics.length === 0 ? (
-        <p className="text-meta text-muted-foreground">No differences.</p>
+        <p className="text-meta text-muted-foreground">{t("No differences.")}</p>
       ) : (
         <table className="w-full border-collapse text-meta">
           <thead>
             <tr>
               <th scope="col" className={head}>
-                Metric
+                {t("Metric")}
               </th>
               <th scope="col" className={cn(head, "text-right")}>
                 A
@@ -460,7 +466,7 @@ function RunComparison({
                 B
               </th>
               <th scope="col" className={cn(head, "text-right")}>
-                Change
+                {t("Change")}
               </th>
             </tr>
           </thead>
@@ -521,11 +527,11 @@ function RunCard({ letter, run }: { letter: "A" | "B"; run: ScenarioRunRecord })
   const verdict = VERDICT[run.verdict];
   return (
     <section
-      aria-label={`Run ${letter}`}
+      aria-label={t("Run {letter}", { letter })}
       className="flex min-w-0 flex-col gap-1 rounded-control border border-border-soft p-3"
     >
       <div className="flex items-center justify-between gap-2">
-        <Eyebrow>Run {letter}</Eyebrow>
+        <Eyebrow>{t("Run {letter}", { letter })}</Eyebrow>
         <span className={cn("size-1.5 rounded-full", toneFillClass(verdict.tone))} aria-hidden />
       </div>
       <div className="truncate text-label font-medium text-foreground" title={run.scenario.name}>
@@ -533,7 +539,11 @@ function RunCard({ letter, run }: { letter: "A" | "B"; run: ScenarioRunRecord })
       </div>
       <div className="text-meta text-muted-foreground">
         {verdict.label}
-        {run.verdict !== "not_graded" && `, ${run.assertionsPassed}/${run.assertions.length} held`}
+        {run.verdict !== "not_graded" &&
+          t(", {assertionsPassed}/{count} held", {
+            assertionsPassed: run.assertionsPassed,
+            count: run.assertions.length,
+          })}
       </div>
       <div className="flex flex-col text-meta text-muted-foreground">
         {describeSetup(run).map((part) => (
@@ -542,7 +552,7 @@ function RunCard({ letter, run }: { letter: "A" | "B"; run: ScenarioRunRecord })
           </span>
         ))}
         <span className={cn(mono, "mt-0.5")}>{formatStart(run.startedAt)}</span>
-        <span className={cn(mono, "truncate")}>{run.map ?? "unknown map"}</span>
+        <span className={cn(mono, "truncate")}>{run.map ?? t("unknown map")}</span>
       </div>
     </section>
   );

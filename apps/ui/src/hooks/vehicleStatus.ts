@@ -4,6 +4,7 @@ import type { StatusTone } from "@/Dock/DockPanelKit";
 import { MARK_PARKED, type VehicleMark } from "@/lib/conditions";
 import type { DeviceFaultInfo, ReplayStatus } from "@/types";
 import { useStaleSince } from "./staleData";
+import { t } from "@/i18n";
 
 /**
  * What a vehicle is doing, in the one word every surface uses for it.
@@ -14,23 +15,23 @@ import { useStaleSince } from "./staleData";
 export type VehicleStatus = "unknown" | "offline" | "parked" | "paused" | "moving" | "idle";
 
 export const VEHICLE_STATUS_LABEL: Record<VehicleStatus, string> = {
-  unknown: "Unknown",
-  offline: "Offline",
-  parked: "Parked",
-  paused: "Paused",
-  moving: "Moving",
-  idle: "Idle",
+  unknown: t("Unknown"),
+  offline: t("Offline"),
+  parked: t("Parked"),
+  paused: t("Paused"),
+  moving: t("Moving"),
+  idle: t("Idle"),
 };
 
 const STANDING_LABEL: Record<StandingReason, string> = {
-  signal: "At a signal",
-  queue: "In a queue",
-  give_way: "Giving way",
-  turning: "Turning round",
-  closure: "Road closed",
-  joining: "Joining traffic",
-  destination: "At destination",
-  no_route: "No route",
+  signal: t("At a signal"),
+  queue: t("In a queue"),
+  give_way: t("Giving way"),
+  turning: t("Turning round"),
+  closure: t("Road closed"),
+  joining: t("Joining traffic"),
+  destination: t("At destination"),
+  no_route: t("No route"),
 };
 
 /** The status in words. For an idle vehicle that is why it stands, when the simulator says. */

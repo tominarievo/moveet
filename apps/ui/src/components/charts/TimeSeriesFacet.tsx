@@ -3,6 +3,7 @@ import { cn } from "@/lib/utils";
 import { useAreaFill } from "./AreaFill";
 import { chartTheme } from "./chartTheme";
 import { buildSeries, gapSpans, nearestIndexForFraction, type Insets } from "./geometry";
+import { t } from "@/i18n";
 
 /**
  * One measure plotted against the *shared* time axis. `values` is parallel to
@@ -31,7 +32,7 @@ export interface FacetSeries {
 
 /** A value of the series as text, also where it has none. */
 export function formatReading({ format }: Pick<FacetSeries, "format">, value: number | null) {
-  return value === null ? "n/a" : format(value);
+  return value === null ? t("n/a") : format(value);
 }
 
 export interface TimeSeriesFacetProps {
@@ -160,7 +161,7 @@ export function TimeSeriesFacet({
         className="relative cursor-crosshair rounded-sm focus-ring"
         role="group"
         tabIndex={0}
-        aria-label={`${series.label} over time`}
+        aria-label={t("{label} over time", { label: series.label })}
         onPointerMove={handlePointer}
         onPointerLeave={() => onActiveIndexChange(null)}
         onKeyDown={handleKeyDown}

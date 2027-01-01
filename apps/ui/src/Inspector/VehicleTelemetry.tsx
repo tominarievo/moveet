@@ -4,6 +4,7 @@ import { cn } from "@/lib/utils";
 import { Eyebrow, Hairline, mono } from "@/Dock/DockPanelKit";
 import { formatDuration } from "@/utils/duration";
 import { spanSeconds, useVehicleTelemetry } from "./telemetry";
+import { t } from "@/i18n";
 
 /**
  * Live speed + ETA sparklines for the selected vehicle.
@@ -49,35 +50,43 @@ export default function VehicleTelemetry({ vehicleId }: VehicleTelemetryProps) {
     <div className="shrink-0">
       <Hairline />
       <div className="flex items-baseline justify-between gap-3 px-4 pb-1.5 pt-3">
-        <Eyebrow>Telemetry</Eyebrow>
+        <Eyebrow>{t("Telemetry")}</Eyebrow>
         {hasSeries && (
-          <span className={cn(mono, "text-meta text-muted-foreground")}>Last {span}</span>
+          <span className={cn(mono, "text-meta text-muted-foreground")}>
+            {t("Last {span}", { span })}
+          </span>
         )}
       </div>
 
       {!hasSeries ? (
-        <div className="px-4 pb-3 text-meta text-muted-foreground">Collecting telemetry…</div>
+        <div className="px-4 pb-3 text-meta text-muted-foreground">
+          {t("Collecting telemetry…")}
+        </div>
       ) : (
         <div className="pb-3">
           <Row
-            label="Speed"
+            label={t("Speed")}
             chart={
               <Sparkline
                 data={speedSeries}
-                label={`Speed, last ${span}`}
+                label={t("Speed, last {span}", { span })}
                 color="var(--color-status-ok)"
                 height={26}
                 floor={0}
               />
             }
-            value={latest?.speed == null ? "Unknown" : `${Math.round(latest.speed)} km/h`}
+            value={
+              latest?.speed == null
+                ? t("Unknown")
+                : t("{speed} km/h", { speed: Math.round(latest.speed) })
+            }
           />
           <Row
-            label="ETA"
+            label={t("ETA")}
             chart={
               <Sparkline
                 data={etaSeries}
-                label={`Remaining time to destination, last ${span}`}
+                label={t("Remaining time to destination, last {span}", { span })}
                 height={26}
               />
             }

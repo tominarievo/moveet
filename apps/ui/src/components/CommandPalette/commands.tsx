@@ -32,6 +32,7 @@ import { controlsRef } from "@/components/Map/providers/controls";
 import { fitNetwork } from "@/Zoom/fitNetwork";
 import type { DockNavigation } from "@/hooks/useDockNavigation";
 import type { PaletteAction } from "./types";
+import { t } from "@/i18n";
 
 /** Replay speeds offered by the dock's replay rail. */
 const REPLAY_SPEEDS = [1, 2, 4] as const;
@@ -161,42 +162,42 @@ export function buildCommands(deps: CommandDeps): PaletteAction[] {
     running
       ? {
           id: "sim-pause",
-          label: "Pause simulation",
+          label: t("Pause simulation"),
           keywords: "stop halt playback transport",
-          hint: "Simulation",
+          hint: t("Simulation"),
           icon: <Pause />,
           run: () => void pauseSimulation(),
         }
       : {
           id: "sim-start",
-          label: "Start simulation",
+          label: t("Start simulation"),
           keywords: "play run resume playback transport",
-          hint: "Simulation",
+          hint: t("Simulation"),
           icon: <Play />,
           run: () => void startSimulation(options),
         },
     {
       id: "sim-reset",
-      label: "Reset simulation",
+      label: t("Reset simulation"),
       keywords: "restart clear",
-      hint: "Simulation",
+      hint: t("Simulation"),
       icon: <Reset />,
       run: onReset,
     },
     isRecording
       ? {
           id: "recording-stop",
-          label: "Stop recording",
+          label: t("Stop recording"),
           keywords: "capture save session",
-          hint: "Recording",
+          hint: t("Recording"),
           icon: <Stop />,
           run: () => void onStopRecording(),
         }
       : {
           id: "recording-start",
-          label: "Start recording",
+          label: t("Start recording"),
           keywords: "capture session",
-          hint: "Recording",
+          hint: t("Recording"),
           icon: <Record />,
           run: () => void onStartRecording(),
         }
@@ -206,14 +207,14 @@ export function buildCommands(deps: CommandDeps): PaletteAction[] {
   for (const preset of SPEED_PRESETS) {
     actions.push({
       id: `tempo-${preset}`,
-      label: `Set tempo to ${preset}×`,
+      label: t("Set tempo to {preset}×", { preset }),
       keywords: `speed multiplier clock ${speedDescription(preset)}`,
-      hint: "Tempo",
+      hint: t("Tempo"),
       icon: <FastForward />,
       run: () =>
         void runWithToast(() => client.setClock({ speedMultiplier: preset }), {
-          success: `Tempo set to ${preset}×`,
-          failure: "Failed to set tempo",
+          success: t("Tempo set to {preset}×", { preset }),
+          failure: t("Failed to set tempo"),
         }),
     });
   }
@@ -224,9 +225,9 @@ export function buildCommands(deps: CommandDeps): PaletteAction[] {
   // and a new tab needs no palette work.
   actions.push({
     id: "panel-tempo",
-    label: "Open Tempo panel",
+    label: t("Open Tempo panel"),
     keywords: "clock speed time of day",
-    hint: "Panel",
+    hint: t("Panel"),
     icon: <ClockIcon />,
     run: dock.toggleTempo,
   });
@@ -234,8 +235,8 @@ export function buildCommands(deps: CommandDeps): PaletteAction[] {
     for (const tab of section.tabs) {
       actions.push({
         id: `panel-${section.id}-${tab.id}`,
-        label: `Open ${section.label} › ${tab.label}`,
-        keywords: `${section.label} ${tab.label} panel dock section`,
+        label: t("Open {label} › {label2}", { label: section.label, label2: tab.label }),
+        keywords: `${section.id} ${tab.id} ${section.label} ${tab.label} panel dock section`,
         hint: section.label,
         icon: section.icon,
         run: () => dock.open(section.id, tab.id),
@@ -244,9 +245,9 @@ export function buildCommands(deps: CommandDeps): PaletteAction[] {
   }
   actions.push({
     id: "panel-close",
-    label: "Collapse dock section",
+    label: t("Collapse dock section"),
     keywords: "dismiss hide close panel",
-    hint: "Panel",
+    hint: t("Panel"),
     icon: <CloseIcon />,
     run: dock.close,
   });
@@ -258,9 +259,9 @@ export function buildCommands(deps: CommandDeps): PaletteAction[] {
   if (modeDescriptor) {
     actions.push({
       id: "mode-exit",
-      label: `${modeDescriptor.exitLabel} — ${modeDescriptor.label.toLowerCase()}`,
+      label: `${t(modeDescriptor.exitLabel)} — ${t(modeDescriptor.label).toLowerCase()}`,
       keywords: "exit cancel done leave mode browse",
-      hint: "Mode",
+      hint: t("Mode"),
       icon: modeDescriptor.icon,
       run: modeDescriptor.exit,
     });
@@ -268,9 +269,9 @@ export function buildCommands(deps: CommandDeps): PaletteAction[] {
     for (const item of MODE_LAUNCH_ITEMS) {
       actions.push({
         id: `mode-${item.kind}`,
-        label: item.label,
-        keywords: `${item.description} start mode map`,
-        hint: "Mode",
+        label: t(item.label),
+        keywords: `${item.label} ${item.description} start mode map`,
+        hint: t("Mode"),
         icon: item.icon,
         run: () => onStartMode(item.kind),
       });
@@ -281,11 +282,12 @@ export function buildCommands(deps: CommandDeps): PaletteAction[] {
   if (dispatchState === DispatchState.ROUTE && assignmentCount > 0) {
     actions.push({
       id: "dispatch-run",
-      label: `Dispatch ${assignmentCount} selected ${
-        assignmentCount === 1 ? "vehicle" : "vehicles"
-      }`,
+      label: t("Dispatch {assignmentCount} selected {value}", {
+        assignmentCount,
+        value: t(assignmentCount === 1 ? "vehicle" : "vehicles"),
+      }),
       keywords: "send route go confirm",
-      hint: "Dispatch",
+      hint: t("Dispatch"),
       icon: <Directions />,
       run: () => void onDispatch(),
     });
@@ -293,9 +295,9 @@ export function buildCommands(deps: CommandDeps): PaletteAction[] {
   if (hasFailedDispatches) {
     actions.push({
       id: "dispatch-retry",
-      label: "Retry failed dispatches",
+      label: t("Retry failed dispatches"),
       keywords: "again errors",
-      hint: "Dispatch",
+      hint: t("Dispatch"),
       icon: <Reset />,
       run: onRetryFailedDispatches,
     });
@@ -305,17 +307,17 @@ export function buildCommands(deps: CommandDeps): PaletteAction[] {
   actions.push(
     {
       id: "faults-toggle",
-      label: faultsArmed ? "Disarm device faults" : "Arm device faults",
+      label: faultsArmed ? t("Disarm device faults") : t("Arm device faults"),
       keywords: "fault injection gps clock battery spoof device broken",
-      hint: "Faults",
+      hint: t("Faults"),
       icon: <WarningTriangle />,
       run: onToggleFaults,
     },
     {
       id: "faults-clear-state",
-      label: "Clear device fault state",
+      label: t("Clear device fault state"),
       keywords: "reset battery frozen queue faults device",
-      hint: "Faults",
+      hint: t("Faults"),
       icon: <Reset />,
       run: onClearFaultState,
     }
@@ -325,25 +327,25 @@ export function buildCommands(deps: CommandDeps): PaletteAction[] {
   actions.push(
     {
       id: "incident-random",
-      label: "Create random incident",
+      label: t("Create random incident"),
       keywords: "accident breakdown hazard monitor",
-      hint: "Monitor",
+      hint: t("Monitor"),
       icon: <WarningTriangle />,
       run: () => void onCreateRandomIncident(),
     },
     {
       id: "heatzone-seed",
-      label: "Seed random heat zones",
+      label: t("Seed random heat zones"),
       keywords: "generate demand hotspot",
-      hint: "Heat zones",
+      hint: t("Heat zones"),
       icon: <SeedIcon />,
       run: () => void heatzones.seed(),
     },
     {
       id: "heatzone-clear",
-      label: "Clear all heat zones",
+      label: t("Clear all heat zones"),
       keywords: "delete remove hotspot",
-      hint: "Heat zones",
+      hint: t("Heat zones"),
       icon: <TrashIcon />,
       run: () => void heatzones.clearAll(),
     }
@@ -360,9 +362,9 @@ export function buildCommands(deps: CommandDeps): PaletteAction[] {
     const on = isLayerOn(layer, modifiers);
     actions.push({
       id: `toggle-${key}`,
-      label: `${on ? "Hide" : "Show"} ${label}`,
+      label: `${on ? t("Hide") : t("Show")} ${label}`,
       keywords: `toggle layer visibility ${label}`,
-      hint: "Visibility",
+      hint: t("Visibility"),
       icon,
       run: () => onChangeModifiers(key)(!on),
     });
@@ -374,33 +376,33 @@ export function buildCommands(deps: CommandDeps): PaletteAction[] {
   actions.push(
     {
       id: "camera-fit-network",
-      label: "Fit network",
+      label: t("Fit network"),
       keywords: "zoom extent whole map camera home reset view",
-      hint: "Camera",
+      hint: t("Camera"),
       icon: <FitIcon />,
       run: fitNetwork,
     },
     {
       id: "camera-zoom-in",
-      label: "Zoom in",
+      label: t("Zoom in"),
       keywords: "closer magnify camera view",
-      hint: "Camera",
+      hint: t("Camera"),
       icon: <ZoomIn />,
       run: () => controlsRef.zoomIn(),
     },
     {
       id: "camera-zoom-out",
-      label: "Zoom out",
+      label: t("Zoom out"),
       keywords: "further out wider camera view",
-      hint: "Camera",
+      hint: t("Camera"),
       icon: <ZoomOut />,
       run: () => controlsRef.zoomOut(),
     },
     {
       id: "camera-tilt",
-      label: "Tilt map",
+      label: t("Tilt map"),
       keywords: "pitch 3d perspective buildings flat camera view",
-      hint: "Camera",
+      hint: t("Camera"),
       icon: <TiltIcon />,
       run: () => controlsRef.toggleTilt(),
     }
@@ -408,9 +410,11 @@ export function buildCommands(deps: CommandDeps): PaletteAction[] {
   if (follow) {
     actions.push({
       id: "camera-follow",
-      label: follow.on ? `Stop following ${follow.name}` : `Follow ${follow.name}`,
+      label: follow.on
+        ? t("Stop following {name}", { name: follow.name })
+        : t("Follow {name}", { name: follow.name }),
       keywords: "track vehicle camera keep in view",
-      hint: "Camera",
+      hint: t("Camera"),
       icon: <FollowIcon />,
       run: follow.onToggle,
     });
@@ -422,25 +426,25 @@ export function buildCommands(deps: CommandDeps): PaletteAction[] {
       replayStatus.paused
         ? {
             id: "replay-resume",
-            label: "Resume replay",
+            label: t("Resume replay"),
             keywords: "play playback recording",
-            hint: "Replay",
+            hint: t("Replay"),
             icon: <Play />,
             run: () => void onResumeReplay(),
           }
         : {
             id: "replay-pause",
-            label: "Pause replay",
+            label: t("Pause replay"),
             keywords: "playback recording",
-            hint: "Replay",
+            hint: t("Replay"),
             icon: <Pause />,
             run: () => void onPauseReplay(),
           },
       {
         id: "replay-stop",
-        label: "Stop replay",
+        label: t("Stop replay"),
         keywords: "exit playback live",
-        hint: "Replay",
+        hint: t("Replay"),
         icon: <Stop />,
         run: () => void onStopReplay(),
       }
@@ -448,9 +452,9 @@ export function buildCommands(deps: CommandDeps): PaletteAction[] {
     for (const speed of REPLAY_SPEEDS) {
       actions.push({
         id: `replay-speed-${speed}`,
-        label: `Set replay speed to ${speed}×`,
+        label: t("Set replay speed to {speed}×", { speed }),
         keywords: "playback rate faster slower",
-        hint: "Replay",
+        hint: t("Replay"),
         icon: <FastForward />,
         run: () => void onSetReplaySpeed(speed),
       });
@@ -460,9 +464,9 @@ export function buildCommands(deps: CommandDeps): PaletteAction[] {
   // ── Selection ──────────────────────────────────────────────────────
   actions.push({
     id: "selection-clear",
-    label: "Clear selection",
+    label: t("Clear selection"),
     keywords: "deselect unselect vehicle poi road",
-    hint: "Selection",
+    hint: t("Selection"),
     icon: <CloseIcon />,
     run: onClearSelection,
   });
@@ -470,7 +474,7 @@ export function buildCommands(deps: CommandDeps): PaletteAction[] {
   // ── Help ───────────────────────────────────────────────────────────
   actions.push({
     id: "help-shortcuts",
-    label: "Keyboard shortcuts",
+    label: t("Keyboard shortcuts"),
     keywords: "help keys hotkeys list",
     hint: "?",
     icon: <Keyboard />,

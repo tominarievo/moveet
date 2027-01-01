@@ -1,6 +1,7 @@
 import { formatStaleSince } from "@/hooks/staleData";
 import { cn } from "@/lib/utils";
 import type { ConnectionStateInfo } from "@/utils/wsClient";
+import { t } from "@/i18n";
 
 interface ConnectionStatusProps {
   connectionInfo: ConnectionStateInfo;
@@ -38,16 +39,18 @@ export default function ConnectionStatus({
     >
       {isReconnecting ? (
         <span className="inline-flex items-center gap-1.5">
-          Reconnecting…{" "}
+          {t("Reconnecting…")}{" "}
           <span className="tabular-nums">
-            (attempt {attempt + 1}/{maxAttempts})
+            {t("(attempt {attempt}/{maxAttempts})", { attempt: attempt + 1, maxAttempts })}
           </span>
         </span>
       ) : (
-        <span>Disconnected</span>
+        <span>{t("Disconnected")}</span>
       )}
       {staleSince !== null && (
-        <span className="tabular-nums">Last update {formatStaleSince(staleSince)}</span>
+        <span className="tabular-nums">
+          {t("Last update {staleSince}", { staleSince: formatStaleSince(staleSince) })}
+        </span>
       )}
       {(onRetry || !isReconnecting) && (
         <button
@@ -56,10 +59,10 @@ export default function ConnectionStatus({
           className="rounded-control border border-background/60 px-2 py-0.5 text-label font-semibold transition-colors duration-fast ease-standard hover:bg-background/15 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-background"
           data-testid="connection-retry"
         >
-          {isReconnecting ? "Retry now" : "Retry"}
+          {isReconnecting ? t("Retry now") : t("Retry")}
         </button>
       )}
-      {!isReconnecting && <span>or refresh the page</span>}
+      {!isReconnecting && <span>{t("or refresh the page")}</span>}
     </div>
   );
 }

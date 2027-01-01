@@ -34,6 +34,7 @@ import {
 import { SchemaFields, SchemaFormProvider, type PickControl } from "./SchemaForm";
 import Timeline from "./Timeline";
 import { useDraftValidation, useScenarioSchema, type DraftValidation } from "./useScenarioSchema";
+import { t, tc } from "@/i18n";
 
 type Typed = { type: string } & Record<string, unknown>;
 
@@ -56,12 +57,12 @@ export default function ScenarioEditor(props: ScenarioEditorProps) {
       <>
         <PanelErrorState onRetry={retry}>{error}</PanelErrorState>
         <Button variant="outline" size="sm" className="self-start" onClick={hideDraft}>
-          Back
+          {t("Back")}
         </Button>
       </>
     );
   }
-  if (!schema) return <PanelLoadingState>Reading the scenario format…</PanelLoadingState>;
+  if (!schema) return <PanelLoadingState>{t("Reading the scenario format…")}</PanelLoadingState>;
   return <Editor {...props} schema={schema} />;
 }
 
@@ -158,30 +159,30 @@ function Editor({
           ref={back}
           size="sm"
           onClick={hideDraft}
-          title="The draft is kept"
+          title={t("The draft is kept")}
         >
-          Back
+          {t("Back")}
         </Button>
         <div className="flex gap-1.5">
           <Button variant="outline" size="sm" disabled={blocked} onClick={() => setSaving(true)}>
-            Save
+            {t("Save")}
           </Button>
           <Button
             size="sm"
             variant="default"
             disabled={blocked || busy || starting}
-            title={busy ? "Stop the current run first" : undefined}
+            title={busy ? t("Stop the current run first") : undefined}
             onClick={() => void run()}
           >
-            {starting ? "Starting…" : "Run"}
+            {starting ? t("Starting…") : t("Run")}
           </Button>
         </div>
       </div>
 
       <div className="flex items-center justify-between gap-2">
         <span className={cn(mono, "min-w-0 truncate text-meta text-muted-foreground")}>
-          {fileName ?? "not saved yet"}
-          {fileName && dirty && ", unsaved changes"}
+          {fileName ?? t("not saved yet")}
+          {fileName && dirty && t(", unsaved changes")}
         </span>
         <ValidationNote validation={validation} />
       </div>
@@ -189,12 +190,12 @@ function Editor({
         <div key={path.join(".")} className="flex items-start justify-between gap-2">
           <p className="text-meta text-status-warn">{message}</p>
           <Button variant="outline" size="sm" onClick={() => setAt(path, undefined)}>
-            Remove {path.join(" ")}
+            {t("Remove {path}", { path: path.join(" ") })}
           </Button>
         </div>
       ))}
 
-      <section aria-label="Scenario details" className="flex flex-col gap-1.5">
+      <section aria-label={t("Scenario details")} className="flex flex-col gap-1.5">
         <SchemaFields
           schema={schema}
           value={doc as unknown as Record<string, unknown>}
@@ -203,17 +204,17 @@ function Editor({
         />
       </section>
 
-      <section aria-label="Timeline" className="flex flex-col gap-2">
-        <SectionHead title="Timeline" count={events.length}>
+      <section aria-label={t("Timeline")} className="flex flex-col gap-2">
+        <SectionHead title={t("Timeline")} count={events.length}>
           <AddSelect
-            label="Add event"
+            label={t("Add event")}
             variants={actions}
             onAdd={(action) => addItem("events", { at: selectedEvent?.at ?? 0, action })}
           />
         </SectionHead>
         {events.length === 0 ? (
           <p className="text-meta text-muted-foreground">
-            No events. The simulation runs for the whole duration without interference.
+            {t("No events. The simulation runs for the whole duration without interference.")}
           </p>
         ) : (
           <>
@@ -234,7 +235,7 @@ function Editor({
                   lead={typeof at === "number" ? formatClock(at) : "?"}
                   detail={
                     at > doc.duration
-                      ? "After the end: this event will not run"
+                      ? t("After the end: this event will not run")
                       : describe(doc.events[index].action)
                   }
                   onDuplicate={() => addItem("events", doc.events[index])}
@@ -246,7 +247,7 @@ function Editor({
                     only={["at"]}
                   />
                   <VariantFields
-                    label="Action"
+                    label={t("Action")}
                     variants={actions}
                     value={doc.events[index].action}
                     path={["events", index, "action"]}
@@ -260,17 +261,17 @@ function Editor({
         )}
       </section>
 
-      <section aria-label="Assertions" className="flex flex-col gap-2">
-        <SectionHead title="Assertions" count={doc.assertions?.length ?? 0}>
+      <section aria-label={t("Assertions")} className="flex flex-col gap-2">
+        <SectionHead title={t("Assertions")} count={doc.assertions?.length ?? 0}>
           <AddSelect
-            label="Add assertion"
+            label={t("Add assertion")}
             variants={assertions}
             onAdd={(assertion) => addItem("assertions", assertion)}
           />
         </SectionHead>
         {!doc.assertions?.length ? (
           <p className="text-meta text-muted-foreground">
-            No assertions, so runs of this scenario are not graded.
+            {t("No assertions, so runs of this scenario are not graded.")}
           </p>
         ) : (
           <LList className="-mx-4">
@@ -283,7 +284,7 @@ function Editor({
                 detail={describe(assertion)}
               >
                 <VariantFields
-                  label="Assertion"
+                  label={t("Assertion")}
                   variants={assertions}
                   value={assertion}
                   path={["assertions", index]}
@@ -297,11 +298,11 @@ function Editor({
 
       {saving && (
         <SaveScenarioDialog
-          title="Save scenario"
+          title={t("Save scenario")}
           description={
             fileName
-              ? `Keep the name to replace ${fileName}, or change it to save a copy.`
-              : "Adds it to the scenario library."
+              ? t("Keep the name to replace {fileName}, or change it to save a copy.", { fileName })
+              : t("Adds it to the scenario library.")
           }
           suggestedName={fileName?.replace(/\.json$/, "") ?? slugify(doc.name)}
           onSave={(name, overwrite) =>
@@ -310,7 +311,7 @@ function Editor({
           onSaved={(file) => {
             draftSaved(file.fileName, doc);
             setSaving(false);
-            toast.success(`Saved ${file.fileName}`);
+            toast.success(t("Saved {fileName}", { fileName: file.fileName }));
             onSaved();
           }}
           onClose={() => setSaving(false)}
@@ -322,10 +323,10 @@ function Editor({
 
 function ValidationNote({ validation: { state, issues } }: { validation: DraftValidation }) {
   const text = {
-    checking: "Checking…",
-    valid: "Valid",
-    invalid: `${issues.size} to fix`,
-    unknown: "Not checked: no answer from the simulator",
+    checking: t("Checking…"),
+    valid: t("Valid"),
+    invalid: t("{size} to fix", { size: issues.size }),
+    unknown: t("Not checked: no answer from the simulator"),
   }[state];
   return (
     <span
@@ -458,8 +459,8 @@ function describePlaces(values: unknown[]): string[] {
   if (places.length < 2) return places;
   const between = places.length - 2;
   return [
-    `${places[0]} to ${places[places.length - 1]}`,
-    ...(between > 0 ? [`${countOf(between, "stop")} between`] : []),
+    t("{places} to {places2}", { places: places[0], places2: places[places.length - 1] }),
+    ...(between > 0 ? [t("{between} between", { between: countOf(between, "stop") })] : []),
   ];
 }
 
@@ -509,7 +510,7 @@ function ItemRow({
     if (selected) row.current?.scrollIntoView?.({ block: "nearest" });
   }, [selected]);
 
-  const name = lead ? `${title} at ${lead}` : title;
+  const name = lead ? t("{title} at {lead}", { title, lead }) : title;
   return (
     <div
       ref={row}
@@ -529,30 +530,34 @@ function ItemRow({
         secondary={detail || undefined}
         meta={
           <span className="flex items-center gap-2">
-            {invalid && <Tag tone="error">Fix</Tag>}
+            {invalid && <Tag tone="error">{t("Fix")}</Tag>}
             <Button
               size="sm"
               variant="ghost"
               aria-expanded={selected}
-              aria-label={`${selected ? "Close" : "Edit"} ${kind}: ${name}`}
+              aria-label={`${selected ? t("Close") : t("Edit")} ${kind}: ${name}`}
               onClick={() => onToggle(!selected)}
             >
-              {selected ? "Done" : "Edit"}
+              {selected ? t("Done") : t("Edit")}
             </Button>
           </span>
         }
       />
       {selected && (
-        <div role="group" aria-label={`Edit ${name}`} className="flex flex-col gap-2 px-3 pb-3">
+        <div
+          role="group"
+          aria-label={t("Edit {name}", { name })}
+          className="flex flex-col gap-2 px-3 pb-3"
+        >
           {children}
           <div className="flex justify-end gap-1.5 pt-1">
             {onDuplicate && (
               <Button size="sm" variant="ghost" onClick={onDuplicate}>
-                Duplicate
+                {t("Duplicate")}
               </Button>
             )}
             <Button size="sm" variant="ghost" className="text-status-error" onClick={onRemove}>
-              Remove {kind}
+              {t("Remove {kind}", { kind: tc("item", kind) })}
             </Button>
           </div>
         </div>

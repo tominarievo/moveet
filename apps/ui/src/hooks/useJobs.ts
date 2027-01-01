@@ -3,6 +3,7 @@ import client from "@/utils/client";
 import { loadAndResync } from "@/utils/loadAndResync";
 import { toast } from "@/lib/toast";
 import type { CreateJobRequest, JobAssignmentStrategy, JobDTO, JobStatus } from "@/types";
+import { t } from "@/i18n";
 
 /** Statuses that no longer move on their own. Mirrors the simulator's set. */
 const TERMINAL: ReadonlySet<JobStatus> = new Set<JobStatus>(["complete", "cancelled", "failed"]);
@@ -73,7 +74,7 @@ export function useJobs(): UseJobs {
         })
         .catch((e) => {
           if (cancelled) return true;
-          const msg = e instanceof Error ? e.message : "Unknown error";
+          const msg = e instanceof Error ? e.message : t("Unknown error");
           setError(msg);
           console.warn("useJobs: failed to fetch jobs", msg);
           return false;
@@ -98,7 +99,7 @@ export function useJobs(): UseJobs {
 
     const breached = (job: JobDTO) => {
       upsert(job);
-      toast.error(`${job.reference} breached its SLA`);
+      toast.error(t("{reference} breached its SLA", { reference: job.reference }));
     };
 
     client.onJobCreated(upsert);
@@ -144,16 +145,23 @@ export function useJobs(): UseJobs {
     setError(null);
     const res = await client.createJob(request);
     if (res.error || !res.data) {
-      const message = res.error ?? "Failed to create job";
+      const message = res.error ?? t("Failed to create job");
       setError(message);
       toast.error(message);
       return null;
     }
     const job = res.data;
     if (job.vehicleName) {
-      toast.success(`${job.reference} assigned to ${job.vehicleName}`);
+      toast.success(
+        t("{reference} assigned to {vehicleName}", {
+          reference: job.reference,
+          vehicleName: job.vehicleName,
+        })
+      );
     } else {
-      toast.info(`${job.reference} queued — waiting for a free vehicle`);
+      toast.info(
+        t("{reference} queued — waiting for a free vehicle", { reference: job.reference })
+      );
     }
     return job;
   }, []);

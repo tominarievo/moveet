@@ -104,6 +104,7 @@ import { useVersionCheck } from "./hooks/useVersionCheck";
 import { toast } from "./lib/toast";
 import { Toaster as ToasterView } from "./components/ui/sonner";
 import { memoProps } from "./utils/memoProps";
+import { t } from "@/i18n";
 
 // App holds nearly all of the state, so it renders at least once a second while
 // vehicles move. What it renders does so only when its own props changed.
@@ -484,10 +485,10 @@ export default function App() {
   const onStartFromHint = useCallback(async () => {
     const res = await client.start(options);
     if (res?.error) {
-      toast.error(failureText("Failed to start simulation: ", res));
+      toast.error(failureText(t("Failed to start simulation: "), res));
       return;
     }
-    toast.success("Simulation started");
+    toast.success(t("Simulation started"));
   }, [options]);
 
   // ─── Session timeline ───────────────────────────────────────────
@@ -562,7 +563,7 @@ export default function App() {
         // Only a refusal the operator can answer with another click (400)
         // belongs on the rail; a 409 has already closed the pick.
         error:
-          mapPick.relocateError?.status === 400 ? "Outside the road network: pick again" : null,
+          mapPick.relocateError?.status === 400 ? t("Outside the road network: pick again") : null,
         onCancel: cancelPick,
       },
       heatzone: {
@@ -644,7 +645,7 @@ export default function App() {
       rememberModeOpener();
       guardRequest(() => {
         if (replayActive && kind !== "browse") {
-          toast.info("Map tools are unavailable during replay");
+          toast.info(t("Map tools are unavailable during replay"));
           return;
         }
         // A pending pick never survives another tool starting.
@@ -687,7 +688,7 @@ export default function App() {
     (purpose: MapPickPurpose) => {
       guardRequest(() => {
         if (replayActive) {
-          toast.info("Map tools are unavailable during replay");
+          toast.info(t("Map tools are unavailable during replay"));
           return;
         }
         exitToBrowse();
@@ -726,12 +727,12 @@ export default function App() {
       if (!selectedId) return;
       const name = selectedName ?? selectedId;
       const created = await createCondition({
-        label: `Parked: ${name}`,
+        label: t("Parked: {name}", { name }),
         target: { vehicleIds: [selectedId] },
         park: {},
         ...(durationMs ? { durationMs } : {}),
       });
-      if (created) toast.success(`${name} parked`);
+      if (created) toast.success(t("{name} parked", { name }));
     },
     [selectedId, selectedName, createCondition]
   );
@@ -742,7 +743,7 @@ export default function App() {
     );
     const results = await Promise.all(own.map((c) => removeCondition(c.id)));
     if (results.length > 0 && results.every(Boolean)) {
-      toast.success(`${selectedName ?? selectedId} resumed`);
+      toast.success(t("{selectedName} resumed", { selectedName: selectedName ?? selectedId }));
     }
   }, [selectedId, selectedName, selectedVehicleConditions, removeCondition]);
 
@@ -1067,7 +1068,7 @@ export default function App() {
             data-mode={interaction.mode.kind}
             data-mode-tone={modeDescriptor?.tone}
           >
-            <h1 className="sr-only">Moveet fleet simulator</h1>
+            <h1 className="sr-only">{t("Moveet fleet simulator")}</h1>
             <LoadingOverlay
               visible={mapLoading}
               problem={loadProblem.problem}
@@ -1075,7 +1076,7 @@ export default function App() {
             />
             <ErrorBoundary
               fallback={({ error, reset }) => (
-                <SectionErrorFallback section="Map" error={error} onRetry={reset} />
+                <SectionErrorFallback section={t("Map")} error={error} onRetry={reset} />
               )}
             >
               <MapView
@@ -1127,7 +1128,7 @@ export default function App() {
             </ErrorBoundary>
             <ErrorBoundary
               fallback={({ error, reset }) => (
-                <SectionErrorFallback section="Map controls" error={error} onRetry={reset} />
+                <SectionErrorFallback section={t("Map controls")} error={error} onRetry={reset} />
               )}
             >
               <ShellGrid
@@ -1184,8 +1185,10 @@ export default function App() {
                           // able to miss, so it changes shape as well as tone.
                           icon: connected ? Wifi : WifiOff,
                           tone: connected ? "ok" : "error",
-                          text: connected ? undefined : "Offline",
-                          title: connected ? "Live socket connected" : "Live socket disconnected",
+                          text: connected ? undefined : t("Offline"),
+                          title: connected
+                            ? t("Live socket connected")
+                            : t("Live socket disconnected"),
                         },
                         simulationLed(connected, status.running, replay.replayStatus),
                         // Next to the state of the simulation, whose fault it is.
@@ -1198,9 +1201,11 @@ export default function App() {
                           icon: Rss,
                           tone: FEED_HEALTH_TONE[feedHealth(adapter)],
                           text: ["warn", "error"].includes(FEED_HEALTH_TONE[feedHealth(adapter)])
-                            ? "Adapter"
+                            ? t("Adapter")
                             : undefined,
-                          title: `Adapter: ${feedHealth(adapter).toLowerCase()}`,
+                          title: t("Adapter: {adapter}", {
+                            adapter: t(feedHealth(adapter)).toLowerCase(),
+                          }),
                         },
                         {
                           key: "wx",
@@ -1215,12 +1220,18 @@ export default function App() {
                           tone: !weather ? "idle" : weather.speedFactor < 1 ? "warn" : "ok",
                           text: weather ? WEATHER_CONDITION_LABEL[weather.condition] : undefined,
                           title: weather
-                            ? `Weather: ${WEATHER_CONDITION_LABEL[weather.condition]} · ${
-                                weather.speedFactor < 1
-                                  ? `${Math.round((1 - weather.speedFactor) * 100)}% slower`
-                                  : "no effect on speed"
-                              }${weather.source === "override" ? " (manual override)" : ""}`
-                            : "Weather: unknown",
+                            ? t("Weather: {condition} · {effect}{source}", {
+                                condition: WEATHER_CONDITION_LABEL[weather.condition],
+                                effect:
+                                  weather.speedFactor < 1
+                                    ? t("{slowdown}% slower", {
+                                        slowdown: Math.round((1 - weather.speedFactor) * 100),
+                                      })
+                                    : t("no effect on speed"),
+                                source:
+                                  weather.source === "override" ? t(" (manual override)") : "",
+                              })
+                            : t("Weather: unknown"),
                         },
                       ]}
                     />
@@ -1336,7 +1347,7 @@ export default function App() {
           <ErrorBoundary
             fallback={({ error, reset }) => (
               <SectionErrorFallback
-                section="Console"
+                section={t("Console")}
                 error={error}
                 onRetry={reset}
                 onClose={() => {

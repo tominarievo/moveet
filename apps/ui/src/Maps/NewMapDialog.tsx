@@ -3,6 +3,7 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/compone
 import type { MapLibrary } from "./mapsClient";
 import { useMapsState } from "./mapsStore";
 import NewMapForm from "./NewMapForm";
+import { t } from "@/i18n";
 
 /** deck.gl and the picker's layers load only when the dialog opens. */
 const PickerMap = lazy(() => import("./picker/PickerMap"));
@@ -34,15 +35,17 @@ export default function NewMapDialog({
         // A stray click beside the dialog must not throw away the area.
         onPointerDownOutside={(e) => e.preventDefault()}
       >
-        <DialogTitle className="sr-only">New map</DialogTitle>
+        <DialogTitle className="sr-only">{t("New map")}</DialogTitle>
         <DialogDescription className="sr-only">
-          Search a place, draw an area or type its bounds, check it on the world map, then build it.
+          {t(
+            "Search a place, draw an area or type its bounds, check it on the world map, then build it."
+          )}
         </DialogDescription>
         <div className="relative min-h-[45dvh] flex-1 md:min-h-0">
           {canDrawMap() ? (
             <Suspense
               fallback={
-                <p className="p-4 text-meta text-muted-foreground">Loading the world map…</p>
+                <p className="p-4 text-meta text-muted-foreground">{t("Loading the world map…")}</p>
               }
             >
               <PickerMap
@@ -53,7 +56,7 @@ export default function NewMapDialog({
             </Suspense>
           ) : (
             <p className="p-4 text-meta text-muted-foreground">
-              This browser cannot draw the world map (no WebGL2). The search still works.
+              {t("This browser cannot draw the world map (no WebGL2). The search still works.")}
             </p>
           )}
         </div>

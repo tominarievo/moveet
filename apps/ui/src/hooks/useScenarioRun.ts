@@ -9,6 +9,7 @@ import type {
   ScenarioStatus,
 } from "@/types";
 import { useReconnect } from "./useReconnect";
+import { t } from "@/i18n";
 
 const IDLE: ScenarioStatus = {
   state: "idle",
@@ -103,7 +104,7 @@ export function useScenarioRun(): UseScenarioRun {
   const transport = useCallback(async (call: () => Promise<ApiResponse<ScenarioStatus>>) => {
     const res = await call();
     if (res.data) setStatus(res.data);
-    else toast.error(res.error ?? "The scenario command failed");
+    else toast.error(res.error ?? t("The scenario command failed"));
   }, []);
 
   const start = useCallback(
@@ -118,7 +119,7 @@ export function useScenarioRun(): UseScenarioRun {
     async (fileName: string) => {
       const res = await client.loadScenarioByName(fileName);
       if (!res.data) {
-        toast.error(res.error ?? `Could not load ${fileName}`);
+        toast.error(res.error ?? t("Could not load {fileName}", { fileName }));
         return false;
       }
       setLog([]);
@@ -132,7 +133,7 @@ export function useScenarioRun(): UseScenarioRun {
     async (scenario: ScenarioDocument) => {
       const res = await client.loadScenario(scenario);
       if (!res.data) {
-        toast.error(res.error ?? "The simulator refused the scenario");
+        toast.error(res.error ?? t("The simulator refused the scenario"));
         return false;
       }
       await start();

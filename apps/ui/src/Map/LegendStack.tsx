@@ -47,6 +47,7 @@ import { createPortal } from "react-dom";
 import { ShrinkIcon } from "@/components/Icons";
 import { useLegendOpen } from "@/hooks/useLegendOpen";
 import { cn } from "@/lib/utils";
+import { t } from "@/i18n";
 
 /** The stack element an overlay portals its legend into, once mounted. */
 export type LegendSlot = RefObject<HTMLElement | null>;
@@ -188,7 +189,7 @@ export default function LegendStack({ children, ref }: LegendStackProps) {
   return (
     <div
       role="group"
-      aria-label="Map legends"
+      aria-label={t("Map legends")}
       className={[
         // No height budget of its own. The stack is as tall as the shell's left
         // region (see `ShellGrid`), so the search band above it and the dock
@@ -225,7 +226,7 @@ export default function LegendStack({ children, ref }: LegendStackProps) {
             "cell [--cell-inset:3px_4px]"
           )}
         >
-          Legend
+          {t("Legend")}
           <ShrinkIcon
             className={cn(
               "size-3.5 text-muted-foreground transition-[rotate] duration-fast ease-standard",

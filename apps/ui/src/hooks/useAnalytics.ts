@@ -11,6 +11,7 @@ import {
   type AnalyticsHistoryRow,
 } from "@moveet/shared-types";
 import { analyticsStore, type AnalyticsSummary, type FleetAnalytics } from "./analyticsStore";
+import { t } from "@/i18n";
 
 const POLL_INTERVAL_MS = 1000;
 
@@ -203,8 +204,11 @@ export function describeAggregation(
 ): string | undefined {
   if (!bucket) return undefined;
   return BUCKET_AGGREGATION[measure] === "last"
-    ? `Cumulative counter: each point is the last sample in its ${bucket.label} bucket, not an average.`
-    : `Each point is the mean of the samples in its ${bucket.label} bucket.`;
+    ? t(
+        "Cumulative counter: each point is the last sample in its {label} bucket, not an average.",
+        { label: bucket.label }
+      )
+    : t("Each point is the mean of the samples in its {label} bucket.", { label: bucket.label });
 }
 
 export type AnalyticsSeriesStatus = "loading" | "collecting" | "ready" | "unavailable" | "error";
@@ -321,11 +325,13 @@ export function useAnalyticsSeries({
         if (isPersistenceDisabled(response.error)) {
           setRemoteStatus("unavailable");
           setRemoteMessage(
-            "The simulator is running without persistence, so there is no stored history to query."
+            t(
+              "The simulator is running without persistence, so there is no stored history to query."
+            )
           );
         } else {
           setRemoteStatus("error");
-          setRemoteMessage(response.error ?? "Could not load analytics history.");
+          setRemoteMessage(response.error ?? t("Could not load analytics history."));
         }
         setRows([]);
         setMeta(null);
@@ -360,9 +366,9 @@ export function useAnalyticsSeries({
         latest: summary ?? ordered[ordered.length - 1] ?? null,
         message:
           status === "loading"
-            ? "Waiting for the first analytics snapshot from the simulator…"
+            ? t("Waiting for the first analytics snapshot from the simulator…")
             : status === "collecting"
-              ? "Collecting samples — the trend appears once a second snapshot arrives."
+              ? t("Collecting samples — the trend appears once a second snapshot arrives.")
               : null,
         meta: null,
         truncated: false,
@@ -377,7 +383,7 @@ export function useAnalyticsSeries({
         summaries: [],
         fleetHistory: new Map(),
         latest: null,
-        message: "Loading stored history…",
+        message: t("Loading stored history…"),
         meta: null,
         truncated: false,
         bucket: null,
@@ -402,7 +408,9 @@ export function useAnalyticsSeries({
       fleetHistory: derived.fleetHistory,
       latest: derived.summaries[derived.summaries.length - 1] ?? null,
       message:
-        status === "collecting" ? "No stored samples in this window yet." : (remoteMessage ?? null),
+        status === "collecting"
+          ? t("No stored samples in this window yet.")
+          : (remoteMessage ?? null),
       meta,
       truncated: meta?.truncated ?? false,
       bucket: meta?.bucket ?? null,

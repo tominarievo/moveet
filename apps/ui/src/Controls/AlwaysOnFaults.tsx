@@ -4,6 +4,7 @@ import { cn } from "@/lib/utils";
 import { countMisbehavingDevices } from "@/lib/faultPresets";
 import { count } from "@/lib/plural";
 import FaultsPanel, { type FaultsPanelProps } from "./FaultsPanel";
+import { t } from "@/i18n";
 
 /**
  * The faults that belong to the setup, below the conditions that come and go.
@@ -38,16 +39,21 @@ export default function AlwaysOnFaults(props: FaultsPanelProps) {
             !open && "-rotate-90"
           )}
         />
-        Always-on faults
+        {t("Always-on faults")}
         <span className="ml-auto text-meta font-normal text-muted-foreground">
-          {!armed ? "Off" : misbehaving > 0 ? `Armed · ${count(misbehaving, "device")}` : "Armed"}
+          {!armed
+            ? t("Off")
+            : misbehaving > 0
+              ? t("Armed · {count}", { count: count(misbehaving, "device") })
+              : t("Armed")}
         </span>
       </button>
       {open && (
         <div id={id}>
           <p className="px-4 pb-2 text-meta text-muted-foreground">
-            Part of the setup rather than a situation: they stay until you switch them off, and a
-            condition goes on top of them.
+            {t(
+              "Part of the setup rather than a situation: they stay until you switch them off, and a condition goes on top of them."
+            )}
           </p>
           <FaultsPanel {...props} />
         </div>

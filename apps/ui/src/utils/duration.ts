@@ -1,4 +1,5 @@
 import { formatSimulatedTime, simulatedNow } from "@/lib/simulatedTime";
+import { t } from "@/i18n";
 
 /**
  * The one place a length of time turns into text. It used to be eight private
@@ -20,21 +21,23 @@ import { formatSimulatedTime, simulatedNow } from "@/lib/simulatedTime";
  */
 export function formatDuration(seconds: number | null | undefined, empty = "—"): string {
   if (seconds == null || !Number.isFinite(seconds) || seconds <= 0) return empty;
-  if (seconds < 60) return `${Math.round(seconds)} s`;
+  if (seconds < 60) return t("{seconds} s", { seconds: Math.round(seconds) });
   const totalMinutes = Math.round(seconds / 60);
-  if (totalMinutes < 60) return `${totalMinutes} min`;
+  if (totalMinutes < 60) return t("{totalMinutes} min", { totalMinutes });
   const hours = Math.floor(totalMinutes / 60);
   const minutes = totalMinutes % 60;
-  return minutes ? `${hours} h ${minutes} min` : `${hours} h`;
+  return minutes ? t("{hours} h {minutes} min", { hours, minutes }) : t("{hours} h", { hours });
 }
 
 /** Seconds → "45 s" / "1 min 30 s" / "2 min" / "1 h 5 min". Seconds are dropped from an hour up. */
 export function formatExactDuration(seconds: number): string {
   const total = Math.max(0, Math.round(seconds));
-  if (total < 60) return `${total} s`;
+  if (total < 60) return t("{seconds} s", { seconds: total });
   if (total >= 3600) return formatDuration(total);
   const rest = total % 60;
-  return rest ? `${Math.floor(total / 60)} min ${rest} s` : `${total / 60} min`;
+  return rest
+    ? t("{total} min {rest} s", { total: Math.floor(total / 60), rest })
+    : t("{total} min", { total: total / 60 });
 }
 
 /** Seconds → "0:45" / "5:46" / "1:02:05". Never negative. */

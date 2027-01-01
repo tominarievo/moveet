@@ -1,4 +1,5 @@
 import type { Edge, Position, Route } from "@/types";
+import { t } from "@/i18n";
 
 /**
  * Turn-by-turn derivation for the vehicle inspector.
@@ -38,17 +39,17 @@ export interface DirectionStep {
   edgeEnd: number;
 }
 
-const UNNAMED_ROAD = "Unnamed road";
+const UNNAMED_ROAD = t("Unnamed road");
 
 const COMPASS_8 = [
-  "north",
-  "northeast",
-  "east",
-  "southeast",
-  "south",
-  "southwest",
-  "west",
-  "northwest",
+  t("north"),
+  t("northeast"),
+  t("east"),
+  t("southeast"),
+  t("south"),
+  t("southwest"),
+  t("west"),
+  t("northwest"),
 ] as const;
 
 /** Bearing (deg, 0 = north, clockwise) → coarse 8-point compass word. */
@@ -81,25 +82,25 @@ export function classifyManeuver(fromBearing: number, toBearing: number): Maneuv
 function instructionFor(maneuver: Maneuver, road: string, compass?: string): string {
   switch (maneuver) {
     case "depart":
-      return `Head ${compass ?? "out"} on ${road}`;
+      return t("Head {compass} on {road}", { compass: compass ?? t("out"), road });
     case "straight":
-      return `Continue onto ${road}`;
+      return t("Continue onto {road}", { road });
     case "slight-left":
-      return `Slight left onto ${road}`;
+      return t("Slight left onto {road}", { road });
     case "left":
-      return `Turn left onto ${road}`;
+      return t("Turn left onto {road}", { road });
     case "sharp-left":
-      return `Sharp left onto ${road}`;
+      return t("Sharp left onto {road}", { road });
     case "slight-right":
-      return `Slight right onto ${road}`;
+      return t("Slight right onto {road}", { road });
     case "right":
-      return `Turn right onto ${road}`;
+      return t("Turn right onto {road}", { road });
     case "sharp-right":
-      return `Sharp right onto ${road}`;
+      return t("Sharp right onto {road}", { road });
     case "uturn":
-      return `Make a U-turn onto ${road}`;
+      return t("Make a U-turn onto {road}", { road });
     case "arrive":
-      return "Arrive at your destination";
+      return t("Arrive at your destination");
   }
 }
 

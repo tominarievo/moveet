@@ -8,6 +8,7 @@ import { Tip } from "@/components/ui/tip";
 import { cn } from "@/lib/utils";
 import { networkBounds } from "@/utils/coordinates";
 import { setFitNetwork } from "./fitNetwork";
+import { t } from "@/i18n";
 
 /** Rail-key styling, shared by the three cluster keys. */
 const KEY_CLASS = cn(
@@ -62,7 +63,7 @@ export default function Zoom() {
   return (
     <div
       role="group"
-      aria-label="Map controls"
+      aria-label={t("Map controls")}
       className={cn(
         "animate-fade-up overflow-hidden rounded-surface border border-border bg-card sheen shadow-elevated",
         // As wide as the layer keys above it, whichever way they are drawn.
@@ -73,12 +74,12 @@ export default function Zoom() {
         "phone:[&>*]:border-s-0! phone:[&>*+*]:border-t! phone:[&>*+*]:border-border-soft!"
       )}
     >
-      <Tip label="Fit network" keys="0" side={named ? "top" : "right"}>
+      <Tip label={t("Fit network")} keys="0" side={named ? "top" : "right"}>
         <button
           type="button"
           onClick={fit}
           disabled={!bounds}
-          aria-label="Fit network"
+          aria-label={t("Fit network")}
           className={KEY_CLASS}
         >
           <FitIcon />
@@ -90,18 +91,18 @@ export default function Zoom() {
           the pitch without the cluster hearing about it; a key that sometimes
           lied about which way it was pointing would be worse than one that
           just toggles. */}
-      <Tip label="Tilt map" keys="T" side="right">
-        <button type="button" onClick={toggleTilt} aria-label="Tilt map" className={KEY_CLASS}>
+      <Tip label={t("Tilt map")} keys="T" side="right">
+        <button type="button" onClick={toggleTilt} aria-label={t("Tilt map")} className={KEY_CLASS}>
           <TiltIcon />
         </button>
       </Tip>
-      <Tip label="Zoom in" keys="+" side="right">
-        <button type="button" onClick={zoomIn} aria-label="Zoom in" className={KEY_CLASS}>
+      <Tip label={t("Zoom in")} keys="+" side="right">
+        <button type="button" onClick={zoomIn} aria-label={t("Zoom in")} className={KEY_CLASS}>
           <ZoomIn />
         </button>
       </Tip>
-      <Tip label="Zoom out" keys="−" side="right">
-        <button type="button" onClick={zoomOut} aria-label="Zoom out" className={KEY_CLASS}>
+      <Tip label={t("Zoom out")} keys="−" side="right">
+        <button type="button" onClick={zoomOut} aria-label={t("Zoom out")} className={KEY_CLASS}>
           <ZoomOut />
         </button>
       </Tip>

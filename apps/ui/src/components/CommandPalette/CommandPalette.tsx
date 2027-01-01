@@ -12,6 +12,7 @@ import {
   CommandList,
 } from "@/components/ui/command";
 import type { PaletteAction } from "./types";
+import { t } from "@/i18n";
 
 /** Per-group result caps — the palette is a shortlist, not a browser. */
 const MAX_ACTIONS = 8;
@@ -21,10 +22,10 @@ const GROUP_ORDER = ["actions", "vehicles", "roads", "places"] as const;
 type GroupId = (typeof GROUP_ORDER)[number];
 
 const GROUP_LABEL: Record<GroupId, string> = {
-  actions: "Actions",
-  vehicles: "Vehicles",
-  roads: "Roads",
-  places: "Places",
+  actions: t("Actions"),
+  vehicles: t("Vehicles"),
+  roads: t("Roads"),
+  places: t("Places"),
 };
 
 /** A flattened, keyboard-navigable palette row. */
@@ -153,7 +154,7 @@ export default function CommandPalette({
         key: `vehicle:${vehicle.id}`,
         group: "vehicles",
         label: name,
-        hint: `${Math.round(vehicle.speed)} km/h`,
+        hint: t("{speed} km/h", { speed: Math.round(vehicle.speed) }),
         icon: <CarIcon />,
         positions: match.positions,
         score: match.score,
@@ -250,8 +251,8 @@ export default function CommandPalette({
     <CommandDialog
       open={open}
       onOpenChange={setOpen}
-      title="Command palette"
-      label="Search vehicles, roads, places and actions"
+      title={t("Command palette")}
+      label={t("Search vehicles, roads, places and actions")}
       // The rows come ranked, grouped and capped from above.
       shouldFilter={false}
       loop
@@ -261,12 +262,14 @@ export default function CommandPalette({
       <CommandInput
         value={query}
         onValueChange={setQuery}
-        placeholder="Search vehicles, roads, places and actions…"
+        placeholder={t("Search vehicles, roads, places and actions…")}
       />
 
-      <CommandList label="Results">
+      <CommandList label={t("Results")}>
         {rows.length === 0 && (
-          <p className="px-2 py-6 text-center text-label text-muted-foreground">No matches</p>
+          <p className="px-2 py-6 text-center text-label text-muted-foreground">
+            {t("No matches")}
+          </p>
         )}
         {GROUP_ORDER.map((group) => {
           const groupRows = rows.filter((r) => r.group === group);
@@ -305,9 +308,9 @@ export default function CommandPalette({
       {/* ── Footer hints ── */}
       <div className="flex items-center gap-4 border-t border-border-soft px-4 py-2 text-meta text-muted-foreground">
         {[
-          ["↑↓", "Navigate"],
-          ["↵", "Run"],
-          ["Esc", "Close"],
+          ["↑↓", t("Navigate")],
+          ["↵", t("Run")],
+          ["Esc", t("Close")],
         ].map(([key, does]) => (
           <span key={key} className="flex items-center gap-1.5">
             <Kbd>{key}</Kbd>

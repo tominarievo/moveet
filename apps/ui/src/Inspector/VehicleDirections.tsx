@@ -31,6 +31,7 @@ import {
 } from "@/hooks/directionHighlightStore";
 import { Eyebrow, Hairline, mono } from "@/Dock/DockPanelKit";
 import { count } from "@/lib/plural";
+import { t } from "@/i18n";
 
 /**
  * Turn-by-turn directions for the selected vehicle, rendered inside the
@@ -131,9 +132,9 @@ export default function VehicleDirections({
       <div className="shrink-0">
         <Hairline />
         <div className="px-4 py-3">
-          <Eyebrow>Directions</Eyebrow>
+          <Eyebrow>{t("Directions")}</Eyebrow>
           <div className="mt-1 text-meta text-muted-foreground">
-            {lacksEdges(direction) ? "Loading route…" : "No active route."}
+            {lacksEdges(direction) ? t("Loading route…") : t("No active route.")}
           </div>
         </div>
       </div>
@@ -155,7 +156,7 @@ export default function VehicleDirections({
     <div className="shrink-0">
       <Hairline />
       <div className="flex shrink-0 items-baseline justify-between gap-3 px-4 pb-2 pt-3">
-        <Eyebrow>Directions</Eyebrow>
+        <Eyebrow>{t("Directions")}</Eyebrow>
         <div className={cn(mono, "flex items-center gap-1.5 text-meta text-muted-foreground")}>
           <span className="text-foreground">{formatDistance(remaining) || "0 m"}</span>
         </div>
@@ -166,7 +167,7 @@ export default function VehicleDirections({
       <div className="flex shrink-0 items-center gap-2.5 px-4 pb-2.5">
         <div
           role="progressbar"
-          aria-label="Route progress"
+          aria-label={t("Route progress")}
           aria-valuemin={0}
           aria-valuemax={100}
           aria-valuenow={Math.round(travelledPct)}
@@ -179,7 +180,7 @@ export default function VehicleDirections({
         </div>
         <span className={cn(mono, "shrink-0 text-meta text-muted-foreground")}>
           {activeStep >= 0
-            ? `Step ${activeStep + 1} of ${steps.length}`
+            ? t("Step {activeStep} of {count}", { activeStep: activeStep + 1, count: steps.length })
             : count(steps.length, "step")}
         </span>
       </div>
@@ -192,7 +193,7 @@ export default function VehicleDirections({
           if (!event.currentTarget.contains(event.relatedTarget)) showStep();
         }}
         className="max-h-[min(34vh,260px)] overflow-y-auto overscroll-contain pb-2 motion-safe:scroll-smooth"
-        aria-label="Turn-by-turn directions"
+        aria-label={t("Turn-by-turn directions")}
       >
         {steps.map((step, i) => {
           const Icon = MANEUVER_ICON[step.maneuver];

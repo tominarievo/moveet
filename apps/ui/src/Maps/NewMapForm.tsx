@@ -30,6 +30,7 @@ import {
   type MapLibrary,
 } from "./mapsClient";
 import { startBuild } from "./mapsStore";
+import { t } from "@/i18n";
 
 /** Wait this long after the last keystroke before asking the geocoder. */
 export const GEOCODE_DEBOUNCE_MS = 400;
@@ -140,17 +141,21 @@ export default function NewMapForm({
   const problems: string[] = [];
   if (shapeProblem) problems.push(shapeProblem);
   if (bbox && !shapeProblem) {
-    if (lookup.loading) problems.push("Finding the extract to download.");
-    else if (lookup.error) problems.push(`Could not find a source extract: ${lookup.error}`);
+    if (lookup.loading) problems.push(t("Finding the extract to download."));
+    else if (lookup.error)
+      problems.push(t("Could not find a source extract: {error}", { error: lookup.error }));
     else if (!region) {
       problems.push(
         lookup.crosses.length > 1
-          ? `No Geofabrik extract covers this area: it spans ${namesOf(lookup.crosses)}, which share no extract. Adjust the box so it stays within one of them.`
-          : "No Geofabrik extract covers this area."
+          ? t(
+              "No Geofabrik extract covers this area: it spans {crosses}, which share no extract. Adjust the box so it stays within one of them.",
+              { crosses: namesOf(lookup.crosses) }
+            )
+          : t("No Geofabrik extract covers this area.")
       );
     }
   }
-  if (bbox && !trimmedLabel) problems.push("Give the map a name.");
+  if (bbox && !trimmedLabel) problems.push(t("Give the map a name."));
   const canBuild = bbox !== null && problems.length === 0 && !submitting;
 
   const submit = async () => {
@@ -172,7 +177,7 @@ export default function NewMapForm({
 
   return (
     <form
-      aria-label="New map"
+      aria-label={t("New map")}
       className="flex flex-col gap-3 py-3"
       onSubmit={(e) => {
         e.preventDefault();
@@ -180,22 +185,22 @@ export default function NewMapForm({
       }}
     >
       <div className="flex items-center justify-between gap-2 px-4">
-        <Eyebrow>New map</Eyebrow>
+        <Eyebrow>{t("New map")}</Eyebrow>
         <Button size="xs" variant="ghost" type="button" onClick={onClose}>
-          Close
+          {t("Close")}
         </Button>
       </div>
 
       <div className="flex flex-col gap-1.5 px-4">
         <label htmlFor={ids.query} className="flex flex-col gap-1 text-meta text-muted-foreground">
-          Place
+          {t("Place")}
           <Input
             id={ids.query}
             type="search"
             value={query}
             autoComplete="off"
             autoFocus
-            placeholder="City, town or district"
+            placeholder={t("City, town or district")}
             onChange={(e) => {
               setQuery(e.target.value);
               setPicked(null);
@@ -208,15 +213,15 @@ export default function NewMapForm({
           className="text-meta text-muted-foreground empty:hidden"
         >
           {search.loading
-            ? "Searching…"
+            ? t("Searching…")
             : search.busy
-              ? "The place search is busy. Trying again in a moment."
+              ? t("The place search is busy. Trying again in a moment.")
               : ""}
         </div>
         {search.error && <p className="text-micro text-status-error">{search.error}</p>}
         {search.results.length > 0 && (
           <ul
-            aria-label="Places"
+            aria-label={t("Places")}
             className="flex max-h-56 flex-col gap-0.5 overflow-y-auto"
             onMouseLeave={() =>
               !picked && top && previewArea({ bbox: top.bbox, outline: top.outline }, false)
@@ -246,7 +251,7 @@ export default function NewMapForm({
           !search.error &&
           query.trim().length >= MIN_QUERY &&
           search.results.length === 0 && (
-            <p className="text-meta text-muted-foreground">No places found.</p>
+            <p className="text-meta text-muted-foreground">{t("No places found.")}</p>
           )}
         {search.attribution && search.results.length > 0 && (
           <p className="text-meta text-muted-foreground">{search.attribution}</p>
@@ -258,11 +263,13 @@ export default function NewMapForm({
       {bbox && (
         <div className="mx-4 flex flex-col gap-1.5 rounded-md border border-border-soft px-3 py-2 text-meta">
           <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1">
-            <dt className="text-muted-foreground">Area</dt>
+            <dt className="text-muted-foreground">{t("Area")}</dt>
             <dd className={mono}>
               {area !== null ? formatArea(area) : "?"}
               {maxArea !== null && (
-                <span className="text-muted-foreground"> of {formatArea(maxArea)} max</span>
+                <span className="text-muted-foreground">
+                  {t(" of {maxArea} max", { maxArea: formatArea(maxArea) })}
+                </span>
               )}
             </dd>
           </dl>
@@ -275,24 +282,27 @@ export default function NewMapForm({
           />
           {trimmed && maxArea !== null && (
             <p className="text-meta text-muted-foreground">
-              {picked?.name.split(",")[0] ?? "The place"} is larger than the {formatArea(maxArea)}{" "}
-              limit, so the box is trimmed around its centre.
+              {picked?.name.split(",")[0] ?? t("The place")} {t("is larger than the")}{" "}
+              {formatArea(maxArea)} {t("limit, so the box is trimmed around its centre.")}
             </p>
           )}
           {region && lookup.crosses.length > 1 && (
             <p className="text-meta text-muted-foreground">
-              The box crosses from {namesOf(lookup.crosses)}, so the whole of {region.name} is
-              downloaded.
+              {t("The box crosses from {crosses}, so the whole of {name} is downloaded.", {
+                crosses: namesOf(lookup.crosses),
+                name: region.name,
+              })}
             </p>
           )}
           {region?.sizeBytes !== undefined && region.sizeBytes >= LARGE_DOWNLOAD_BYTES && (
             <p className="text-meta text-status-warn">
-              That is a large download. It is cached for later builds; the map itself only covers
-              the box.
+              {t(
+                "That is a large download. It is cached for later builds; the map itself only covers the box."
+              )}
             </p>
           )}
           <p className="text-meta text-muted-foreground">
-            Drag the box's corners or edges on the map to adjust it, or draw a new one.
+            {t("Drag the box's corners or edges on the map to adjust it, or draw a new one.")}
           </p>
         </div>
       )}
@@ -303,12 +313,12 @@ export default function NewMapForm({
             htmlFor={ids.label}
             className="flex flex-col gap-1 text-meta text-muted-foreground"
           >
-            Name
+            {t("Name")}
             <Input
               id={ids.label}
               value={label}
               maxLength={MAX_LABEL}
-              placeholder="e.g. Lisbon centre"
+              placeholder={t("e.g. Lisbon centre")}
               onChange={(e) => {
                 setLabel(e.target.value);
                 setLabelEdited(true);
@@ -320,7 +330,7 @@ export default function NewMapForm({
             className="flex cursor-pointer items-center gap-2 text-meta text-muted-foreground"
           >
             <Switch id={ids.buildings} checked={buildings} onCheckedChange={setBuildings} />
-            Include 3D buildings
+            {t("Include 3D buildings")}
           </label>
           <label
             htmlFor={ids.activate}
@@ -331,13 +341,16 @@ export default function NewMapForm({
               checked={activateWhenDone}
               onCheckedChange={setActivateWhenDone}
             />
-            Switch to it when done
+            {t("Switch to it when done")}
           </label>
         </div>
       )}
 
       {problems.length > 0 && (
-        <ul aria-label="Why the map cannot be built yet" className="mx-4 flex flex-col gap-0.5">
+        <ul
+          aria-label={t("Why the map cannot be built yet")}
+          className="mx-4 flex flex-col gap-0.5"
+        >
           {problems.map((p) => (
             <li key={p} className="text-meta text-muted-foreground">
               {p}
@@ -354,10 +367,10 @@ export default function NewMapForm({
 
       <div className="flex justify-end gap-2 px-4">
         <Button variant="outline" size="sm" type="button" onClick={onClose}>
-          Cancel
+          {t("Cancel")}
         </Button>
         <Button size="sm" variant="default" type="submit" disabled={!canBuild}>
-          {submitting ? "Starting…" : "Build"}
+          {submitting ? t("Starting…") : t("Build")}
         </Button>
       </div>
     </form>
@@ -367,7 +380,10 @@ export default function NewMapForm({
 function namesOf(regions: { name: string }[]): string {
   const names = regions.map((r) => r.name);
   if (names.length <= 1) return names.join("");
-  return `${names.slice(0, -1).join(", ")} into ${names[names.length - 1]}`;
+  return t("{names} into {names2}", {
+    names: names.slice(0, -1).join(", "),
+    names2: names[names.length - 1],
+  });
 }
 
 /**
@@ -389,11 +405,11 @@ function ExtractChoice({
 }) {
   return (
     <fieldset className="flex min-w-0 flex-col gap-1">
-      <legend className="mb-1 text-muted-foreground">Download from</legend>
+      <legend className="mb-1 text-muted-foreground">{t("Download from")}</legend>
       {loading ? (
-        <span className="text-muted-foreground">Finding…</span>
+        <span className="text-muted-foreground">{t("Finding…")}</span>
       ) : !regions || regions.length === 0 ? (
-        <span className="text-status-error">No extract covers it</span>
+        <span className="text-status-error">{t("No extract covers it")}</span>
       ) : (
         regions.map((r, i) => (
           <label
@@ -422,7 +438,7 @@ function ExtractChoice({
               </span>
             )}
             {i === 0 && regions.length > 1 && (
-              <span className="shrink-0 text-meta text-muted-foreground">smallest</span>
+              <span className="shrink-0 text-meta text-muted-foreground">{t("smallest")}</span>
             )}
           </label>
         ))
@@ -458,7 +474,9 @@ function BoundsFields({ bbox, maxArea }: { bbox: Bbox | null; maxArea: number | 
 
   return (
     <fieldset className="flex flex-col gap-1.5 px-4">
-      <legend className="mb-1 text-meta text-muted-foreground">Bounds, in decimal degrees</legend>
+      <legend className="mb-1 text-meta text-muted-foreground">
+        {t("Bounds, in decimal degrees")}
+      </legend>
       <div className="grid grid-cols-4 gap-1.5">
         {BOUND_NAMES.map((label, i) => (
           <label
@@ -496,10 +514,10 @@ function BoundsFields({ bbox, maxArea }: { bbox: Bbox | null; maxArea: number | 
               parsed.ok ? "text-muted-foreground" : "text-status-error"
             )}
           >
-            {parsed.ok ? "Press Enter or Apply to use these bounds." : parsed.error}
+            {parsed.ok ? t("Press Enter or Apply to use these bounds.") : parsed.error}
           </p>
           <Button variant="outline" size="xs" type="button" disabled={!parsed.ok} onClick={apply}>
-            Apply
+            {t("Apply")}
           </Button>
         </div>
       )}
@@ -628,7 +646,7 @@ function useGeocode(query: string): GeocodeState {
           results: [],
           loading: false,
           busy: false,
-          error: "The place search is busy. Try again in a few seconds.",
+          error: t("The place search is busy. Try again in a few seconds."),
         });
       } else {
         setState({ results: [], loading: false, busy: false, error: res.error });

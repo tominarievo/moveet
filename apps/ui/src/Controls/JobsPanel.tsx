@@ -16,17 +16,18 @@ import type { JobAssignmentStrategy, JobDTO, JobStatus } from "@/types";
 import type { JobDraft } from "@/hooks/useJobDraft";
 import type { JobCounts } from "@/hooks/useJobs";
 import { isJobLive } from "@/hooks/useJobs";
+import { t, tc } from "@/i18n";
 
 /** Operator-facing status wording. The wire values are snake_case internals. */
 const STATUS_LABEL: Record<JobStatus, string> = {
-  pending: "Queued",
-  assigned: "Assigned",
-  en_route: "To pickup",
-  on_scene: "On scene",
-  transporting: "Carrying",
-  complete: "Complete",
-  cancelled: "Cancelled",
-  failed: "Failed",
+  pending: t("Queued"),
+  assigned: t("Assigned"),
+  en_route: t("To pickup"),
+  on_scene: t("On scene"),
+  transporting: t("Carrying"),
+  complete: t("Complete"),
+  cancelled: t("Cancelled"),
+  failed: tc("job", "Failed"),
 };
 
 /**
@@ -54,17 +55,21 @@ interface Strategy {
 /** Only when the simulator has one: it refuses jobs for a dispatcher it does not know. */
 const EXTERNAL: Strategy = {
   value: "external",
-  label: "External",
-  hint: "Your own dispatcher decides",
+  label: t("External"),
+  hint: t("Your own dispatcher decides"),
 };
 
 const STRATEGIES: Strategy[] = [
-  { value: "nearest", label: "Nearest", hint: "Closest free vehicle by distance" },
-  { value: "best_eta", label: "Best ETA", hint: "Lowest driving time — pathfinds candidates" },
+  { value: "nearest", label: t("Nearest"), hint: t("Closest free vehicle by distance") },
+  {
+    value: "best_eta",
+    label: t("Best ETA"),
+    hint: t("Lowest driving time — pathfinds candidates"),
+  },
   {
     value: "insertion",
-    label: "Insertion",
-    hint: "Fits the job into a route where it costs least; vehicles can carry several",
+    label: t("Insertion"),
+    hint: t("Fits the job into a route where it costs least; vehicles can carry several"),
   },
 ];
 
@@ -81,15 +86,17 @@ function formatCountdown(deadline: number, now: number): string {
 function etaLeft(stop: string, job: JobDTO, seconds: number | undefined, now: number) {
   if (seconds == null) return null;
   const left = job.assignedAt === undefined ? seconds : seconds - (now - job.assignedAt) / 1000;
-  return left > 0 ? `${stop} in ${formatDuration(left)}` : `${stop} due`;
+  return left > 0
+    ? t("{stop} in {left}", { stop, left: formatDuration(left) })
+    : t("{stop} due", { stop });
 }
 
 /** One-line "what this job is doing right now" summary under the route. */
 function jobProgress(job: JobDTO, now: number): string {
   if (job.status === "pending") {
-    return job.error ?? "Queued — waiting for a vehicle";
+    return job.error ?? t("Queued — waiting for a vehicle");
   }
-  if (job.status === "failed") return job.error ?? "Assignment failed";
+  if (job.status === "failed") return job.error ?? t("Assignment failed");
 
   const unit = job.vehicleName ?? "unassigned";
   if (job.status === "en_route") {
@@ -101,7 +108,10 @@ function jobProgress(job: JobDTO, now: number): string {
     return eta ? `${unit} · ${eta}` : unit;
   }
   if (job.status === "complete" && job.completedAt !== undefined) {
-    return `${unit} · delivered at ${formatSimulatedTime(job.completedAt)}`;
+    return t("{unit} · delivered at {completedAt}", {
+      unit,
+      completedAt: formatSimulatedTime(job.completedAt),
+    });
   }
   return unit;
 }
@@ -109,8 +119,10 @@ function jobProgress(job: JobDTO, now: number): string {
 /** When a window opens and closes; `+m:ss` for how long ago it closed. */
 function formatWindow({ start, end }: { start?: number; end?: number }, now: number): string {
   const opens =
-    start !== undefined && start > now ? `opens in ${formatCountdown(start, now)}` : null;
-  const closes = end === undefined ? null : `closes ${formatCountdown(end, now)}`;
+    start !== undefined && start > now
+      ? t("opens in {start}", { start: formatCountdown(start, now) })
+      : null;
+  const closes = end === undefined ? null : t("closes {end}", { end: formatCountdown(end, now) });
   return [opens, closes].filter(Boolean).join(", ") || "open";
 }
 
@@ -118,10 +130,11 @@ function formatWindow({ start, end }: { start?: number; end?: number }, now: num
 function stopFacts(kind: string, stop: JobDTO["pickup"], live: boolean, now: number): string[] {
   const facts: string[] = [];
   if (stop.arrivedAt === undefined) {
-    if (live && stop.sequence !== undefined) facts.push(`stop ${stop.sequence}`);
+    if (live && stop.sequence !== undefined)
+      facts.push(t("stop {sequence}", { sequence: stop.sequence }));
     if (live && stop.window) facts.push(formatWindow(stop.window, now));
   } else if (stop.lateSeconds) {
-    facts.push(`${formatDuration(stop.lateSeconds)} late`);
+    facts.push(t("{lateSeconds} late", { lateSeconds: formatDuration(stop.lateSeconds) }));
   }
   return facts.length === 0 ? [] : [`${kind} ${facts.join(", ")}`];
 }
@@ -136,9 +149,9 @@ function jobDetails(job: JobDTO, live: boolean, now: number): string | null {
   const shared = (dropoff.sequence ?? 0) > 2 || (pickup.sequence ?? 0) > 1;
   const plain = (stop: JobDTO["pickup"]) => (shared ? stop : { ...stop, sequence: undefined });
   const parts = [
-    ...((job.demand ?? 1) > 1 ? [`Load ${job.demand}`] : []),
-    ...stopFacts("Pickup", plain(pickup), live, now),
-    ...stopFacts("Dropoff", plain(dropoff), live, now),
+    ...((job.demand ?? 1) > 1 ? [t("Load {demand}", { demand: job.demand ?? 1 })] : []),
+    ...stopFacts(t("Pickup"), plain(pickup), live, now),
+    ...stopFacts(t("Dropoff"), plain(dropoff), live, now),
   ];
   return parts.length === 0 ? null : parts.join(" · ");
 }
@@ -230,34 +243,37 @@ export default function JobsPanel({
   const late = active.filter((job) => job.slaBreached).length;
   const summary =
     active.length === 0
-      ? "No active jobs"
-      : `${active.length} active${late ? `, ${late} late` : ""}`;
+      ? t("No active jobs")
+      : t("{count} active{value}", {
+          count: active.length,
+          value: late ? t(", {late} late", { late }) : "",
+        });
 
   return (
     <div className="flex flex-col">
       <PanelToolbar summary={summary}>
         {draft.active ? (
           <Button variant="outline" size="sm" onClick={draft.cancel}>
-            Cancel
+            {t("Cancel")}
           </Button>
         ) : (
           <CreateButton
             id="new-job"
             onClick={draft.start}
             disabled={draft.submitting || jobDetailsError(draft.details) !== null}
-            aria-label="New job"
+            aria-label={t("New job")}
           >
-            {draft.submitting ? "Creating…" : "New job"}
+            {draft.submitting ? t("Creating…") : t("New job")}
           </CreateButton>
         )}
       </PanelToolbar>
       <div className="flex flex-col gap-2.5 border-b border-border-soft px-4 py-3">
         <div className="flex items-center justify-between gap-2">
-          <span className="text-meta text-muted-foreground">Assign to</span>
+          <span className="text-meta text-muted-foreground">{t("Assign to")}</span>
           <div
             className="flex flex-wrap justify-end gap-1"
             role="group"
-            aria-label="Assignment strategy"
+            aria-label={t("Assignment strategy")}
           >
             {strategies.map((option) => (
               <Chip
@@ -274,13 +290,13 @@ export default function JobsPanel({
 
         <div className="flex items-center gap-2">
           <label className="flex flex-1 items-center justify-between gap-2 text-meta text-muted-foreground">
-            <span className="whitespace-nowrap">Deadline, minutes after creation</span>
+            <span className="whitespace-nowrap">{t("Deadline, minutes after creation")}</span>
             <Input
               type="number"
               min={1}
               max={1440}
               value={draft.slaMinutes}
-              aria-label="SLA budget in minutes"
+              aria-label={t("SLA budget in minutes")}
               onChange={(e) => {
                 // An empty field is mid-edit, not "zero minutes" — keep the last
                 // committed value rather than pushing 0 into the draft.
@@ -298,8 +314,8 @@ export default function JobsPanel({
         {draft.active && (
           <p className="rounded-md bg-selected px-3 py-2 text-meta text-foreground" role="status">
             {draft.stage === "pickup"
-              ? "Click the map to set the pickup."
-              : "Click the map to set the dropoff. Esc cancels."}
+              ? t("Click the map to set the pickup.")
+              : t("Click the map to set the dropoff. Esc cancels.")}
           </p>
         )}
       </div>
@@ -314,24 +330,24 @@ export default function JobsPanel({
         <div className="px-4 pb-1.5 pt-3">
           <SegTabs
             tabs={[
-              { value: "active", label: "Active", count: active.length },
-              { value: "done", label: "Done", count: done.length },
+              { value: "active", label: tc("job", "Active"), count: active.length },
+              { value: "done", label: tc("job", "Done"), count: done.length },
             ]}
             value={view}
             onChange={setView}
-            ariaLabel="Jobs shown"
+            ariaLabel={t("Jobs shown")}
           />
         </div>
       )}
       {jobs.length > 0 && shown.length === 0 && (
         <p className="px-4 py-3 text-meta text-muted-foreground">
-          {view === "active" ? "No active jobs." : "No finished jobs yet."}
+          {view === "active" ? t("No active jobs.") : t("No finished jobs yet.")}
         </p>
       )}
 
       {jobs.length === 0 && !error ? (
-        <PanelEmptyState icon={<JobIcon />} title="No jobs yet">
-          Press New job to place a pickup and a dropoff on the map.
+        <PanelEmptyState icon={<JobIcon />} title={t("No jobs yet")}>
+          {t("Press New job to place a pickup and a dropoff on the map.")}
         </PanelEmptyState>
       ) : null}
 
@@ -341,22 +357,22 @@ export default function JobsPanel({
           const tone: SevTone = job.slaBreached && live ? "error" : STATUS_TONE[job.status];
           const reassignable = REASSIGNABLE.has(job.status);
           const details = jobDetails(job, live, now);
-          const route = `${place(job.pickup.position, job.pickup.label)} to ${place(
-            job.dropoff.position,
-            job.dropoff.label
-          )}`;
+          const route = t("{position} to {position2}", {
+            position: place(job.pickup.position, job.pickup.label),
+            position2: place(job.dropoff.position, job.dropoff.label),
+          });
           return (
             <Fragment key={job.id}>
               <LRow
                 onSelect={() => showOnMap(job.pickup.position, job.dropoff.position)}
-                selectLabel={`Show ${job.reference} on the map`}
+                selectLabel={t("Show {reference} on the map", { reference: job.reference })}
                 primary={<span className={mono}>{job.reference}</span>}
                 badge={
                   <>
                     <Tag tone={live && job.slaBreached ? "idle" : tone}>
                       {STATUS_LABEL[job.status]}
                     </Tag>
-                    {job.slaBreached && <Tag tone="error">Late</Tag>}
+                    {job.slaBreached && <Tag tone="error">{t("Late")}</Tag>}
                   </>
                 }
                 secondary={
@@ -379,7 +395,7 @@ export default function JobsPanel({
                           "whitespace-nowrap text-meta",
                           job.slaBreached ? "text-status-error" : "text-muted-foreground"
                         )}
-                        title="Time remaining against the SLA deadline"
+                        title={t("Time remaining against the SLA deadline")}
                       >
                         {formatCountdown(job.slaDeadline, now)}
                       </span>
@@ -390,9 +406,9 @@ export default function JobsPanel({
                         icon={<ReassignIcon />}
                         variant="ghost"
                         active={reassigningId === job.id}
-                        aria-label={`Reassign job ${job.reference}`}
+                        aria-label={t("Reassign job {reference}", { reference: job.reference })}
                         aria-expanded={reassigningId === job.id}
-                        title="Reassign to another vehicle or re-run the search"
+                        title={t("Reassign to another vehicle or re-run the search")}
                         onClick={() =>
                           setReassigningId((prev) => (prev === job.id ? null : job.id))
                         }
@@ -404,8 +420,8 @@ export default function JobsPanel({
                         icon={<CloseIcon />}
                         variant="ghost"
                         tone="danger"
-                        aria-label={`Cancel job ${job.reference}`}
-                        title="Cancel job"
+                        aria-label={t("Cancel job {reference}", { reference: job.reference })}
+                        title={t("Cancel job")}
                         onClick={() => onCancelJob(job.id)}
                       />
                     ) : (
@@ -413,8 +429,8 @@ export default function JobsPanel({
                         className="flex-shrink-0"
                         icon={<TrashIcon />}
                         variant="ghost"
-                        aria-label={`Remove job ${job.reference}`}
-                        title="Remove from board"
+                        aria-label={t("Remove job {reference}", { reference: job.reference })}
+                        title={t("Remove from board")}
                         onClick={() => onDeleteJob(job.id)}
                       />
                     )}
@@ -469,10 +485,10 @@ function ReassignRow({
 
   return (
     <div className="flex items-center gap-2 bg-foreground/[0.03] px-4 py-2">
-      <span className="text-meta text-muted-foreground">Reassign to</span>
+      <span className="text-meta text-muted-foreground">{t("Reassign to")}</span>
       <NativeSelect
         defaultValue=""
-        aria-label={`Reassign ${job.reference}`}
+        aria-label={t("Reassign {reference}", { reference: job.reference })}
         onChange={(e) => {
           const value = e.target.value;
           if (!value) return;
@@ -481,10 +497,10 @@ function ReassignRow({
         }}
         className="flex-1"
       >
-        <option value="">Choose…</option>
+        <option value="">{t("Choose…")}</option>
         {strategies.map((option) => (
           <option key={option.value} value={option.value}>
-            Re-run {option.label}
+            {t("Re-run {label}", { label: option.label })}
           </option>
         ))}
         {free.map((v) => (

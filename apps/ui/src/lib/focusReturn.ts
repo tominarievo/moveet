@@ -1,5 +1,6 @@
 import { useCallback, useRef } from "react";
 import { useFallingEdge } from "@/hooks/useFallingEdge";
+import { t } from "@/i18n";
 
 /**
  * The control the pointer pressed last, for as long as it has the focus. A
@@ -52,7 +53,7 @@ export function useFocusReturn(
     if (!from) return;
     const active = document.activeElement;
     // Clicking the map to use a tool focuses the map, not a control.
-    const onMap = !from.clicked && active?.matches('[aria-label="Map"]');
+    const onMap = !from.clicked && active?.matches(`[aria-label="${t("Map")}"]`);
     if (active && active !== document.body && !onMap && !leaving?.(active)) return;
     const id = from.element?.id;
     const opener = from.element?.isConnected

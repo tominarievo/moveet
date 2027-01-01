@@ -1,4 +1,5 @@
 import type { ScenarioIssue } from "@/types";
+import { t } from "@/i18n";
 
 /** The parts of JSON Schema the scenario format uses. */
 export interface JsonSchema {
@@ -124,24 +125,24 @@ export function setIn<T>(root: T, path: Path, value: unknown): T {
 }
 
 const LABELS: Record<string, string> = {
-  at: "Time (s)",
-  duration: "Duration (s)",
-  dwellTime: "Dwell (s)",
-  heading: "Heading (degrees)",
-  edgeIds: "Road ids",
-  slaSeconds: "SLA (s)",
-  idleSeconds: "Idle for (s)",
-  lessThanSeconds: "Less than (s)",
-  atLeastKph: "At least (km/h)",
-  atMostKph: "At most (km/h)",
-  minSpeed: "Min speed (km/h)",
-  maxSpeed: "Max speed (km/h)",
-  updateInterval: "Update interval (ms)",
-  adapterSyncInterval: "Adapter sync interval (ms)",
-  start: "Start (hour)",
-  end: "End (hour)",
-  frozenGps: "Frozen GPS",
-  gpsDrift: "GPS drift",
+  at: t("Time (s)"),
+  duration: t("Duration (s)"),
+  dwellTime: t("Dwell (s)"),
+  heading: t("Heading (degrees)"),
+  edgeIds: t("Road ids"),
+  slaSeconds: t("SLA (s)"),
+  idleSeconds: t("Idle for (s)"),
+  lessThanSeconds: t("Less than (s)"),
+  atLeastKph: t("At least (km/h)"),
+  atMostKph: t("At most (km/h)"),
+  minSpeed: t("Min speed (km/h)"),
+  maxSpeed: t("Max speed (km/h)"),
+  updateInterval: t("Update interval (ms)"),
+  adapterSyncInterval: t("Adapter sync interval (ms)"),
+  start: t("Start (hour)"),
+  end: t("End (hour)"),
+  frozenGps: t("Frozen GPS"),
+  gpsDrift: t("GPS drift"),
 };
 
 const UNITS: Array<[RegExp, string]> = [
@@ -159,7 +160,7 @@ export function labelOf(key: string): string {
     .replace(/([a-z])([A-Z])/g, "$1 $2")
     .replace(/_/g, " ")
     .toLowerCase();
-  const label = words.charAt(0).toUpperCase() + words.slice(1);
+  const label = t(words.charAt(0).toUpperCase() + words.slice(1));
   return unit ? `${label} (${unit[1]})` : label;
 }
 
@@ -171,7 +172,7 @@ export function indexIssues(issues: ScenarioIssue[]): Map<string, string> {
   for (const { path, message } of issues) {
     const key = pathKey(path);
     if (byPath.has(key)) continue;
-    byPath.set(key, /received undefined$/.test(message) ? "Required" : message);
+    byPath.set(key, /received undefined$/.test(message) ? t("Required") : message);
   }
   return byPath;
 }

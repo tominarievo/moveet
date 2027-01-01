@@ -2,6 +2,7 @@ import type { ErrorInfo, ReactNode } from "react";
 import { Component } from "react";
 import { Button } from "@/components/ui/button";
 import { persistErrorSnapshot } from "@/utils/errorLog";
+import { t } from "@/i18n";
 
 /** What a fallback needs to say what broke and to offer a way back. */
 export interface ErrorFallbackContext {
@@ -71,11 +72,11 @@ class ErrorBoundary extends Component<Props, State> {
       // Default fallback UI
       return (
         <div className="flex h-screen flex-col items-center justify-center gap-4 bg-background p-8 text-center text-foreground">
-          <h1 className="text-title font-semibold">Something went wrong</h1>
+          <h1 className="text-title font-semibold">{t("Something went wrong")}</h1>
           <p className="text-muted-foreground">
-            {this.state.error?.message || "An unexpected error occurred"}
+            {this.state.error?.message || t("An unexpected error occurred")}
           </p>
-          <Button onClick={() => window.location.reload()}>Reload page</Button>
+          <Button onClick={() => window.location.reload()}>{t("Reload page")}</Button>
         </div>
       );
     }
@@ -108,11 +109,13 @@ export function SectionErrorFallback({
       className="flex min-h-0 flex-1 flex-col items-center justify-center p-6 text-center text-muted-foreground"
       role="alert"
     >
-      <p className="mb-1 text-title font-semibold text-foreground">{section} failed to load</p>
+      <p className="mb-1 text-title font-semibold text-foreground">
+        {t("{section} failed to load", { section })}
+      </p>
       <p className="text-label">
         {onRetry
-          ? "The rest of the app is still running."
-          : "Try reloading the page. If the problem persists, check the browser console."}
+          ? t("The rest of the app is still running.")
+          : t("Try reloading the page. If the problem persists, check the browser console.")}
       </p>
       {error?.message && (
         <p className="mt-2 max-w-full break-words font-mono text-meta">{error.message}</p>
@@ -121,12 +124,12 @@ export function SectionErrorFallback({
         <div className="pointer-events-auto mt-4 flex gap-2">
           {onRetry && (
             <Button size="sm" onClick={onRetry}>
-              Retry
+              {t("Retry")}
             </Button>
           )}
           {onClose && (
             <Button size="sm" variant="outline" onClick={onClose}>
-              Close
+              {t("Close")}
             </Button>
           )}
         </div>

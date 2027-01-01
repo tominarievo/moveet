@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useFocusReturn } from "@/lib/focusReturn";
+import { t } from "@/i18n";
 
 export interface PendingModeChange {
   /** What the change would throw away, phrased as an object ("the 4-point geofence"). */
@@ -65,7 +66,9 @@ export function useModeGuard(dirty: string | null): ModeGuard {
       if (question) {
         setPending({
           ...question,
-          loses: loses ? `${question.loses} and ${loses}` : question.loses,
+          loses: loses
+            ? t("{loses} and {loses2}", { loses: question.loses, loses2: loses })
+            : question.loses,
           run: action,
         });
         return;

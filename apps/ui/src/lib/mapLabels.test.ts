@@ -94,10 +94,8 @@ describe("mapLabelProps", () => {
     document.body.style.fontFamily = original;
   });
 
-  it("covers ASCII plus the punctuation that shows up in place names", () => {
-    const set = new Set(mapLabelProps().characterSet);
-    for (const char of "ABCabc123 &'-/()") expect(set.has(char)).toBe(true);
-    for (const char of "\u2019\u2013\u2026\u00b0") expect(set.has(char)).toBe(true);
+  it("takes its characters from the labels, which can be in any script", () => {
+    expect(mapLabelProps().characterSet).toBe("auto");
   });
 });
 
@@ -142,6 +140,10 @@ describe("estimateLabelSize", () => {
   it("grows with both the text length and the font size", () => {
     expect(estimateLabelSize("abcd", 10)).toEqual({ w: 4 * 10 * 0.58, h: 13 });
     expect(estimateLabelSize("ab", 10).w).toBeLessThan(estimateLabelSize("abcd", 10).w);
+  });
+
+  it("gives a full-width character a whole em", () => {
+    expect(estimateLabelSize("残り", 10).w).toBe(20);
   });
 });
 

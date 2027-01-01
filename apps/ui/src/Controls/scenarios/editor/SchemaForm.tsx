@@ -18,6 +18,7 @@ import {
 } from "@/lib/scenarioSchema";
 import type { MapPickPurpose } from "@/hooks/useMapPick";
 import type { Position } from "@/types";
+import { t } from "@/i18n";
 
 /** The map pick, shared with start points and the vehicle card. */
 export interface PickControl {
@@ -178,7 +179,7 @@ function LineField({ schema, value, path, name, label, required }: FieldProps) {
           rows={2}
           className="field-sizing-content max-h-40 min-h-12 w-full resize-y rounded-md border border-border bg-transparent px-2 py-1.5 text-meta text-foreground placeholder:text-muted-foreground focus-ring aria-invalid:border-destructive"
           value={typeof value === "string" ? value : ""}
-          placeholder={required ? "" : "Not set"}
+          placeholder={required ? "" : t("Not set")}
           onChange={(e) => onChange(path, e.target.value || (required ? "" : undefined))}
         />
         {error && <FieldError id={`${id}-error`} message={error} />}
@@ -197,7 +198,9 @@ function LineField({ schema, value, path, name, label, required }: FieldProps) {
       >
         {!required && (
           <option value="">
-            {schema.default === undefined ? "Not set" : `Default (${schema.default})`}
+            {schema.default === undefined
+              ? t("Not set")
+              : t("Default ({default})", { default: String(schema.default) })}
           </option>
         )}
         {schema.enum!.map((option) => (
@@ -229,7 +232,7 @@ function LineField({ schema, value, path, name, label, required }: FieldProps) {
         className={cn(inputClass, mono)}
         value={typeof value === "number" ? value : ""}
         placeholder={
-          schema.default === undefined ? (required ? "" : "Not set") : String(schema.default)
+          schema.default === undefined ? (required ? "" : t("Not set")) : String(schema.default)
         }
         onChange={(e) => onChange(path, toNumber(e.target.value))}
       />
@@ -240,7 +243,7 @@ function LineField({ schema, value, path, name, label, required }: FieldProps) {
         {...invalid}
         className={inputClass}
         value={typeof value === "string" ? value : ""}
-        placeholder={required ? "" : "Not set"}
+        placeholder={required ? "" : t("Not set")}
         list={name === "vehicleId" ? vehicleListId : undefined}
         onChange={(e) => onChange(path, e.target.value || (required ? "" : undefined))}
       />
@@ -280,7 +283,7 @@ function WordsInput({
       {...input}
       className={inputClass}
       value={same ? typed : words.join(", ")}
-      placeholder={required ? "Separate with commas" : "Not set"}
+      placeholder={required ? t("Separate with commas") : t("Not set")}
       onChange={(e) => {
         setTyped(e.target.value);
         const next = splitWords(e.target.value);
@@ -427,7 +430,7 @@ function PickButton({
       type="button"
       className={linkClass}
       aria-pressed={waiting}
-      aria-label={`${waiting ? "Cancel picking" : "Pick on map"}: ${label}`}
+      aria-label={`${waiting ? t("Cancel picking") : t("Pick on map")}: ${label}`}
       onClick={() =>
         waiting
           ? pick.cancel()
@@ -438,7 +441,7 @@ function PickButton({
             })
       }
     >
-      {waiting ? "Click the map, or cancel" : children}
+      {waiting ? t("Click the map, or cancel") : children}
     </button>
   );
 }
@@ -484,14 +487,14 @@ function PlaceField({ schema, value, path, label, required }: FieldProps) {
             <button
               type="button"
               className={linkClass}
-              aria-label={`Clear: ${label}`}
+              aria-label={t("Clear: {label}", { label })}
               onClick={() => onChange(path, undefined)}
             >
-              Clear
+              {t("Clear")}
             </button>
           )}
           <PickButton path={path} label={label} onPick={setBoth}>
-            Pick on map
+            {t("Pick on map")}
           </PickButton>
         </span>
       </div>
@@ -501,10 +504,10 @@ function PlaceField({ schema, value, path, label, required }: FieldProps) {
             key={key}
             type="number"
             step="any"
-            aria-label={`${label} ${i === 0 ? "latitude" : "longitude"}`}
+            aria-label={`${label} ${i === 0 ? t("latitude") : t("longitude")}`}
             aria-invalid={error !== undefined}
             aria-describedby={describedBy}
-            placeholder={i === 0 ? "Latitude" : "Longitude"}
+            placeholder={i === 0 ? t("Latitude") : t("Longitude")}
             className={cn(inputClass, mono)}
             value={typeof place[key] === "number" ? (place[key] as number) : ""}
             onChange={(e) => write(key, toNumber(e.target.value))}
@@ -542,7 +545,7 @@ function ListField({ schema, value, path, name, label }: FieldProps) {
           <button
             type="button"
             className={cn(linkClass, "self-end text-muted-foreground")}
-            aria-label={`Remove ${one.toLowerCase()} ${i + 1}`}
+            aria-label={t("Remove {one} {i}", { one: one.toLowerCase(), i: i + 1 })}
             onClick={() =>
               onChange(
                 path,
@@ -550,22 +553,22 @@ function ListField({ schema, value, path, name, label }: FieldProps) {
               )
             }
           >
-            Remove
+            {t("Remove")}
           </button>
         </div>
       ))}
       {error && <FieldError message={error} />}
       <div className="flex items-center gap-3">
         <Button variant="outline" size="sm" onClick={() => append(initialValue(itemSchema) ?? {})}>
-          Add {one.toLowerCase()}
+          {t("Add {one}", { one: one.toLowerCase() })}
         </Button>
         {kindOf(itemSchema) === "point" && (
           <PickButton
             path={[...path, items.length]}
-            label={`new ${one.toLowerCase()}`}
+            label={t("new {one}", { one: one.toLowerCase() })}
             onPick={([lat, lng]) => append({ lat, lng })}
           >
-            Add on map
+            {t("Add on map")}
           </PickButton>
         )}
       </div>

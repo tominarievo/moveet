@@ -15,6 +15,7 @@ import {
   TrafficIcon,
   TrailIcon,
 } from "@/components/Icons";
+import { t } from "@/i18n";
 
 /**
  * What the map can draw, as one table.
@@ -45,23 +46,28 @@ export function isLayerOn({ key, onByDefault }: VisibilityLayer, modifiers: Modi
 }
 
 export const VISIBILITY_LAYERS: VisibilityLayer[] = [
-  { key: "showDirections", label: "Network", icon: <Road />, group: "ground" },
-  { key: "showTrafficOverlay", label: "Traffic colours", icon: <TrafficIcon />, group: "ground" },
-  { key: "showBuildings", label: "Buildings", icon: <BuildingIcon />, group: "ground" },
+  { key: "showDirections", label: t("Network"), icon: <Road />, group: "ground" },
+  {
+    key: "showTrafficOverlay",
+    label: t("Traffic colours"),
+    icon: <TrafficIcon />,
+    group: "ground",
+  },
+  { key: "showBuildings", label: t("Buildings"), icon: <BuildingIcon />, group: "ground" },
   {
     key: "showSignals",
-    label: "Signals",
+    label: t("Signals"),
     icon: <SignalIcon />,
     onByDefault: true,
     group: "ground",
   },
-  { key: "showSpeedLimits", label: "Speed limits", icon: <GaugeIcon />, group: "ground" },
-  { key: "showPOIs", label: "POIs", icon: <POI />, group: "ground" },
-  { key: "showVehicles", label: "Vehicles", icon: <CarIcon />, group: "fleet" },
-  { key: "showBreadcrumbs", label: "Trails", icon: <TrailIcon />, group: "fleet" },
-  { key: "showDensity", label: "Density", icon: <LayersIcon />, group: "fleet" },
-  { key: "showHeatmap", label: "Heatmap", icon: <HeatmapIcon />, group: "fleet" },
-  { key: "showJobs", label: "Jobs", icon: <JobIcon />, group: "work" },
-  { key: "showStartPoints", label: "Start points", icon: <FlagIcon />, group: "work" },
-  { key: "showHeatzones", label: "Heat zones", icon: <HeatZone />, group: "work" },
+  { key: "showSpeedLimits", label: t("Speed limits"), icon: <GaugeIcon />, group: "ground" },
+  { key: "showPOIs", label: t("POIs"), icon: <POI />, group: "ground" },
+  { key: "showVehicles", label: t("Vehicles"), icon: <CarIcon />, group: "fleet" },
+  { key: "showBreadcrumbs", label: t("Trails"), icon: <TrailIcon />, group: "fleet" },
+  { key: "showDensity", label: t("Density"), icon: <LayersIcon />, group: "fleet" },
+  { key: "showHeatmap", label: t("Heatmap"), icon: <HeatmapIcon />, group: "fleet" },
+  { key: "showJobs", label: t("Jobs"), icon: <JobIcon />, group: "work" },
+  { key: "showStartPoints", label: t("Start points"), icon: <FlagIcon />, group: "work" },
+  { key: "showHeatzones", label: t("Heat zones"), icon: <HeatZone />, group: "work" },
 ];

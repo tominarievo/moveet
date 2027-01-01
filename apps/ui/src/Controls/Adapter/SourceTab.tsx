@@ -13,6 +13,7 @@ import type { HealthResponse, ConfigResponse } from "./adapterClient";
 import ConfigForm from "./ConfigForm";
 import PluginIcon from "./PluginIcon";
 import { pluginName } from "./pluginName";
+import { t, tc } from "@/i18n";
 
 interface SourceTabProps {
   health: HealthResponse;
@@ -30,7 +31,11 @@ export default function SourceTab({ health, config, loading, onConnect }: Source
     config && selectedType === config.activeSource ? config.sourceConfig[selectedType] : undefined;
 
   const sourceTone = !health.source ? "idle" : health.source.healthy ? "ok" : "error";
-  const sourceTag = !health.source ? "None" : health.source.healthy ? "Live" : "Down";
+  const sourceTag = !health.source
+    ? t("None")
+    : health.source.healthy
+      ? tc("feed", "Live")
+      : t("Down");
 
   return (
     <div>
@@ -43,26 +48,28 @@ export default function SourceTab({ health, config, loading, onConnect }: Source
           primary={
             health.source
               ? pluginName(health.availableSources, health.source.type)
-              : "No source connected"
+              : t("No source connected")
           }
-          secondary={`${count(health.availableSources.length, "source")} available`}
+          secondary={t("{count} available", {
+            count: count(health.availableSources.length, "source"),
+          })}
           meta={<Tag tone={sourceTone}>{sourceTag}</Tag>}
         />
       </LList>
 
       <div className="flex flex-col gap-3 border-t border-border-soft px-4 py-3">
         <label className="flex flex-col gap-1.5">
-          <Eyebrow>Source type</Eyebrow>
+          <Eyebrow>{t("Source type")}</Eyebrow>
           <Select value={selectedType} onValueChange={(key) => setSelectedType(String(key))}>
-            <SelectTrigger className="h-8 w-full" aria-label="Source type">
-              <SelectValue placeholder="Pick a source" />
+            <SelectTrigger className="h-8 w-full" aria-label={t("Source type")}>
+              <SelectValue placeholder={t("Pick a source")} />
             </SelectTrigger>
             <SelectContent>
               {health.availableSources.map((s) => (
                 <SelectItem key={s.type} value={s.type}>
                   <PluginIcon type={s.type} />
                   {s.name || s.type}
-                  {health.source?.type === s.type ? " (active)" : ""}
+                  {health.source?.type === s.type ? t(" (active)") : ""}
                 </SelectItem>
               ))}
             </SelectContent>
@@ -74,7 +81,7 @@ export default function SourceTab({ health, config, loading, onConnect }: Source
             key={selectedType}
             fields={plugin.configSchema}
             initial={currentConfig}
-            submitLabel="Connect"
+            submitLabel={t("Connect")}
             loading={loading}
             onSubmit={(values) => onConnect(selectedType, values)}
           />
@@ -86,13 +93,13 @@ export default function SourceTab({ health, config, loading, onConnect }: Source
             disabled={loading || !selectedType}
             onClick={() => onConnect(selectedType)}
           >
-            {loading ? "Connecting…" : "Connect source"}
+            {loading ? t("Connecting…") : t("Connect source")}
           </Button>
         )}
 
         {!plugin && (
           <p className="text-meta text-muted-foreground">
-            Choose a source type to view its configuration.
+            {t("Choose a source type to view its configuration.")}
           </p>
         )}
       </div>

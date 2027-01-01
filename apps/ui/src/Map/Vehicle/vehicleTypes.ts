@@ -1,4 +1,5 @@
 import type { VehicleType } from "@/types";
+import { t } from "@/i18n";
 
 /**
  * The vehicle types, in the order they are listed, with what tells them apart.
@@ -17,31 +18,31 @@ export const VEHICLE_TYPES: readonly {
 }[] = [
   {
     type: "car",
-    label: "Car",
+    label: t("Car"),
     color: "var(--color-vehicle-car)",
     dot: "M-42 0A42 42 0 1 1 42 0A42 42 0 1 1 -42 0Z",
   },
   {
     type: "truck",
-    label: "Truck",
+    label: t("Truck"),
     color: "var(--color-vehicle-truck)",
     dot: "M-38 -38H38V38H-38Z",
   },
   {
     type: "motorcycle",
-    label: "Moto",
+    label: t("Moto"),
     color: "var(--color-vehicle-motorcycle)",
     dot: "M0 -49L49 0L0 49L-49 0Z",
   },
   {
     type: "ambulance",
-    label: "Ambulance",
+    label: t("Ambulance"),
     color: "var(--color-vehicle-ambulance)",
     dot: "M-17 -48H17V-17H48V17H17V48H-17V17H-48V-17H-17Z",
   },
   {
     type: "bus",
-    label: "Bus",
+    label: t("Bus"),
     color: "var(--color-vehicle-bus)",
     dot: "M-49 -26H49V26H-49Z",
   },

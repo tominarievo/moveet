@@ -35,6 +35,7 @@ import {
 } from "@/lib/conditions";
 import type { UseConditions } from "@/hooks/useConditions";
 import type { Fleet, VehicleType } from "@/types";
+import { t } from "@/i18n";
 
 const PHASE_TONE: Record<ConditionPhase, SevTone> = {
   active: "warn",
@@ -44,17 +45,17 @@ const PHASE_TONE: Record<ConditionPhase, SevTone> = {
 };
 
 const PHASE_LABEL: Record<ConditionPhase, string> = {
-  active: "Active",
-  scheduled: "Scheduled",
-  pending: "Pending",
-  expired: "Expired",
+  active: t("Active"),
+  scheduled: t("Scheduled"),
+  pending: t("Pending"),
+  expired: t("Expired"),
 };
 
 const TARGET_MODES: { value: TargetMode; label: string }[] = [
-  { value: "all", label: "All" },
-  { value: "vehicles", label: "Vehicles" },
-  { value: "fleets", label: "Fleets" },
-  { value: "types", label: "Types" },
+  { value: "all", label: t("All") },
+  { value: "vehicles", label: t("Vehicles") },
+  { value: "fleets", label: t("Fleets") },
+  { value: "types", label: t("Types") },
 ];
 
 /** Presets offered as effects. "Worst case" is a stress test for the always-on faults. */
@@ -167,7 +168,7 @@ export default function ConditionsPanel({
   };
 
   if (loading && conditions.length === 0 && !error) {
-    return <PanelLoadingState>Reading conditions…</PanelLoadingState>;
+    return <PanelLoadingState>{t("Reading conditions…")}</PanelLoadingState>;
   }
 
   const activeCount = conditions.filter((c) => conditionPhase(c, now) === "active").length;
@@ -179,8 +180,11 @@ export default function ConditionsPanel({
       <PanelToolbar
         summary={
           conditions.length === 0
-            ? "None in force"
-            : `${activeCount} of ${count(conditions.length, "condition")} in force`
+            ? t("None in force")
+            : t("{activeCount} of {count} in force", {
+                activeCount,
+                count: count(conditions.length, "condition"),
+              })
         }
       >
         {conditions.length > 0 && (
@@ -188,9 +192,9 @@ export default function ConditionsPanel({
             size="sm"
             variant="ghost"
             onClick={() => void api.clear()}
-            title="End every condition: parked vehicles resume, every fault layer lifts"
+            title={t("End every condition: parked vehicles resume, every fault layer lifts")}
           >
-            Clear all
+            {t("Clear all")}
           </Button>
         )}
       </PanelToolbar>
@@ -202,9 +206,10 @@ export default function ConditionsPanel({
       ) : null}
 
       {conditions.length === 0 ? (
-        <PanelEmptyState icon={<TimerIcon />} title="No conditions">
-          Park vehicles or weaken their devices for a while. Put one in force below, or from a
-          vehicle card.
+        <PanelEmptyState icon={<TimerIcon />} title={t("No conditions")}>
+          {t(
+            "Park vehicles or weaken their devices for a while. Put one in force below, or from a vehicle card."
+          )}
         </PanelEmptyState>
       ) : (
         <LList>
@@ -236,8 +241,10 @@ export default function ConditionsPanel({
                       icon={<CloseIcon />}
                       variant="ghost"
                       tone="danger"
-                      aria-label={`End condition ${condition.id}`}
-                      title={condition.park ? "End it now: its vehicles resume" : "End it now"}
+                      aria-label={t("End condition {id}", { id: condition.id })}
+                      title={
+                        condition.park ? t("End it now: its vehicles resume") : t("End it now")
+                      }
                       onClick={() => void api.remove(condition.id)}
                     />
                   </>
@@ -251,18 +258,18 @@ export default function ConditionsPanel({
       {/* ── New condition ───────────────────────────────────────── */}
       <form
         className="flex flex-col gap-2.5 border-t border-border-soft px-4 py-3"
-        aria-label="New condition"
+        aria-label={t("New condition")}
         onSubmit={(e) => {
           e.preventDefault();
           void submit();
         }}
       >
-        <Eyebrow>New condition</Eyebrow>
+        <Eyebrow>{t("New condition")}</Eyebrow>
 
         <div className="flex flex-col gap-1.5">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-meta text-muted-foreground">Target</span>
-            <div className={CHIP_GROUP} role="group" aria-label="Target">
+            <span className="text-meta text-muted-foreground">{t("Target")}</span>
+            <div className={CHIP_GROUP} role="group" aria-label={t("Target")}>
               {TARGET_MODES.map((mode) => (
                 <Chip
                   key={mode.value}
@@ -279,7 +286,7 @@ export default function ConditionsPanel({
             <div className="flex flex-col gap-1.5">
               <NativeSelect
                 value=""
-                aria-label="Add vehicle to target"
+                aria-label={t("Add vehicle to target")}
                 disabled={available.length === 0}
                 onChange={(e) => {
                   if (e.target.value) setVehicleIds((prev) => [...prev, e.target.value]);
@@ -287,7 +294,7 @@ export default function ConditionsPanel({
                 className="w-full"
               >
                 <option value="">
-                  {available.length === 0 ? "No more vehicles" : "Add vehicle…"}
+                  {available.length === 0 ? t("No more vehicles") : t("Add vehicle…")}
                 </option>
                 {available.map((v) => (
                   <option key={v.id} value={v.id}>
@@ -301,7 +308,7 @@ export default function ConditionsPanel({
                     <Chip
                       key={id}
                       pressed
-                      title="Remove from target"
+                      title={t("Remove from target")}
                       onClick={() => setVehicleIds((prev) => prev.filter((x) => x !== id))}
                     >
                       {names.vehicles.get(id) ?? id} ×
@@ -315,10 +322,10 @@ export default function ConditionsPanel({
           {targetMode === "fleets" &&
             (fleets.length === 0 ? (
               <p className="text-meta text-muted-foreground">
-                No fleets yet. Create one under Fleet › Groups.
+                {t("No fleets yet. Create one under Fleet › Groups.")}
               </p>
             ) : (
-              <div className="flex flex-wrap gap-1" role="group" aria-label="Fleets">
+              <div className="flex flex-wrap gap-1" role="group" aria-label={t("Fleets")}>
                 {fleets.map((fleet) => (
                   <Chip
                     key={fleet.id}
@@ -332,27 +339,29 @@ export default function ConditionsPanel({
             ))}
 
           {targetMode === "types" && (
-            <div className="flex flex-wrap gap-1" role="group" aria-label="Vehicle types">
+            <div className="flex flex-wrap gap-1" role="group" aria-label={t("Vehicle types")}>
               {VEHICLE_TYPES.map((type) => (
                 <Chip
                   key={type}
                   pressed={vehicleTypes.includes(type)}
                   onClick={() => setVehicleTypes((prev) => toggle(prev, type))}
                 >
-                  {type}
+                  {t(type)}
                 </Chip>
               ))}
             </div>
           )}
 
           <label className="flex items-center justify-between gap-2 text-meta text-muted-foreground">
-            <span title="A seeded, repeatable share of the matched vehicles">Share (%)</span>
+            <span title={t("A seeded, repeatable share of the matched vehicles")}>
+              {t("Share (%)")}
+            </span>
             <Input
               type="number"
               min={1}
               max={100}
               value={share}
-              aria-label="Share of matched vehicles in percent"
+              aria-label={t("Share of matched vehicles in percent")}
               onChange={(e) => setShare(e.target.value)}
               className={cn(mono, "h-7 w-16 text-meta")}
             />
@@ -360,14 +369,14 @@ export default function ConditionsPanel({
         </div>
 
         <div className="flex flex-col gap-1.5">
-          <span className="text-meta text-muted-foreground">Effects</span>
-          <div className="flex flex-wrap gap-1" role="group" aria-label="Effects">
+          <span className="text-meta text-muted-foreground">{t("Effects")}</span>
+          <div className="flex flex-wrap gap-1" role="group" aria-label={t("Effects")}>
             <Chip
               pressed={park}
-              title="Hold the vehicle where it is: speed 0, its route kept for later"
+              title={t("Hold the vehicle where it is: speed 0, its route kept for later")}
               onClick={() => setPark((p) => !p)}
             >
-              Park
+              {t("Park")}
             </Chip>
             {EFFECT_PRESETS.map((preset) => (
               <Chip
@@ -384,27 +393,27 @@ export default function ConditionsPanel({
 
         <div className="grid grid-cols-2 gap-2">
           <label className="flex items-center justify-between gap-2 text-meta text-muted-foreground">
-            <span>Delay (s)</span>
+            <span>{t("Delay (s)")}</span>
             <Input
               type="number"
               min={0}
               value={delay}
               placeholder="0"
-              aria-label="Delay in seconds"
+              aria-label={t("Delay in seconds")}
               onChange={(e) => setDelay(e.target.value)}
               className={cn(mono, "h-7 w-16 text-meta")}
             />
           </label>
           <label className="flex items-center justify-between gap-2 text-meta text-muted-foreground">
-            <span>For (min)</span>
+            <span>{t("For (min)")}</span>
             <Input
               type="number"
               min={0}
               step="any"
               value={duration}
               placeholder="∞"
-              title="Empty: until removed"
-              aria-label="Duration in minutes"
+              title={t("Empty: until removed")}
+              aria-label={t("Duration in minutes")}
               onChange={(e) => setDuration(e.target.value)}
               className={cn(mono, "h-7 w-16 text-meta")}
             />
@@ -416,8 +425,8 @@ export default function ConditionsPanel({
             type="text"
             value={label}
             maxLength={200}
-            placeholder="Label (optional)"
-            aria-label="Condition label"
+            placeholder={t("Label (optional)")}
+            aria-label={t("Condition label")}
             onChange={(e) => setLabel(e.target.value)}
             className="h-7 min-w-0 flex-1 text-meta"
           />
@@ -428,7 +437,7 @@ export default function ConditionsPanel({
             disabled={invalid !== null || submitting}
             title={invalid ?? undefined}
           >
-            {submitting ? "Creating…" : "Put in force"}
+            {submitting ? t("Creating…") : t("Put in force")}
           </Button>
         </div>
         <p className={cn(mono, "text-meta text-muted-foreground")} aria-live="polite">

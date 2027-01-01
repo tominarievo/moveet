@@ -7,6 +7,7 @@ import { renderInSlot, useLegendSlot, type LegendSlot } from "./LegendStack";
 import { useDensityReplacing } from "./Vehicle/densityGate";
 import { DOT_OUTLINE_WIDTH } from "./Vehicle/vehicleIconAtlas";
 import { VEHICLE_TYPES } from "./Vehicle/vehicleTypes";
+import { t } from "@/i18n";
 
 interface VehicleLegendProps {
   vehicles: Vehicle[];
@@ -51,12 +52,12 @@ export default function VehicleLegend({
 const Card = memo(function Card({ entries }: { entries: string }) {
   return (
     <figure
-      aria-label="Vehicles"
+      aria-label={t("Vehicles")}
       data-testid="vehicle-legend"
       className={cn("pointer-events-none animate-fade-up", LEGEND_CARD)}
     >
       <LegendTitle icon={CarIcon} className="legend-line:hidden">
-        Vehicles
+        {t("Vehicles")}
       </LegendTitle>
       <ul className={LEGEND_LIST}>
         {entries.split(" ").map((entry) => {

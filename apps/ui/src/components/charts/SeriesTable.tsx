@@ -1,5 +1,6 @@
 import { type ChartClock, formatTimeReadout } from "./geometry";
 import { formatReading, type FacetSeries } from "./TimeSeriesFacet";
+import { t } from "@/i18n";
 
 export interface SeriesTableProps {
   timestamps: number[];
@@ -37,7 +38,7 @@ export function SeriesTable({
         <thead>
           <tr className="border-b border-border-soft text-left text-muted-foreground">
             <th scope="col" className="py-1 pr-2 font-medium">
-              Time
+              {t("Time")}
             </th>
             {series.map((s) => (
               <th

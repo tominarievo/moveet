@@ -32,7 +32,7 @@ export const STRATEGY: Record<JobAssignmentStrategy, string> = {
   manual: t("Manual"),
 };
 
-export const countOf = (n: number, thing: string) => `${n} ${thing}${n === 1 ? "" : "s"}`;
+export const countOf = (n: number, thing: string) => `${n} ${t(n === 1 ? thing : `${thing}s`)}`;
 
 /** What a run was started with. Runs of an older simulator only have the seed. */
 export function describeSetup({
@@ -58,9 +58,9 @@ export function loadFailure(what: string, { error, status }: ApiResponse<unknown
   return unanswered
     ? t(
         "Could not load the {what}: the simulator does not answer. This loads by itself once it is back.",
-        { what }
+        { what: t(what) }
       )
-    : t("Could not load the {what}: {error}", { what, error: error ?? "" });
+    : t("Could not load the {what}: {error}", { what: t(what), error: error ?? "" });
 }
 
 /** One line on why the run got its verdict. */
@@ -95,8 +95,10 @@ export function explainVerdict(run: ScenarioRunResult): string {
         ]
       : []),
   ];
-  if (broken.length === 0) return `${held}.`;
-  return broken.length === 1 ? `${held}, and ${broken[0]}.` : `${held}, ${broken.join(" and ")}.`;
+  if (broken.length === 0) return t("{held}.", { held });
+  return broken.length === 1
+    ? t("{held}, and {broken}.", { held, broken: broken[0] })
+    : t("{held}, {broken} and {more}.", { held, broken: broken[0], more: broken[1] });
 }
 
 /** A file name the simulator accepts, from any text. */
@@ -109,11 +111,11 @@ export function slugify(text: string): string {
   return slug || "scenario";
 }
 
-/** `spawn_vehicles` as "Spawn vehicles". */
+/** `spawn_vehicles` as "Spawn vehicles", translated when there is a translation. */
 export function humanize(key: string): string {
   const words = key
     .replace(/([a-z])([A-Z])/g, "$1 $2")
     .replace(/_/g, " ")
     .toLowerCase();
-  return words.charAt(0).toUpperCase() + words.slice(1);
+  return t(words.charAt(0).toUpperCase() + words.slice(1));
 }

@@ -17,6 +17,7 @@ import { HeatField, MEMORY_MS } from "./heatField";
 import { HeatLayer } from "./HeatLayer";
 import { HEAT_STOPS } from "./heatRamp";
 import { RoadWeights } from "./roadWeights";
+import { t } from "@/i18n";
 
 /** Heat reaches this far past the last road, m. */
 const MARGIN_M = 600;
@@ -30,7 +31,7 @@ const UNWATCHED_MS = 2000;
 const VEHICLES_PER_FRAME = 10_000;
 
 const LEGEND_COLORS = 64;
-const ENDS = ["Low", "High"] as const;
+const ENDS = [t("Low"), t("High")] as const;
 
 interface HeatmapProps {
   network: RoadNetwork;
@@ -47,7 +48,9 @@ interface HeatmapProps {
 }
 
 function describe(minutes: number): string {
-  return minutes <= 1 ? "Traffic, last minute" : `Traffic, last ${minutes} minutes`;
+  return minutes <= 1
+    ? t("Traffic, last minute")
+    : t("Traffic, last {minutes} minutes", { minutes });
 }
 
 /** Where traffic builds up: heat that vehicles leave on the ground and that fades. */
@@ -164,7 +167,7 @@ export default function Heatmap(props: HeatmapProps) {
     "heat",
     <ScaleLegend
       testId="heat-legend"
-      title="Heatmap"
+      title={t("Heatmap")}
       subtitle={describe(minutes)}
       icon={Flame}
       colorRange={colors}

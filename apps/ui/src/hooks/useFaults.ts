@@ -4,6 +4,7 @@ import { loadAndResync } from "@/utils/loadAndResync";
 import { toast } from "@/lib/toast";
 import type { FaultConfigPatch } from "@/utils/client/faults";
 import type { DeviceFaultConfig, DeviceFaultProfile, DeviceFaultStatus } from "@/types";
+import { t } from "@/i18n";
 
 /**
  * How often the live device counters are re-read while the panel is on screen.
@@ -105,7 +106,7 @@ export function useFaults(live: boolean): UseFaults {
     ) => {
       const res = await run();
       if (res.error || !res.data) {
-        const message = res.error ?? "Fault update failed";
+        const message = res.error ?? t("Fault update failed");
         setError(message);
         toast.error(message);
         return;
@@ -136,13 +137,13 @@ export function useFaults(live: boolean): UseFaults {
   const reset = useCallback(async () => {
     const res = await client.resetFaults();
     if (res.error || !res.data) {
-      const message = res.error ?? "Failed to reset device state";
+      const message = res.error ?? t("Failed to reset device state");
       setError(message);
       toast.error(message);
       return;
     }
     setStatus(res.data);
-    toast.success("Device state cleared");
+    toast.success(t("Device state cleared"));
   }, []);
 
   return {

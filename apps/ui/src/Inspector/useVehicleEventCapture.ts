@@ -10,6 +10,7 @@ import type {
   WaypointReachedPayload,
 } from "@moveet/shared-types";
 import { vehicleEventStore } from "./vehicleEventStore";
+import { t } from "@/i18n";
 
 /**
  * Fills `vehicleEventStore` from the WS channels that carry a `vehicleId`.
@@ -35,7 +36,7 @@ export function useVehicleEventCapture(): void {
         vehicleId: data.vehicleId,
         kind: "reroute",
         at: simulatedNow(),
-        label: "Rerouted around incident",
+        label: t("Rerouted around incident"),
       });
     };
 
@@ -46,7 +47,7 @@ export function useVehicleEventCapture(): void {
         vehicleId: event.vehicleId,
         kind: entered ? "geofence-enter" : "geofence-exit",
         at: Number.isNaN(at) ? simulatedNow() : at,
-        label: `${entered ? "Entered" : "Exited"} ${event.fenceName}`,
+        label: t(entered ? "Entered {fence}" : "Exited {fence}", { fence: event.fenceName }),
       });
     };
 
@@ -55,8 +56,15 @@ export function useVehicleEventCapture(): void {
         vehicleId: data.vehicleId,
         kind: "waypoint",
         at: simulatedNow(),
-        label: `Reached ${data.waypointLabel ?? `waypoint ${data.waypointIndex + 1}`}`,
-        detail: data.remaining > 0 ? `${data.remaining} left` : "last waypoint",
+        label: t("Reached {waypointLabel}", {
+          waypointLabel:
+            data.waypointLabel ??
+            t("waypoint {waypointIndex}", { waypointIndex: data.waypointIndex + 1 }),
+        }),
+        detail:
+          data.remaining > 0
+            ? t("{remaining} left", { remaining: data.remaining })
+            : t("last waypoint"),
       });
     };
 
@@ -65,7 +73,7 @@ export function useVehicleEventCapture(): void {
         vehicleId: data.vehicleId,
         kind: "arrival",
         at: simulatedNow(),
-        label: "Route completed",
+        label: t("Route completed"),
       });
     };
 
@@ -75,7 +83,7 @@ export function useVehicleEventCapture(): void {
         vehicleId: data.vehicleId,
         kind: "route",
         at: simulatedNow(),
-        label: "New route assigned",
+        label: t("New route assigned"),
         detail: typeof km === "number" && km > 0 ? `${km.toFixed(1)} km` : undefined,
       });
     };

@@ -3,6 +3,7 @@ import {
   DropdownMenuContent,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { t } from "@/i18n";
 
 /**
  * Cursor-anchored context menu surface, backed by the Radix DropdownMenu
@@ -54,7 +55,7 @@ export default function ContextMenu({
       <DropdownMenuContent
         align="start"
         sideOffset={4}
-        aria-label="Context menu"
+        aria-label={t("Context menu")}
         // Anchor is an invisible point; don't yank focus back to it on close.
         onCloseAutoFocus={(e) => e.preventDefault()}
       >

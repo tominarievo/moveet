@@ -3,6 +3,7 @@ import client from "@/utils/client";
 import { toast } from "@/lib/toast";
 import type { RepeatableRunOptions, RepeatableRunStatus, ScenarioRunRecord } from "@/types";
 import { useReconnect } from "./useReconnect";
+import { t } from "@/i18n";
 
 export interface UseRepeatableRun {
   status: RepeatableRunStatus;
@@ -43,11 +44,11 @@ export function useRepeatableRun(): UseRepeatableRun {
 
   const start = useCallback(async (options: RepeatableRunOptions) => {
     const res = await client.startRepeatableRun(options);
-    if (!res.data) toast.error(res.error ?? "The run could not start");
+    if (!res.data) toast.error(res.error ?? t("The run could not start"));
   }, []);
   const cancel = useCallback(async () => {
     const res = await client.cancelRepeatableRun();
-    if (!res.data) toast.error(res.error ?? "The run could not be cancelled");
+    if (!res.data) toast.error(res.error ?? t("The run could not be cancelled"));
   }, []);
 
   return { status, record, start, cancel };

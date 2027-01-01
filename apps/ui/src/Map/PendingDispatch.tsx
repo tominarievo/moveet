@@ -24,6 +24,7 @@ import {
 } from "@/lib/mapLabels";
 import { useSettledZoom } from "./hooks/useSettledZoom";
 import type { WaypointRef } from "@/hooks/useDispatchFlow";
+import { t } from "@/i18n";
 
 interface PendingDispatchProps {
   assignments: DispatchAssignment[];
@@ -94,7 +95,9 @@ const MAX_NAMES = 3;
 
 /** `Truck 1, Truck 2`, or `Truck 1 and 11 more`. */
 function joinNames(names: string[]): string {
-  return names.length <= MAX_NAMES ? names.join(", ") : `${names[0]} and ${names.length - 1} more`;
+  return names.length <= MAX_NAMES
+    ? names.join(", ")
+    : t("{names} and {count} more", { names: names[0], count: names.length - 1 });
 }
 
 /** Waypoints at one place, and the place: `[lat, lng]`, like the waypoints themselves. */

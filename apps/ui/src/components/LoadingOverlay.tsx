@@ -2,6 +2,7 @@ import { Button } from "@/components/ui/button";
 import type { LoadProblem } from "@/hooks/useLoadProblem";
 import { cn } from "@/lib/utils";
 import { config } from "@/utils/config";
+import { t } from "@/i18n";
 
 interface LoadingOverlayProps {
   visible: boolean;
@@ -17,10 +18,10 @@ const Code = ({ children }: { children: React.ReactNode }) => (
 );
 
 const TITLE: Record<LoadProblem, string> = {
-  unreachable: "The simulator is not answering",
-  blocked: "The simulator refused this page",
-  unauthorized: "The simulator wants a token",
-  slow: "Still loading the map",
+  unreachable: t("The simulator is not answering"),
+  blocked: t("The simulator refused this page"),
+  unauthorized: t("The simulator wants a token"),
+  slow: t("Still loading the map"),
 };
 
 function Explanation({ problem }: { problem: LoadProblem }) {
@@ -29,29 +30,30 @@ function Explanation({ problem }: { problem: LoadProblem }) {
       return (
         <>
           <p>
-            Start it with <Code>npm run dev:sim</Code> from the repository root, or set{" "}
-            <Code>VITE_API_URL</Code> if it runs somewhere else.
+            {t("Start it with")} <Code>npm run dev:sim</Code>{" "}
+            {t("from the repository root, or set")} <Code>VITE_API_URL</Code>{" "}
+            {t("if it runs somewhere else.")}
           </p>
-          <p>This page connects by itself as soon as it answers.</p>
+          <p>{t("This page connects by itself as soon as it answers.")}</p>
         </>
       );
     case "blocked":
       return (
         <p>
-          It is running, but the browser may not read its answers. Add{" "}
-          <Code>{window.location.origin}</Code> to <Code>CORS_ORIGINS</Code> on the simulator and
-          restart it.
+          {t("It is running, but the browser may not read its answers. Add")}{" "}
+          <Code>{window.location.origin}</Code> {t("to")} <Code>CORS_ORIGINS</Code>{" "}
+          {t("on the simulator and restart it.")}
         </p>
       );
     case "unauthorized":
       return (
         <p>
-          It has <Code>API_TOKEN</Code> set. Build the UI with the same value in{" "}
+          {t("It has")} <Code>API_TOKEN</Code> {t("set. Build the UI with the same value in")}{" "}
           <Code>VITE_API_TOKEN</Code>.
         </p>
       );
     case "slow":
-      return <p>The simulator is answering. A large road network can take a while.</p>;
+      return <p>{t("The simulator is answering. A large road network can take a while.")}</p>;
   }
 }
 
@@ -66,7 +68,7 @@ export default function LoadingOverlay({ visible, problem = null, onRetry }: Loa
         !visible && "invisible opacity-0"
       )}
       role="status"
-      aria-label="Loading map data"
+      aria-label={t("Loading map data")}
       aria-hidden={!visible}
     >
       <div className="flex max-w-sm flex-col items-center gap-4 text-center">
@@ -84,12 +86,12 @@ export default function LoadingOverlay({ visible, problem = null, onRetry }: Loa
             </div>
             {problem !== "slow" && onRetry && (
               <Button size="sm" onClick={onRetry}>
-                Retry
+                {t("Retry")}
               </Button>
             )}
           </>
         ) : (
-          <span className="text-label text-muted-foreground">Loading…</span>
+          <span className="text-label text-muted-foreground">{t("Loading…")}</span>
         )}
       </div>
     </div>

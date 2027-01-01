@@ -4,6 +4,7 @@ import { formatSimulatedTime, toCalendar } from "@/lib/simulatedTime";
 import { cn } from "@/lib/utils";
 import { Eyebrow, Hairline, mono } from "@/Dock/DockPanelKit";
 import { useVehicleEvents, type VehicleEventKind } from "./vehicleEventStore";
+import { t } from "@/i18n";
 
 /**
  * Chronological (newest first) list of the selected vehicle's recent events,
@@ -41,21 +42,21 @@ export default function VehicleEventTimeline({ vehicleId }: VehicleEventTimeline
     <div className="shrink-0">
       <Hairline />
       <div className="flex items-baseline justify-between gap-3 px-4 pb-2 pt-3">
-        <Eyebrow>Events</Eyebrow>
+        <Eyebrow>{t("Events")}</Eyebrow>
         {ordered.length > 0 && (
           <span className={cn(mono, "text-meta text-muted-foreground")}>
-            {ordered.length} recent
+            {t("{count} recent", { count: ordered.length })}
           </span>
         )}
       </div>
 
       {ordered.length === 0 ? (
         <div className="px-4 pb-3 text-meta text-muted-foreground">
-          No events recorded for this vehicle.
+          {t("No events recorded for this vehicle.")}
         </div>
       ) : (
         <ol
-          aria-label="Vehicle event timeline"
+          aria-label={t("Vehicle event timeline")}
           className="max-h-[min(26vh,200px)] overflow-y-auto overscroll-contain pb-2"
         >
           {ordered.map((event) => {

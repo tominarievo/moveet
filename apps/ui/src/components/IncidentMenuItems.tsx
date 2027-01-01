@@ -20,6 +20,7 @@ import {
   type IncidentSettings,
 } from "@/lib/incidents";
 import type { IncidentType } from "@/types";
+import { t } from "@/i18n";
 
 const ICONS = { accident: TriangleAlert, closure: Ban, construction: Construction };
 
@@ -63,9 +64,9 @@ export function IncidentMenuItems({
       <DropdownMenuSub>
         <DropdownMenuSubTrigger>
           <Hourglass />
-          Duration
+          {t("Duration")}
           <DropdownMenuShortcut className={HINT}>
-            {settings.duration === undefined ? "By type" : durationLabel(settings.duration)}
+            {settings.duration === undefined ? t("By type") : durationLabel(settings.duration)}
           </DropdownMenuShortcut>
         </DropdownMenuSubTrigger>
         <DropdownMenuPortal>
@@ -80,7 +81,7 @@ export function IncidentMenuItems({
               }
             >
               <DropdownMenuRadioItem value={USUAL} onSelect={keepOpen}>
-                By type
+                {t("By type")}
               </DropdownMenuRadioItem>
               {DURATIONS.map((duration) => (
                 <DropdownMenuRadioItem
@@ -96,9 +97,9 @@ export function IncidentMenuItems({
         </DropdownMenuPortal>
       </DropdownMenuSub>
       <DropdownMenuSub>
-        <DropdownMenuSubTrigger title="How much it slows traffic. A closure has none.">
+        <DropdownMenuSubTrigger title={t("How much it slows traffic. A closure has none.")}>
           <Gauge />
-          Severity
+          {t("Severity")}
           <DropdownMenuShortcut className={HINT}>
             {severityName(settings.severity)}
           </DropdownMenuShortcut>

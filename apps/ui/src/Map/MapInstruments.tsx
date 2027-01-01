@@ -4,6 +4,7 @@ import { Tip } from "@/components/ui/tip";
 import { cn } from "@/lib/utils";
 import ZoomView from "@/Zoom";
 import { RAIL_KEY, railKeyState } from "./railKey";
+import { t } from "@/i18n";
 
 /** Drawn once: everything around it follows the vehicles. */
 const Zoom = memo(ZoomView);
@@ -69,11 +70,11 @@ export default function MapInstruments({
         </div>
         <div className="flex flex-col items-start gap-2 phone:pointer-events-auto phone:col-start-1 phone:row-span-2 phone:row-start-1 phone:self-end">
           <div className="hidden rounded-surface border border-border bg-card sheen shadow-elevated phone:flex">
-            <Tip label={open ? "Hide layers" : "Layers"} side="right">
+            <Tip label={open ? t("Hide layers") : t("Layers")} side="right">
               <button
                 ref={keyRef}
                 type="button"
-                aria-label="Layers"
+                aria-label={t("Layers")}
                 aria-expanded={open}
                 aria-controls={layersId}
                 onClick={toggle}

@@ -16,6 +16,7 @@ import {
   PanelToolbar,
 } from "./PanelPrimitives";
 import { Chip, LList, LRow, Tag, mono } from "@/Dock/DockPanelKit";
+import { t } from "@/i18n";
 
 interface FleetsProps {
   fleets: Fleet[];
@@ -71,11 +72,11 @@ export default function Fleets({
   return (
     <>
       <PanelHeader
-        title="Fleets"
+        title={t("Fleets")}
         subtitle={
           fleets.length === 0
-            ? "Organize vehicles into reusable groups."
-            : `${count(fleets.length, "fleet group")} available`
+            ? t("Organize vehicles into reusable groups.")
+            : t("{count} available", { count: count(fleets.length, "fleet group") })
         }
         badge={<PanelBadge>{fleets.length}</PanelBadge>}
       />
@@ -85,12 +86,15 @@ export default function Fleets({
         <PanelToolbar
           summary={
             fleets.length === 0
-              ? `${count(unassigned.length, "vehicle")} in no fleet`
-              : `${count(fleets.length, "fleet")}, ${count(unassigned.length, "vehicle")} in none`
+              ? t("{count} in no fleet", { count: count(unassigned.length, "vehicle") })
+              : t("{count}, {count2} in none", {
+                  count: count(fleets.length, "fleet"),
+                  count2: count(unassigned.length, "vehicle"),
+                })
           }
         >
           {fleets.length < 10 ? (
-            <CreateButton onClick={() => setIsAdding(true)}>New fleet</CreateButton>
+            <CreateButton onClick={() => setIsAdding(true)}>{t("New fleet")}</CreateButton>
           ) : null}
         </PanelToolbar>
         {isAdding ? (
@@ -102,14 +106,14 @@ export default function Fleets({
             onBlur={() => {
               if (!newName.trim()) setIsAdding(false);
             }}
-            placeholder="Name, then Enter"
-            aria-label="New fleet name"
+            placeholder={t("Name, then Enter")}
+            aria-label={t("New fleet name")}
             autoFocus
           />
         ) : null}
         {fleets.length === 0 && !isAdding && !error ? (
-          <PanelEmptyState icon={<LayersIcon />} title="No fleets defined">
-            Group vehicles into a fleet to colour them, filter them and compare how they do.
+          <PanelEmptyState icon={<LayersIcon />} title={t("No fleets defined")}>
+            {t("Group vehicles into a fleet to colour them, filter them and compare how they do.")}
           </PanelEmptyState>
         ) : null}
 
@@ -148,15 +152,15 @@ export default function Fleets({
                         {fleet.vehicleIds.length}
                       </span>
                       {fleet.source === "external" ? (
-                        <Tag tone="idle">External</Tag>
+                        <Tag tone="idle">{t("External")}</Tag>
                       ) : (
                         <SquaredButton
                           className="flex-shrink-0"
                           icon={<TrashIcon />}
                           variant="ghost"
                           tone="danger"
-                          aria-label={`Delete fleet ${fleet.name}`}
-                          title={`Delete fleet ${fleet.name}`}
+                          aria-label={t("Delete fleet {name}", { name: fleet.name })}
+                          title={t("Delete fleet {name}", { name: fleet.name })}
                           onClick={() => onDeleteFleet(fleet.id)}
                         />
                       )}
@@ -169,7 +173,7 @@ export default function Fleets({
                     {memberVehicles.length > 0 ? (
                       <div className="flex flex-col gap-1">
                         <span className="pb-1 text-meta font-medium text-muted-foreground">
-                          Assigned
+                          {t("Assigned")}
                         </span>
                         {memberVehicles.map((v) => (
                           <div
@@ -183,8 +187,8 @@ export default function Fleets({
                               type="button"
                               className="flex size-6 flex-shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors duration-fast ease-standard hover:bg-status-error/10 hover:text-status-error focus-ring"
                               onClick={() => onUnassignVehicle(fleet.id, v.id)}
-                              aria-label={`Remove ${v.name}`}
-                              title={`Remove ${v.name} from fleet`}
+                              aria-label={t("Remove {name}", { name: v.name })}
+                              title={t("Remove {name} from fleet", { name: v.name })}
                             >
                               <CloseIcon className="size-3.5" />
                             </button>
@@ -254,19 +258,19 @@ function AddVehicles({
 
   return (
     <div className="flex flex-col gap-1.5">
-      <span className="text-meta font-medium text-muted-foreground">Add vehicles</span>
+      <span className="text-meta font-medium text-muted-foreground">{t("Add vehicles")}</span>
       {candidates.length > 6 ? (
         <Input
           type="text"
           className="h-7"
-          placeholder="Filter vehicles..."
+          placeholder={t("Filter vehicles...")}
           value={filter}
           onChange={(e) => setFilter(e.target.value)}
-          aria-label="Filter unassigned vehicles"
+          aria-label={t("Filter unassigned vehicles")}
         />
       ) : null}
       {types.length > 1 ? (
-        <div className="flex flex-wrap gap-1" role="group" aria-label="Vehicle type">
+        <div className="flex flex-wrap gap-1" role="group" aria-label={t("Vehicle type")}>
           {types.map(([name, n]) => (
             <Chip
               key={name}
@@ -280,7 +284,7 @@ function AddVehicles({
       ) : null}
       {matches.length === 0 ? (
         <span className="py-2 text-label text-muted-foreground">
-          {candidates.length > 0 ? "No matches" : "All vehicles assigned"}
+          {candidates.length > 0 ? t("No matches") : t("All vehicles assigned")}
         </span>
       ) : (
         <>
@@ -297,7 +301,7 @@ function AddVehicles({
                   setTicked(new Set(e.target.checked ? matches.map((v) => v.id) : []))
                 }
               />
-              Select all {matches.length}
+              {t("Select all")} {matches.length}
             </label>
             <Button
               size="sm"
@@ -305,7 +309,9 @@ function AddVehicles({
               disabled={chosen.length === 0}
               onClick={() => void add(chosen)}
             >
-              {chosen.length === 0 ? "Add ticked" : `Add ${count(chosen.length, "vehicle")}`}
+              {chosen.length === 0
+                ? t("Add ticked")
+                : t("Add {count}", { count: count(chosen.length, "vehicle") })}
             </Button>
           </div>
           <div className="flex max-h-80 flex-col overflow-y-auto">
@@ -327,8 +333,8 @@ function AddVehicles({
                   type="button"
                   className="flex size-6 flex-shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors duration-fast ease-standard hover:bg-press hover:text-foreground focus-ring"
                   onClick={() => void onAdd([v.id])}
-                  aria-label={`Add ${v.name}`}
-                  title={`Add ${v.name} to fleet`}
+                  aria-label={t("Add {name}", { name: v.name })}
+                  title={t("Add {name} to fleet", { name: v.name })}
                 >
                   <PlusIcon className="size-3.5" />
                 </button>
@@ -337,7 +343,10 @@ function AddVehicles({
           </div>
           {matches.length > MAX_ROWS ? (
             <p className="px-2 text-meta text-muted-foreground">
-              {`Showing ${MAX_ROWS} of ${matches.length}. Filter to see the rest.`}
+              {t("Showing {MAX_ROWS} of {count}. Filter to see the rest.", {
+                MAX_ROWS,
+                count: matches.length,
+              })}
             </p>
           ) : null}
         </>

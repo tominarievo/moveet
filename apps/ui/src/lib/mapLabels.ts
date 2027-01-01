@@ -54,7 +54,7 @@ export interface MapLabelProps {
   fontWeight: number;
   getSize: number;
   sizeUnits: "pixels";
-  characterSet: string[];
+  characterSet: "auto";
   fontSettings: { sdf: true; fontSize: number; radius: number; buffer: number };
   outlineWidth: number;
   outlineColor: [number, number, number, number];
@@ -123,24 +123,6 @@ export function resetLabelFontFamily(): void {
 }
 
 /**
- * deck.gl's default character set is ASCII 32–128. Nairobi place names carry a
- * little more than that — typographic quotes and dashes from the OSM `name`
- * tag, degree signs, ellipses — and any glyph missing from the atlas renders
- * as a blank box, so the default is extended rather than replaced.
- */
-const EXTRA_CHARACTERS =
-  "\u00a0\u00b0\u00b7\u00ab\u00bb" + // nbsp, degree, middot, guillemets
-  "\u2010\u2011\u2012\u2013\u2014" + // hyphens and dashes
-  "\u2018\u2019\u201a\u201c\u201d\u201e" + // typographic quotes
-  "\u2022\u2026\u2032\u2033" + // bullet, ellipsis, prime, double prime
-  "\u00e1\u00e4\u00e7\u00e8\u00e9\u00ea\u00ed\u00f1\u00f3\u00f6\u00fa\u00fc"; // accents
-
-const CHARACTER_SET: string[] = [
-  ...Array.from({ length: 128 - 32 }, (_, i) => String.fromCharCode(32 + i)),
-  ...EXTRA_CHARACTERS,
-];
-
-/**
  * Colours resolve on call, not at module load: `resolveMapColor` caches its
  * first answer, and at module-eval time the stylesheet may not be applied yet.
  */
@@ -150,7 +132,10 @@ export function mapLabelProps(size = 11): MapLabelProps {
     fontWeight: 600,
     getSize: size,
     sizeUnits: "pixels",
-    characterSet: CHARACTER_SET,
+    // The characters come from the labels themselves. deck.gl's default is ASCII,
+    // and any glyph missing from the atlas is left blank: a name from
+    // OpenStreetMap or a translated label can hold any character.
+    characterSet: "auto",
     fontSettings: { sdf: true, fontSize: ATLAS_FONT_SIZE, radius: 16, buffer: 8 },
     outlineWidth: 8,
     // In the halo band the shader takes its alpha from outlineColor; 220 keeps
@@ -219,11 +204,15 @@ export function declutter(items: LabelBox[]): Set<string> {
 /**
  * Cheap proxy for text metrics — measuring through canvas would mean a layout
  * read per label per frame, and the declutter only needs the box to be about
- * right. 0.58em average advance is close for the UI font at label sizes.
+ * right. 0.58em average advance is close for the UI font at label sizes, and a
+ * Japanese or Chinese character takes a whole em.
  */
 export function estimateLabelSize(text: string, size: number): { w: number; h: number } {
-  return { w: text.length * size * 0.58, h: size * 1.3 };
+  const wide = text.match(FULL_WIDTH)?.length ?? 0;
+  return { w: (wide + (text.length - wide) * 0.58) * size, h: size * 1.3 };
 }
+
+const FULL_WIDTH = /[\u3000-\u30ff\u3400-\u9fff\uff01-\uff60]/g;
 
 /** The upright box around a label turned by `angle` degrees. */
 export function turnedSize({ w, h }: { w: number; h: number }, angle = 0) {

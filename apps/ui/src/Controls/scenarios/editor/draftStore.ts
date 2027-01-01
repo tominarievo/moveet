@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from "react";
 import { setIn, type Path } from "@/lib/scenarioSchema";
 import type { ScenarioDocument } from "@/types";
+import { t } from "@/i18n";
 
 /**
  * The scenario being edited. Kept outside the panel, like the map library, so
@@ -61,7 +62,7 @@ function change(update: (doc: ScenarioDocument) => ScenarioDocument): void {
 }
 
 const NEW_SCENARIO: ScenarioDocument = {
-  name: "New scenario",
+  name: t("New scenario"),
   duration: 300,
   events: [],
   assertions: [],

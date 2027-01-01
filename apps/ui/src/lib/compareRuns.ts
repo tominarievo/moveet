@@ -1,4 +1,5 @@
 import type { ScenarioAssertionResult, ScenarioRunRecord } from "@/types";
+import { t } from "@/i18n";
 
 export interface MetricRow {
   label: string;
@@ -40,51 +41,51 @@ function p95(values: number[]): number | null {
  * more distance, say, can mean a detour or one more job done.
  */
 const METRICS: Metric[] = [
-  { label: "Jobs completed", better: "more", read: (r) => r.metrics.jobs.complete },
-  { label: "Jobs failed", better: "less", read: (r) => r.metrics.jobs.failed },
-  { label: "Jobs unfinished", better: "less", read: (r) => r.metrics.jobs.unfinished },
-  { label: "Jobs late", better: "less", read: (r) => r.metrics.jobs.late ?? null },
-  { label: "Jobs past SLA", better: "less", read: (r) => r.metrics.jobs.slaBreached },
-  { label: "Jobs created", read: (r) => r.metrics.jobs.total },
+  { label: t("Jobs completed"), better: "more", read: (r) => r.metrics.jobs.complete },
+  { label: t("Jobs failed"), better: "less", read: (r) => r.metrics.jobs.failed },
+  { label: t("Jobs unfinished"), better: "less", read: (r) => r.metrics.jobs.unfinished },
+  { label: t("Jobs late"), better: "less", read: (r) => r.metrics.jobs.late ?? null },
+  { label: t("Jobs past SLA"), better: "less", read: (r) => r.metrics.jobs.slaBreached },
+  { label: t("Jobs created"), read: (r) => r.metrics.jobs.total },
   {
-    label: "Wait for pickup, p95",
+    label: t("Wait for pickup, p95"),
     unit: "s",
     better: "less",
     read: (r) => p95(r.metrics.jobs.pickupWaitSeconds ?? []),
   },
   {
-    label: "Pickup ETA, p95",
+    label: t("Pickup ETA, p95"),
     unit: "s",
     better: "less",
     read: (r) => p95(r.metrics.jobs.etaToPickupSeconds),
   },
   {
-    label: "Dropoff ETA, p95",
+    label: t("Dropoff ETA, p95"),
     unit: "s",
     better: "less",
     read: (r) => p95(r.metrics.jobs.etaToDropoffSeconds),
   },
   {
-    label: "Driven empty",
+    label: t("Driven empty"),
     unit: "km",
     better: "less",
     read: (r) => r.metrics.fleetUse?.emptyKm ?? null,
   },
-  { label: "Distance", unit: "km", read: (r) => r.metrics.vehicles.totalDistanceKm },
-  { label: "Events failed", better: "less", read: (r) => r.eventErrors.length },
-  { label: "Route searches failed", better: "less", read: (r) => r.routing.failed },
-  { label: "Vehicles", read: (r) => r.metrics.vehicles.count },
-  { label: "Average speed", unit: "km/h", read: (r) => r.metrics.vehicles.avgSpeedKph },
+  { label: t("Distance"), unit: "km", read: (r) => r.metrics.vehicles.totalDistanceKm },
+  { label: t("Events failed"), better: "less", read: (r) => r.eventErrors.length },
+  { label: t("Route searches failed"), better: "less", read: (r) => r.routing.failed },
+  { label: t("Vehicles"), read: (r) => r.metrics.vehicles.count },
+  { label: t("Average speed"), unit: "km/h", read: (r) => r.metrics.vehicles.avgSpeedKph },
   {
-    label: "Longest idle",
+    label: t("Longest idle"),
     unit: "s",
     read: (r) => {
       const idle = Object.values(r.metrics.vehicles.maxIdleSecondsById);
       return idle.length === 0 ? null : idle.reduce((max, s) => Math.max(max, s), 0);
     },
   },
-  { label: "Events run", read: (r) => r.eventsExecuted },
-  { label: "Scenario time", unit: "s", read: (r) => r.elapsedSeconds },
+  { label: t("Events run"), read: (r) => r.eventsExecuted },
+  { label: t("Scenario time"), unit: "s", read: (r) => r.elapsedSeconds },
 ];
 
 /** Share of the first value under which a measured (not counted) change says nothing. */
@@ -117,7 +118,7 @@ export function compareMetrics(a: ScenarioRunRecord, b: ScenarioRunRecord): Metr
     const { label, unit, read } = metric;
     const [from, to] = [read(a), read(b)];
     const row = { label, a: format(from, unit), b: format(to, unit) };
-    if (from === null || to === null) return { ...row, delta: from === to ? null : "n/a" };
+    if (from === null || to === null) return { ...row, delta: from === to ? null : t("n/a") };
     const delta = round(round(to, unit) - round(from, unit), unit);
     return {
       ...row,
@@ -173,9 +174,9 @@ export function differentSetups(a: ScenarioRunRecord, b: ScenarioRunRecord): str
   // An older run does not say how it was started.
   if (a.setup && b.setup) {
     parts.push(
-      ["kind of run", a.setup.mode, b.setup.mode],
-      ["dispatch strategy", a.setup.strategy, b.setup.strategy],
-      ["vehicles at start", a.setup.vehicles, b.setup.vehicles]
+      [t("kind of run"), a.setup.mode, b.setup.mode],
+      [t("dispatch strategy"), a.setup.strategy, b.setup.strategy],
+      [t("vehicles at start"), a.setup.vehicles, b.setup.vehicles]
     );
   }
   return parts.filter(([, x, y]) => x !== y).map(([name]) => name);

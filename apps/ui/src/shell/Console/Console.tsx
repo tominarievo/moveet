@@ -8,6 +8,7 @@ import { CONSOLE_VIEW_ID } from "@/Dock/SectionTabs";
 import { formatStaleSince, useStaleSince } from "@/hooks/staleData";
 import { presenceClass, usePresence } from "../usePresence";
 import { CONSOLE_MIN_WIDTH, SHEET_TOP_CSS, useConsoleSize } from "./useConsoleSize";
+import { t } from "@/i18n";
 
 /**
  * The console: everything that is read or configured rather than pointed at.
@@ -142,13 +143,13 @@ export default function Console({
         <div
           role="separator"
           tabIndex={0}
-          aria-label="Resize console"
+          aria-label={t("Resize console")}
           aria-orientation="vertical"
           aria-controls="console-panel"
           aria-valuenow={width}
           aria-valuemin={CONSOLE_MIN_WIDTH}
           aria-valuemax={maxWidth}
-          aria-valuetext={`${width} pixels wide`}
+          aria-valuetext={t("{width} pixels wide", { width })}
           onKeyDown={resizeByKey}
           onPointerDown={startDrag}
           onDoubleClick={resetWidth}
@@ -180,7 +181,7 @@ export default function Console({
               {headerRight}
               {sheet && (
                 <PanelHeaderKey
-                  label={tall ? "Show more of the map" : "Expand panel"}
+                  label={tall ? t("Show more of the map") : t("Expand panel")}
                   onClick={() => setTall(!tall)}
                 >
                   {tall ? <ShrinkIcon className="size-4" /> : <ExpandIcon className="size-4" />}
@@ -191,7 +192,7 @@ export default function Console({
           onClose={onClose}
           // Named for what closing it takes away, so the control reads the same
           // whether you reach it by eye or by screen reader.
-          closeLabel={`Close ${title}`}
+          closeLabel={t("Close {title}", { title })}
         >
           {tabs}
         </PanelHeaderRow>
@@ -201,7 +202,7 @@ export default function Console({
           reading, but nothing in them looks live any more. */}
       {staleSince !== null && (
         <p className="shrink-0 border-b border-border-soft bg-status-warn/10 px-4 py-1.5 text-meta text-status-warn">
-          Not live. Last update {formatStaleSince(staleSince)}
+          {t("Not live. Last update {staleSince}", { staleSince: formatStaleSince(staleSince) })}
         </p>
       )}
 
